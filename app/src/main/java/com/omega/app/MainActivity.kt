@@ -76,14 +76,25 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
     var tab by remember { mutableIntStateOf(0) }
     val tabs = listOf("对话", "事项", "文件", "发现", "我的")
     Scaffold(
-        topBar = { TopAppBar(title = { Text("● Omega 私人管家") }) },
+        topBar = {
+            TopAppBar(title = {
+                Row {
+                    Card(shape = RoundedCornerShape(50), colors = CardDefaults.cardColors(containerColor = Color(0xFFDCEBFF))) {
+                        Text("  分身  ", Modifier.padding(8.dp), color = Color(0xFF2E7CF6))
+                    }
+                    Card(shape = RoundedCornerShape(50), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Text("  克隆  ", Modifier.padding(8.dp), color = Color.Gray)
+                    }
+                }
+            })
+        },
         bottomBar = {
             NavigationBar {
                 tabs.forEachIndexed { i, label ->
                     NavigationBarItem(
                         selected = tab == i,
                         onClick = { tab = i },
-                        icon = { Text(label.take(1)) },
+                        icon = { Text(listOf("◉","✓","▤","◎","○")[i]) },
                         label = { Text(label) },
                         modifier = Modifier.semantics { contentDescription = label + "页签" }
                     )
@@ -131,15 +142,13 @@ fun ChatScreen(vm: MainViewModel) {
                     horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start
                 ) {
                     Card(
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(28.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = if (mine) Color(0xFFDCEBFF) else Color(0xFFFFFFFF)
                         ),
                         modifier = Modifier.fillMaxWidth(0.88f)
                     ) {
-                        Column(Modifier.padding(12.dp)) {
-                            Text(m.who, style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xFF9FB6CC))
+                        Column(Modifier.padding(16.dp)) {
                             Text(m.text, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
@@ -151,7 +160,7 @@ fun ChatScreen(vm: MainViewModel) {
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },
-                label = { Text("对核心说话") },
+                placeholder = { Text("发消息或按住说话…") },
                 modifier = Modifier.weight(1f).semantics { contentDescription = "输入框" }
             )
             Button(
