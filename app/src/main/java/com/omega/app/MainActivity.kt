@@ -212,6 +212,8 @@ fun SettingsScreen(vm: MainViewModel) {
             vm.gateway = gateway.trim(); vm.model = model.trim(); saved = "已保存。"
         }) { Text("保存设置") }
         if (saved.isNotEmpty()) Text(saved, Modifier.padding(top = 8.dp))
+        Button(onClick = { vm.testModel() }, Modifier.padding(top = 12.dp)) { Text("测试模型连接") }
+        Button(onClick = { saved = vm.toggleVoice() }, Modifier.padding(top = 8.dp)) { Text("开关语音播报") }
         Text(
             "默认接 Magpie 本机网关 http://127.0.0.1:3425/v1。唯一底线：账号密码隐私不外露。",
             Modifier.padding(top = 16.dp)

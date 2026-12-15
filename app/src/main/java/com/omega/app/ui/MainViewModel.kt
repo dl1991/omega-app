@@ -11,6 +11,9 @@ import com.omega.app.hands.OmegaAccessibilityService
 import com.omega.app.sandbox.SandboxRunner
 import com.omega.app.account.AccountLedger
 import com.omega.app.account.AccountEntry
+import android.speech.tts.TextToSpeech
+import java.util.Locale
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -26,6 +29,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val evolution = Evolution(repo.homeDir())
     private val sandbox = SandboxRunner(repo.sandboxDir)
     private val accounts = AccountLedger(repo.homeDir())
+    private var tts: TextToSpeech? = null
+    var voiceOn: Boolean
+        get() = repo.voiceOn
+        set(v) { repo.voiceOn = v }
 
     private val _messages = MutableStateFlow(
         listOf(Message("核心", "Omega 已启动。一个核心，其他转换。统一管理，自治执行，高风险你拍板。"))
@@ -47,6 +54,33 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun say(who: String, text: String) {
         _messages.value = _messages.value + Message(who, OmegaCore.scrub(text))
+        if (repo.voiceOn && who != "主人" && who != "状态卡") speak(text)
+    }
+
+    private fun speak(text: String) {
+        if (tts == null) {
+            tts = TextToSpeech(getApplication()) { status ->
+                if (status == TextToSpeech.SUCCESS) {
+                    tts?.language = Locale.CHINA
+                    tts?.speak(text, TextToSpeech.QUEUE_ADD, null, "omega")
+                }
+            }
+        } else {
+            tts?.speak(text, TextToSpeech.QUEUE_ADD, null, "omega")
+        }
+    }
+
+    fun toggleVoice(): String {
+        repo.voiceOn = !repo.voiceOn
+        return if (repo.voiceOn) "语音播报已开。" else "语音播报已关。"
+    }
+
+    fun testModel() {
+        viewModelScope.launch {
+            _busy.value = true
+            try { say("核心", repo.chat("只回两个字：通了")) }
+            finally { _busy.value = false }
+        }
     }
 
     fun send(text: String) {
@@ -127,6 +161,26 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     text.contains("技能") ->
                         "已沉淀技能：" + evolution.skills().joinToString("、").ifBlank { "（暂无）" }
+                    text.startsWith("提醒") -> {
+                        val mins = Regex("(\d+)\s*分钟").find(text)?.groupValues?.get(1)?.toLongOrNull() ?: 1L
+                        val what = text.removePrefix("提醒").trim()
+                        viewModelScope.launch {
+                            delay(mins * 60_000)
+                            say("日常管家", "提醒时间到：$what")
+                            repo.event("reminder", what)
+                        }
+                        "好，${mins}分钟后提醒你：$what"
+                    }
+                    text.contains("简报") || text.contains("今天") ->
+                        "今日简报：记忆 ${repo.memory().size} 条，事件 ${repo.events().size} 条，" +
+                        "技能 ${evolution.skills().size} 个，账号 ${accounts.list().size} 个。" +
+                        "最近记忆：" + (repo.memory().lastOrNull() ?: "无")
+                    text.startsWith("找记忆") || text.startsWith("搜记忆") -> {
+                        val q = text.substring(3).trim()
+                        val hits = repo.memory().filter { it.contains(q) }
+                        if (hits.isEmpty()) "记忆里没找到：$q" else "找到：\n" + hits.joinToString("\n")
+                    }
+                    text.contains("语音") -> toggleVoice()
                     else -> repo.chat(text)
                 }
                 say(role, result)
