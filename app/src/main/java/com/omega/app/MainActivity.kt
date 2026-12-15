@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.key
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
@@ -149,7 +151,7 @@ fun ChatScreen(vm: MainViewModel) {
                     }
                 }
             }
-            if (busy) item { Text("思考中…", Modifier.padding(12.dp)) }
+            if (busy) item { ThinkingText() }
         }
         Row(Modifier.fillMaxWidth()) {
             OutlinedTextField(
@@ -319,4 +321,24 @@ fun SkillScreen(vm: MainViewModel) {
             }
         }) { Text("沉淀技能") }
     }
+}
+
+
+@Composable
+fun ThinkingText() {
+    var dots by remember { mutableIntStateOf(0) }
+    var alpha by remember { mutableStateOf(0.35f) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            dots = (dots + 1) % 4
+            alpha = if (alpha < 0.6f) 1f else 0.35f
+            kotlinx.coroutines.delay(420)
+        }
+    }
+    Text(
+        "思考中" + ".".repeat(dots),
+        Modifier.padding(12.dp),
+        color = Color(0xFFFF8FAB).copy(alpha = alpha),
+        style = MaterialTheme.typography.titleMedium
+    )
 }

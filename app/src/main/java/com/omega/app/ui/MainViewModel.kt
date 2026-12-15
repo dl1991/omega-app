@@ -120,7 +120,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             repo.event("approval", "已拒绝：$t")
             return
         }
-        say("状态卡", "已批准，开始执行。")
         repo.event("approval", "已批准：$t")
         run(t)
     }
@@ -253,7 +252,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     else -> repo.chat(text)
                 }
                 say(role, result)
-                say("状态卡", "任务完成。经验已沉淀。")
                 repo.event("task", "完成：$text")
             } finally {
                 _busy.value = false
