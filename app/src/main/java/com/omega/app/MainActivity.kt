@@ -3,7 +3,13 @@ package com.omega.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,6 +76,59 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+
+// Omega 设计系统（学 Astryx：令牌统一，人和 agent 同一套）
+object OmegaTokens {
+    val Bg = Color(0xFFF2F6FB)
+    val Card = Color.White
+    val Ink = Color(0xFF17202A)
+    val Muted = Color(0xFF7A8794)
+    val Accent = Color(0xFF2E7CF6)
+    val AccentSoft = Color(0xFFDCEBFF)
+    val Pink = Color(0xFFFF8FAB)
+    val Radius = 28.dp
+}
+
+@Composable
+fun OmegaCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Card(
+        modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(OmegaTokens.Radius),
+        colors = CardDefaults.cardColors(containerColor = OmegaTokens.Card),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) { Column(Modifier.padding(18.dp)) { content() } }
+}
+
+@Composable
+fun PageTitle(title: String, sub: String = "") {
+    Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, color = OmegaTokens.Ink)
+        if (sub.isNotEmpty()) Text(sub, color = OmegaTokens.Muted)
+    }
+}
+
+@Composable
+fun PillNav(tabs: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(OmegaTokens.Bg).padding(12.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
+        tabs.forEachIndexed { i, label ->
+            val on = i == selected
+            Box(
+                Modifier.background(
+                    if (on) OmegaTokens.AccentSoft else Color.Transparent,
+                    RoundedCornerShape(50)
+                ).clickable { onSelect(i) }
+                    .padding(horizontal = 14.dp, vertical = 9.dp)
+                    .semantics { contentDescription = label + "页签" }
+            ) {
+                Text(label, color = if (on) OmegaTokens.Accent else OmegaTokens.Muted)
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OmegaApp(vm: MainViewModel = viewModel()) {
@@ -88,19 +147,7 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
                 }
             })
         },
-        bottomBar = {
-            NavigationBar {
-                tabs.forEachIndexed { i, label ->
-                    NavigationBarItem(
-                        selected = tab == i,
-                        onClick = { tab = i },
-                        icon = { Text(listOf("◉","✓","▤","◎","○")[i]) },
-                        label = { Text(label) },
-                        modifier = Modifier.semantics { contentDescription = label + "页签" }
-                    )
-                }
-            }
-        }
+        bottomBar = { PillNav(tabs, tab) { tab = it } }
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             when (tab) {
@@ -174,12 +221,15 @@ fun ChatScreen(vm: MainViewModel) {
 
 @Composable
 fun ListScreen(title: String, lines: List<String>) {
-    Column(Modifier.fillMaxSize().padding(12.dp)) {
-        Text(title, style = MaterialTheme.typography.titleLarge)
+    Column(Modifier.fillMaxSize().background(OmegaTokens.Bg)) {
+        PageTitle(title, "全部 · 进行中 · 已完成 · 待回复")
         LazyColumn {
             items(lines) { line ->
-                Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    Text(line, Modifier.padding(12.dp))
+                OmegaCard {
+                    Row {
+                        Text("✓  ", color = Color(0xFF2FBF71))
+                        Text(line, color = OmegaTokens.Ink)
+                    }
                 }
             }
         }
