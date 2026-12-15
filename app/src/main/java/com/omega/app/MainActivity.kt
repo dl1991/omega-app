@@ -23,7 +23,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
@@ -55,12 +55,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme(
-                colorScheme = darkColorScheme(
-                    primary = Color(0xFFFF8FAB),
-                    background = Color(0xFF14100E),
-                    surface = Color(0xFF241D1A),
-                    onBackground = Color(0xFFE8ECF1),
-                    onSurface = Color(0xFFE8ECF1),
+                colorScheme = lightColorScheme(
+                    primary = Color(0xFFFF7A59),
+                    secondary = Color(0xFFFF8FAB),
+                    tertiary = Color(0xFFFFC24B),
+                    background = Color(0xFFFFF6EC),
+                    surface = Color(0xFFFFFFFF),
+                    surfaceVariant = Color(0xFFFFE8D6),
+                    onBackground = Color(0xFF2B211C),
+                    onSurface = Color(0xFF2B211C),
                 )
             ) { OmegaApp() }
         }
@@ -73,7 +76,7 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
     var tab by remember { mutableIntStateOf(0) }
     val tabs = listOf("对话", "动态", "智能体", "模型", "沙箱", "插件", "技能", "记忆", "设置")
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Omega 私人管家") }) },
+        topBar = { TopAppBar(title = { Text("● Omega 私人管家") }) },
         bottomBar = {
             NavigationBar {
                 tabs.forEachIndexed { i, label ->
@@ -139,7 +142,7 @@ fun ChatScreen(vm: MainViewModel) {
                     Card(
                         shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (mine) Color(0xFF8A4B2A) else Color(0xFF2A211C)
+                            containerColor = if (mine) Color(0xFFFF7A59) else Color(0xFFFFFFFF)
                         ),
                         modifier = Modifier.fillMaxWidth(0.88f)
                     ) {
