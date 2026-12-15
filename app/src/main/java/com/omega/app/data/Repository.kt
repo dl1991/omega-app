@@ -20,6 +20,7 @@ class Repository(context: Context) {
     private val memoryFile = File(home, "memory.txt")
     private val eventsFile = File(home, "events.txt")
     val sandboxDir: File = File(home, "sandbox").apply { mkdirs() }
+    fun homeDir(): File = home
 
     var gateway: String
         get() = prefs.getString("gateway", "http://127.0.0.1:3425/v1") ?: "http://127.0.0.1:3425/v1"

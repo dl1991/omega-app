@@ -6,6 +6,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.omega.app.core.OmegaCore
 import com.omega.app.data.Repository
+import com.omega.app.core.Evolution
+import com.omega.app.hands.OmegaAccessibilityService
+import com.omega.app.sandbox.SandboxRunner
+import com.omega.app.account.AccountLedger
+import com.omega.app.account.AccountEntry
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -18,6 +23,9 @@ data class Message(val who: String, val text: String)
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = Repository(app)
+    private val evolution = Evolution(repo.homeDir())
+    private val sandbox = SandboxRunner(repo.sandboxDir)
+    private val accounts = AccountLedger(repo.homeDir())
 
     private val _messages = MutableStateFlow(
         listOf(Message("核心", "Omega 已启动。一个核心，其他转换。统一管理，自治执行，高风险你拍板。"))
@@ -88,6 +96,37 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     text.contains("设备") ->
                         "设备：${Build.MANUFACTURER} ${Build.MODEL}，安卓 ${Build.VERSION.RELEASE}"
+                    text.contains("读屏") || text.contains("屏幕") ->
+                        OmegaAccessibilityService.instance?.readScreen()
+                            ?: "手脚未开启：去系统设置无障碍里打开 Omega 手脚，再回来读屏。"
+                    text.startsWith("点击") -> {
+                        val target = text.removePrefix("点击").trim()
+                        val ok = OmegaAccessibilityService.instance?.clickByText(target) ?: false
+                        if (ok) "已点击：$target" else "没点到：$target（手脚未开或屏幕上没有）"
+                    }
+                    text.startsWith("运行") -> {
+                        val cmd = text.removePrefix("运行").trim()
+                        sandbox.run(listOf("sh", "-c", cmd))
+                    }
+                    text.startsWith("教训") -> {
+                        val lesson = text.removePrefix("教训").trim()
+                        if (evolution.proposeLesson(lesson)) "教训已自动生效（能回滚）：$lesson"
+                        else "这条含高风险，先批准再沉淀。"
+                    }
+                    text.contains("回滚") ->
+                        if (evolution.rollback()) "已回滚到上一版教训。" else "没有可回滚的备份。"
+                    text.startsWith("账号") -> {
+                        val parts = text.removePrefix("账号").trim().split(" ")
+                        if (parts.size >= 2) {
+                            accounts.add(AccountEntry(parts[0], parts[1], parts.getOrElse(2) { "" }))
+                            "账号已记入台账（密码不落盘）：${parts[0]} ${parts[1]}"
+                        } else {
+                            "账号台账：" + accounts.list().joinToString("；") { "${it.service} ${it.account}" }
+                                .ifBlank { "（空）" }
+                        }
+                    }
+                    text.contains("技能") ->
+                        "已沉淀技能：" + evolution.skills().joinToString("、").ifBlank { "（暂无）" }
                     else -> repo.chat(text)
                 }
                 say(role, result)

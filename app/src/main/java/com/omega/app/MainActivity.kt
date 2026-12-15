@@ -23,6 +23,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -42,7 +48,17 @@ import com.omega.app.ui.MainViewModel
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme { OmegaApp() } }
+        setContent {
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    primary = Color(0xFF7FB4FF),
+                    background = Color(0xFF0B0D10),
+                    surface = Color(0xFF171B20),
+                    onBackground = Color(0xFFE8ECF1),
+                    onSurface = Color(0xFFE8ECF1),
+                )
+            ) { OmegaApp() }
+        }
     }
 }
 
@@ -106,8 +122,24 @@ fun ChatScreen(vm: MainViewModel) {
     Column(Modifier.fillMaxSize().padding(12.dp)) {
         LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
             items(messages) { m ->
-                Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    Text("${m.who}：${m.text}", Modifier.padding(12.dp))
+                val mine = m.who == "主人"
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start
+                ) {
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (mine) Color(0xFF1F4E79) else Color(0xFF1C2128)
+                        ),
+                        modifier = Modifier.fillMaxWidth(0.88f)
+                    ) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(m.who, style = MaterialTheme.typography.labelMedium,
+                                color = Color(0xFF9FB6CC))
+                            Text(m.text, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
                 }
             }
             if (busy) item { Text("思考中…", Modifier.padding(12.dp)) }
