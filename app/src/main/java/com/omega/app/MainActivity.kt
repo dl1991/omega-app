@@ -56,10 +56,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(
                 colorScheme = lightColorScheme(
-                    primary = Color(0xFFFF7A59),
+                    primary = Color(0xFF2E7CF6),
                     secondary = Color(0xFFFF8FAB),
                     tertiary = Color(0xFFFFC24B),
-                    background = Color(0xFFFFF6EC),
+                    background = Color(0xFFF4F8FC),
                     surface = Color(0xFFFFFFFF),
                     surfaceVariant = Color(0xFFFFE8D6),
                     onBackground = Color(0xFF2B211C),
@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun OmegaApp(vm: MainViewModel = viewModel()) {
     var tab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("对话", "动态", "智能体", "模型", "沙箱", "插件", "技能", "记忆", "设置")
+    val tabs = listOf("对话", "事项", "文件", "发现", "我的")
     Scaffold(
         topBar = { TopAppBar(title = { Text("● Omega 私人管家") }) },
         bottomBar = {
@@ -94,19 +94,10 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
         Column(Modifier.padding(padding).fillMaxSize()) {
             when (tab) {
                 0 -> ChatScreen(vm)
-                1 -> ListScreen("动态（事件流）", vm.events().ifEmpty { listOf("暂无事件") })
-                2 -> ListScreen(
-                    "子智能体全景",
-                    OmegaCore.agents.map {
-                        "${it.role}｜${if (it.resident) "常驻" else "临时"}｜自治${it.autonomy}级｜工具：${it.tools}"
-                    }
-                )
-                3 -> ModelScreen(vm)
-                4 -> SandboxScreen(vm)
-                5 -> PluginScreen(vm)
-                6 -> SkillScreen(vm)
-                7 -> MemoryScreen(vm)
-                else -> SettingsScreen(vm)
+                1 -> ListScreen("事项", vm.events().ifEmpty { listOf("暂无事项") })
+                2 -> SandboxScreen(vm)
+                3 -> DiscoverScreen(vm)
+                else -> MineScreen(vm)
             }
         }
     }
@@ -142,7 +133,7 @@ fun ChatScreen(vm: MainViewModel) {
                     Card(
                         shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (mine) Color(0xFFFF7A59) else Color(0xFFFFFFFF)
+                            containerColor = if (mine) Color(0xFFDCEBFF) else Color(0xFFFFFFFF)
                         ),
                         modifier = Modifier.fillMaxWidth(0.88f)
                     ) {
@@ -344,4 +335,51 @@ fun ThinkingText() {
         color = Color(0xFFFF8FAB).copy(alpha = alpha),
         style = MaterialTheme.typography.titleMedium
     )
+}
+
+
+@Composable
+fun DiscoverScreen(vm: MainViewModel) {
+    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+        Text("发现", style = MaterialTheme.typography.titleLarge)
+        Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), shape = RoundedCornerShape(28.dp)) {
+            Column(Modifier.padding(16.dp)) {
+                Text("晨间小报", style = MaterialTheme.typography.titleMedium)
+                Text(vm.briefing())
+            }
+        }
+        Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), shape = RoundedCornerShape(28.dp)) {
+            Column(Modifier.padding(16.dp)) {
+                Text("子智能体", style = MaterialTheme.typography.titleMedium)
+                for (a in OmegaCore.agents) Text(a.role + " · " + if (a.resident) "常驻" else "临时")
+            }
+        }
+    }
+}
+
+@Composable
+fun MineScreen(vm: MainViewModel) {
+    var section by remember { mutableStateOf("菜单") }
+    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+        Text("我的", style = MaterialTheme.typography.titleLarge)
+        for (s in listOf("连接应用", "模型供应商", "沙箱", "插件", "技能", "记忆", "个人设置")) {
+            Button(onClick = { section = s }, Modifier.fillMaxWidth().padding(vertical = 3.dp)) { Text(s) }
+        }
+        when (section) {
+            "连接应用" -> Column {
+                Text("连接器", style = MaterialTheme.typography.titleMedium)
+                for (c in listOf("微信", "QQ", "飞书", "QQ邮箱", "网易邮箱", "Gmail", "Magpie 网关")) {
+                    Card(Modifier.fillMaxWidth().padding(vertical = 4.dp), shape = RoundedCornerShape(24.dp)) {
+                        Row(Modifier.padding(14.dp)) { Text(c); Text("  连接") }
+                    }
+                }
+            }
+            "模型供应商" -> ModelScreen(vm)
+            "沙箱" -> SandboxScreen(vm)
+            "插件" -> PluginScreen(vm)
+            "技能" -> SkillScreen(vm)
+            "记忆" -> MemoryScreen(vm)
+            "个人设置" -> SettingsScreen(vm)
+        }
+    }
 }

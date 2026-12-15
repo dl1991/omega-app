@@ -72,6 +72,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun briefing(): String =
+        "记忆 ${repo.memory().size} 条，事件 ${repo.events().size} 条，技能 ${evolution.skills().size} 个。"
     fun providers() = repo.providers()
     fun addProvider(name: String, url: String, group: String) = repo.addProvider(name, url, group)
     fun removeProvider(name: String) = repo.removeProvider(name)
