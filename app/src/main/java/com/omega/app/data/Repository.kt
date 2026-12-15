@@ -36,6 +36,11 @@ class Repository(context: Context) {
     private fun now() = SimpleDateFormat("HH:mm:ss", Locale.CHINA).format(Date())
 
     fun remember(text: String) = memoryFile.appendText("${now()} $text\n")
+    fun lessons(): List<String> {
+        val f = File(home, "lessons.txt")
+        return if (f.exists()) f.readLines().filter { it.isNotBlank() }.takeLast(20) else emptyList()
+    }
+
     fun memory(): List<String> =
         if (memoryFile.exists()) memoryFile.readLines().filter { it.isNotBlank() } else emptyList()
     fun clearMemory() { if (memoryFile.exists()) memoryFile.delete() }
@@ -58,7 +63,8 @@ class Repository(context: Context) {
                 put("messages", JSONArray().apply {
                     put(JSONObject().apply {
                         put("role", "system")
-                        put("content", OmegaCore.SYSTEM_PROMPT + " 记忆：" + memory().joinToString("；"))
+                        put("content", OmegaCore.SYSTEM_PROMPT + " 记忆：" + memory().joinToString("；") +
+                            " 教训：" + lessons().joinToString("；"))
                     })
                     put(JSONObject().apply { put("role", "user"); put("content", question) })
                 })

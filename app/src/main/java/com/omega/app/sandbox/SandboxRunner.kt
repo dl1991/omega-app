@@ -37,12 +37,19 @@ class SandboxRunner(private val sandboxDir: File) {
                     .directory(sandboxDir)
                     .redirectErrorStream(true)
                     .start()
+                val buf = StringBuilder()
+                val reader = Thread {
+                    process.inputStream.bufferedReader().forEachLine { buf.appendLine(it) }
+                }
+                reader.start()
                 val finished = process.waitFor(timeoutSec, TimeUnit.SECONDS)
                 if (!finished) {
                     process.destroyForcibly()
-                    return@withContext "命令超时（${timeoutSec}秒），已熔断。"
+                    reader.join(1000)
+                    return@withContext "命令超时（${timeoutSec}秒），已熔断。\n$buf"
                 }
-                val output = process.inputStream.bufferedReader().readText()
+                reader.join(2000)
+                val output = buf.toString()
                 "退出码 ${process.exitValue()}\n$output"
             } catch (e: Exception) {
                 "命令执行失败：${e.message}"

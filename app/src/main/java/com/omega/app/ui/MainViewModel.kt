@@ -161,6 +161,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                                 .ifBlank { "（空）" }
                         }
                     }
+                    text.startsWith("沉淀技能") -> {
+                        val parts = text.removePrefix("沉淀技能").trim().split(" ", limit = 2)
+                        if (parts.size == 2) {
+                            evolution.saveSkill(parts[0], parts[1])
+                            "技能已沉淀：${parts[0]}（带版本备份）"
+                        } else "格式：沉淀技能 名字 内容"
+                    }
                     text.contains("技能") ->
                         "已沉淀技能：" + evolution.skills().joinToString("、").ifBlank { "（暂无）" }
                     text.startsWith("提醒") -> {
