@@ -3,6 +3,7 @@ package com.omega.app.hands
 import android.accessibilityservice.AccessibilityService
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.os.Bundle
 
 /**
  * 手脚重整为核心工具：只听核心派活，不自己规划、不自己对外。
@@ -59,6 +60,15 @@ class OmegaAccessibilityService : AccessibilityService() {
             }
         }
         return false
+    }
+
+    fun inputText(s: String): Boolean {
+        val root = rootInActiveWindow ?: return false
+        val focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
+        val args = Bundle().apply {
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, s)
+        }
+        return focused.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
     }
 
     fun back(): Boolean = performGlobalAction(GLOBAL_ACTION_BACK)

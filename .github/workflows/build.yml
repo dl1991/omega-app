@@ -15,9 +15,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --console=plain
-      - name: Assemble debug APK
-        run: ./gradlew assembleDebug --console=plain
+      - name: Decode keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: echo "$KEYSTORE_B64" | base64 -d > /tmp/omega-release.keystore
+      - name: Assemble release APK
+        env:
+          KEYSTORE_FILE: /tmp/omega-release.keystore
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: ./gradlew assembleRelease --console=plain
       - uses: actions/upload-artifact@v4
         with:
           name: omega-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/release/*.apk

@@ -12,6 +12,9 @@ import com.omega.app.sandbox.SandboxRunner
 import com.omega.app.account.AccountLedger
 import com.omega.app.account.AccountEntry
 import android.speech.tts.TextToSpeech
+import android.content.Intent
+import android.net.Uri
+import java.net.URL
 import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +23,6 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 data class Message(val who: String, val text: String)
 
@@ -181,6 +183,53 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         if (hits.isEmpty()) "记忆里没找到：$q" else "找到：\n" + hits.joinToString("\n")
                     }
                     text.contains("语音") -> toggleVoice()
+                    text == "返回" -> if (OmegaAccessibilityService.instance?.back() == true) "已返回。" else "手脚未开。"
+                    text == "主页" || text == "桌面" ->
+                        if (OmegaAccessibilityService.instance?.home() == true) "已回桌面。" else "手脚未开。"
+                    text.startsWith("输入") -> {
+                        val s = text.removePrefix("输入").trim()
+                        val ok = OmegaAccessibilityService.instance?.inputText(s) ?: false
+                        if (ok) "已输入：$s" else "没输进去：先点进输入框，手脚要开着。"
+                    }
+                    text.startsWith("打开网页") || text.startsWith("网页") -> {
+                        val url = text.substringAfter("网页").trim()
+                            .ifBlank { "https://www.baidu.com" }
+                        val full = if (url.startsWith("http")) url else "https://$url"
+                        try {
+                            val html = URL(full).openStream().bufferedReader().readText()
+                            val plain = html.replace(Regex("<[^>]+>"), " ")
+                                .replace(Regex("\\s+"), " ").trim()
+                            "网页内容（前800字）：\n" + plain.take(800)
+                        } catch (e: Exception) { "网页打不开：${e.message}" }
+                    }
+                    text.startsWith("打开") -> {
+                        val name = text.removePrefix("打开").trim()
+                        val pm = getApplication<Application>().packageManager
+                        val apps = pm.getInstalledApplications(0)
+                        val hit = apps.firstOrNull {
+                            pm.getApplicationLabel(it).toString().contains(name)
+                        }
+                        if (hit == null) "没找到应用：$name"
+                        else {
+                            val intent = pm.getLaunchIntentForPackage(hit.packageName)
+                            if (intent == null) "这个应用打不开：$name"
+                            else {
+                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                getApplication<Application>().startActivity(intent)
+                                "已打开：${pm.getApplicationLabel(hit)}"
+                            }
+                        }
+                    }
+                    text.contains("文件") ->
+                        "数据家文件：\n" + (repo.homeDir().walkTopDown().take(40)
+                            .joinToString("\n") { it.relativeTo(repo.homeDir()).path })
+                    text.startsWith("算") -> {
+                        val expr = text.removePrefix("算").trim()
+                        try {
+                            val r = sandbox.run(listOf("sh", "-c", "echo $expr | bc"))
+                            "结果：$r"
+                        } catch (e: Exception) { "算不了：${e.message}" }
+                    }
                     else -> repo.chat(text)
                 }
                 say(role, result)
