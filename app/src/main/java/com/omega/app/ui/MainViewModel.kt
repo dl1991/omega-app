@@ -77,7 +77,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun removeProvider(name: String) = repo.removeProvider(name)
     fun useProvider(line: String) = repo.useProvider(line)
     fun modelGroups() = repo.modelGroups()
-    fun sandboxFiles() = sandbox.list()
+    fun sandboxFiles() = sandbox.listFiles()
     fun runSandbox(cmd: String) {
         viewModelScope.launch { say("编程", sandbox.run(listOf("sh", "-c", cmd))) }
     }

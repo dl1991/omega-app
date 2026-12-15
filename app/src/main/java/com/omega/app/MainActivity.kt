@@ -274,7 +274,7 @@ fun SandboxScreen(vm: MainViewModel) {
     Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
         Text("沙箱", style = MaterialTheme.typography.titleLarge)
         Text("数据家沙箱目录，命令超时熔断，输出回对话页。")
-        vm.sandboxFiles().forEach { Text(it) }
+        for (f in vm.sandboxFiles()) Text(f)
         OutlinedTextField(cmd, { cmd = it }, label = { Text("命令") })
         Button(onClick = { vm.runSandbox(cmd) }) { Text("运行") }
     }
@@ -309,7 +309,7 @@ fun SkillScreen(vm: MainViewModel) {
         key(refresh) {
             Text("已沉淀技能：" + vm.skills().joinToString("、").ifBlank { "暂无" })
             Text("教训（自动生效，能回滚）：")
-            vm.lessons().forEach { Text(it) }
+            for (l in vm.lessons()) Text(l)
         }
         OutlinedTextField(name, { name = it }, label = { Text("技能名字") })
         OutlinedTextField(content, { content = it }, label = { Text("技能内容") })
