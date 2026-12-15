@@ -164,7 +164,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     text.contains("技能") ->
                         "已沉淀技能：" + evolution.skills().joinToString("、").ifBlank { "（暂无）" }
                     text.startsWith("提醒") -> {
-                        val mins = Regex("(\d+)\s*分钟").find(text)?.groupValues?.get(1)?.toLongOrNull() ?: 1L
+                        val mins = Regex("""(\d+)\s*分钟""").find(text)?.groupValues?.get(1)?.toLongOrNull() ?: 1L
                         val what = text.removePrefix("提醒").trim()
                         viewModelScope.launch {
                             delay(mins * 60_000)
@@ -198,7 +198,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         try {
                             val html = URL(full).openStream().bufferedReader().readText()
                             val plain = html.replace(Regex("<[^>]+>"), " ")
-                                .replace(Regex("\\s+"), " ").trim()
+                                .replace(Regex("""\s+"""), " ").trim()
                             "网页内容（前800字）：\n" + plain.take(800)
                         } catch (e: Exception) { "网页打不开：${e.message}" }
                     }
