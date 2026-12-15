@@ -54,9 +54,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
-                    primary = Color(0xFF7FB4FF),
-                    background = Color(0xFF0B0D10),
-                    surface = Color(0xFF171B20),
+                    primary = Color(0xFFFF8FAB),
+                    background = Color(0xFF14100E),
+                    surface = Color(0xFF241D1A),
                     onBackground = Color(0xFFE8ECF1),
                     onSurface = Color(0xFFE8ECF1),
                 )
@@ -135,9 +135,9 @@ fun ChatScreen(vm: MainViewModel) {
                     horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start
                 ) {
                     Card(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (mine) Color(0xFF1F4E79) else Color(0xFF1C2128)
+                            containerColor = if (mine) Color(0xFF8A4B2A) else Color(0xFF2A211C)
                         ),
                         modifier = Modifier.fillMaxWidth(0.88f)
                     ) {
