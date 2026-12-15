@@ -72,6 +72,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun providers() = repo.providers()
+    fun addProvider(name: String, url: String, group: String) = repo.addProvider(name, url, group)
+    fun removeProvider(name: String) = repo.removeProvider(name)
+    fun useProvider(line: String) = repo.useProvider(line)
+    fun modelGroups() = repo.modelGroups()
+    fun sandboxFiles() = sandbox.list()
+    fun runSandbox(cmd: String) {
+        viewModelScope.launch { say("编程", sandbox.run(listOf("sh", "-c", cmd))) }
+    }
+    fun skills() = evolution.skills()
+    fun lessons() = evolution.lessons()
+    fun saveSkill(name: String, content: String) = evolution.saveSkill(name, content)
+
     fun toggleVoice(): String {
         repo.voiceOn = !repo.voiceOn
         return if (repo.voiceOn) "语音播报已开。" else "语音播报已关。"

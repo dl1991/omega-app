@@ -27,6 +27,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.key
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
@@ -66,7 +69,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun OmegaApp(vm: MainViewModel = viewModel()) {
     var tab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("对话", "动态", "子智能体", "记忆", "设置")
+    val tabs = listOf("对话", "动态", "智能体", "模型", "沙箱", "插件", "技能", "记忆", "设置")
     Scaffold(
         topBar = { TopAppBar(title = { Text("Omega 私人管家") }) },
         bottomBar = {
@@ -93,7 +96,11 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
                         "${it.role}｜${if (it.resident) "常驻" else "临时"}｜自治${it.autonomy}级｜工具：${it.tools}"
                     }
                 )
-                3 -> MemoryScreen(vm)
+                3 -> ModelScreen(vm)
+                4 -> SandboxScreen(vm)
+                5 -> PluginScreen(vm)
+                6 -> SkillScreen(vm)
+                7 -> MemoryScreen(vm)
                 else -> SettingsScreen(vm)
             }
         }
@@ -218,5 +225,98 @@ fun SettingsScreen(vm: MainViewModel) {
             "默认接 Magpie 本机网关 http://127.0.0.1:3425/v1。唯一底线：账号密码隐私不外露。",
             Modifier.padding(top = 16.dp)
         )
+    }
+}
+
+
+@Composable
+fun ModelScreen(vm: MainViewModel) {
+    var name by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf("") }
+    var group by remember { mutableStateOf("auto") }
+    var refresh by remember { mutableIntStateOf(0) }
+    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+        Text("模型供应商", style = MaterialTheme.typography.titleLarge)
+        Text("当前网关和模型组在设置页，点供应商切换。密钥不落盘。")
+        key(refresh) {
+            vm.providers().forEach { line ->
+                Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(line.replace("|", " · "))
+                        Row {
+                            Button(onClick = { vm.useProvider(line) }) { Text("使用") }
+                            Button(onClick = {
+                                vm.removeProvider(line.substringBefore("|")); refresh++
+                            }) { Text("删除") }
+                        }
+                    }
+                }
+            }
+        }
+        Text("模型组", style = MaterialTheme.typography.titleMedium)
+        vm.modelGroups().forEach { g ->
+            Button(onClick = { group = g.substringBefore(" ") }) { Text(g) }
+        }
+        OutlinedTextField(name, { name = it }, label = { Text("供应商名字") })
+        OutlinedTextField(url, { url = it }, label = { Text("地址，如 http://127.0.0.1:3425/v1") })
+        OutlinedTextField(group, { group = it }, label = { Text("模型组") })
+        Button(onClick = {
+            if (name.isNotBlank() && url.isNotBlank()) {
+                vm.addProvider(name, url, group); name = ""; url = ""; refresh++
+            }
+        }) { Text("添加供应商") }
+    }
+}
+
+@Composable
+fun SandboxScreen(vm: MainViewModel) {
+    var cmd by remember { mutableStateOf("ls -la") }
+    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+        Text("沙箱", style = MaterialTheme.typography.titleLarge)
+        Text("数据家沙箱目录，命令超时熔断，输出回对话页。")
+        vm.sandboxFiles().forEach { Text(it) }
+        OutlinedTextField(cmd, { cmd = it }, label = { Text("命令") })
+        Button(onClick = { vm.runSandbox(cmd) }) { Text("运行") }
+    }
+}
+
+@Composable
+fun PluginScreen(vm: MainViewModel) {
+    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+        Text("插件装备包", style = MaterialTheme.typography.titleLarge)
+        Text("清单声明加装前预检，失败三次熔断。对外发送、删除、花钱永不自治。")
+        listOf(
+            "手脚装备：读屏、点击、输入、返回、桌面",
+            "沙箱装备：文件、命令、算式",
+            "账号装备：台账、接码待接",
+            "模型装备：Magpie 一个入口自动选模",
+            "进化装备：教训、技能、回滚"
+        ).forEach {
+            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text(it, Modifier.padding(12.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun SkillScreen(vm: MainViewModel) {
+    var name by remember { mutableStateOf("") }
+    var content by remember { mutableStateOf("") }
+    var refresh by remember { mutableIntStateOf(0) }
+    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+        Text("技能与教训", style = MaterialTheme.typography.titleLarge)
+        key(refresh) {
+            Text("已沉淀技能：" + vm.skills().joinToString("、").ifBlank { "暂无" })
+            Text("教训（自动生效，能回滚）：")
+            vm.lessons().forEach { Text(it) }
+        }
+        OutlinedTextField(name, { name = it }, label = { Text("技能名字") })
+        OutlinedTextField(content, { content = it }, label = { Text("技能内容") })
+        Button(onClick = {
+            if (name.isNotBlank() && content.isNotBlank()) {
+                vm.saveSkill(name, content); name = ""; content = ""; refresh++
+            }
+        }) { Text("沉淀技能") }
     }
 }

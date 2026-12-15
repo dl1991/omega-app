@@ -21,6 +21,28 @@ class Repository(context: Context) {
     private val eventsFile = File(home, "events.txt")
     val sandboxDir: File = File(home, "sandbox").apply { mkdirs() }
     fun homeDir(): File = home
+
+    // 模型供应商：名字|地址|模型组，密钥不落盘
+    fun providers(): List<String> {
+        val f = File(home, "providers.txt")
+        if (!f.exists()) {
+            f.writeText("Magpie|http://127.0.0.1:3425/v1|auto\n")
+        }
+        return f.readLines().filter { it.isNotBlank() }
+    }
+    fun addProvider(name: String, url: String, group: String) {
+        File(home, "providers.txt").appendText("$name|$url|$group\n")
+    }
+    fun removeProvider(name: String) {
+        val f = File(home, "providers.txt")
+        f.writeText(providers().filter { !it.startsWith("$name|") }.joinToString("\n") + "\n")
+    }
+    fun useProvider(line: String) {
+        val parts = line.split("|")
+        if (parts.size >= 3) { gateway = parts[1]; model = parts[2] }
+    }
+    fun modelGroups(): List<String> =
+        listOf("auto 自动选", "fast 快速", "smart 聪明", "code 编程", "vision 看图", "cheap 省钱")
     var voiceOn: Boolean
         get() = prefs.getBoolean("voice", false)
         set(v) = prefs.edit().putBoolean("voice", v).apply()
