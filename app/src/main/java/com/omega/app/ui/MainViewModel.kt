@@ -47,6 +47,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy
 
+    private val _terminal = MutableStateFlow("")
+    val terminal: StateFlow<String> = _terminal
+
     var gateway: String get() = repo.gateway; set(v) { repo.gateway = v }
     var model: String get() = repo.model; set(v) { repo.model = v }
 
@@ -81,7 +84,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun modelGroups() = repo.modelGroups()
     fun sandboxFiles() = sandbox.listFiles()
     fun runSandbox(cmd: String) {
-        viewModelScope.launch { say("编程", sandbox.run(listOf("sh", "-c", cmd))) }
+        viewModelScope.launch {
+            _terminal.value = "$ " + cmd + "\n运行中…"
+            val out = sandbox.run(listOf("sh", "-c", cmd))
+            _terminal.value = "$ " + cmd + "\n" + out
+            say("编程", out)
+        }
     }
     fun skills() = evolution.skills()
     fun lessons() = evolution.lessons()
@@ -128,7 +136,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun run(text: String) {
         val role = OmegaCore.pickRole(text)
-        say("状态卡", "规划：生成子智能体「$role」→ 调工具 → 验证 → 回报。")
         viewModelScope.launch {
             _busy.value = true
             try {
@@ -156,7 +163,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     text.startsWith("运行") -> {
                         val cmd = text.removePrefix("运行").trim()
-                        sandbox.run(listOf("sh", "-c", cmd))
+                        val out = sandbox.run(listOf("sh", "-c", cmd))
+                        _terminal.value = "$ " + cmd + "\n" + out
+                        out
                     }
                     text.startsWith("教训") -> {
                         val lesson = text.removePrefix("教训").trim()
