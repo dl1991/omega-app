@@ -151,6 +151,72 @@ object ModelCatalog {
         "推荐" -> recommended
         else -> modelTags(id).contains(filter)
     }
+    /** 旧模型识别：默认折叠隐藏到「更多旧模型」，不占列表（名称启发式）。 */
+    fun isOldModel(id: String): Boolean {
+        val s = id.lowercase()
+        val old = listOf("gpt-3.5", "gpt-35", "text-davinci", "davinci", "babbage", "curie",
+            "claude-2", "claude-instant", "claude-1", "llama-2", "llama2", "qwen1", "qwen-1",
+            "deepseek-v1", "deepseek-v2", "deepseek-llm", "glm-3", "chatglm", "ernie-3",
+            "vicuna", "alpaca", "baichuan2", "yi-6b", "yi-34b", "-0613", "-0314", "-0301",
+            "2023-", "2022-", "gpt-4-0314", "gpt-4-0613", "gpt-4-32k", "codex", "text-embedding-ada")
+        if (old.any { s.contains(it) }) return true
+        // 裸 gpt-4（非 4o/4.1/4.5）算旧
+        if (Regex("gpt-4(?![o.\\d])").containsMatchIn(s)) return true
+        return false
+    }
+    /** 聚合供应商判定：Magpie/OpenRouter/硅基等一个入口多来源。 */
+    fun isAggregator(p: Provider): Boolean =
+        p.id in listOf("magpie", "openrouter", "siliconflow") ||
+        p.name.contains("网关") || p.name.contains("聚合")
+    /** 聚合下分子供应商：优先取 / 前缀，否则按模型名来源识别。 */
+    fun sourceOf(id: String): String {
+        if (id.contains('/')) {
+            val pre = id.substringBefore('/').trim()
+            if (pre.isNotBlank() && !pre.startsWith("@")) return pre
+            if (pre.startsWith("@cf")) return "Cloudflare"
+        }
+        val s = id.lowercase()
+        return when {
+            s.startsWith("gpt") || s.startsWith("o1") || s.startsWith("o3") || s.startsWith("o4") ||
+                s.startsWith("chatgpt") -> "OpenAI"
+            s.startsWith("claude") -> "Anthropic"
+            s.startsWith("gemini") || s.startsWith("gemma") -> "Google"
+            s.startsWith("deepseek") -> "DeepSeek"
+            s.startsWith("qwen") || s.startsWith("qwq") -> "通义千问"
+            s.startsWith("glm") || s.startsWith("chatglm") -> "智谱"
+            s.startsWith("llama") -> "Meta Llama"
+            s.startsWith("mistral") || s.startsWith("mixtral") || s.startsWith("codestral") -> "Mistral"
+            s.startsWith("hunyuan") -> "腾讯混元"
+            s.startsWith("ernie") -> "百度千帆"
+            s.startsWith("moonshot") || s.startsWith("kimi") -> "Moonshot"
+            s.startsWith("doubao") -> "火山方舟"
+            s.startsWith("grok") -> "xAI"
+            s.startsWith("command") -> "Cohere"
+            s.startsWith("phi") -> "Microsoft Phi"
+            s.startsWith("yi-") || s.startsWith("yi_") -> "零一万物"
+            s.startsWith("minimax") || s.startsWith("abab") -> "MiniMax"
+            s.startsWith("step-") -> "阶跃星辰"
+            s.startsWith("spark") -> "讯飞星火"
+            s.startsWith("baichuan") -> "百川"
+            s.startsWith("internlm") -> "书生"
+            s == "auto" -> "自动选模"
+            else -> "其他来源"
+        }
+    }
+    /** 排序分：收藏优先、当前/默认靠前、常用（本地调用次数）、新版靠前、旧模型靠后。 */
+    fun modelRank(id: String, fav: Boolean, current: Boolean, isDefault: Boolean, useCount: Int): Int {
+        var score = useCount.coerceAtMost(200) * 3
+        if (fav) score += 1000
+        if (current) score += 900
+        if (isDefault) score += 500
+        val s = id.lowercase()
+        if (listOf("latest", "2026", "2025", "v4", "v3", "pro", "max", "turbo", "plus").any { s.contains(it) }) score += 120
+        if (listOf("mini", "flash", "lite", "haiku", "nano", "tiny").any { s.contains(it) }) score -= 30
+        if (isOldModel(id)) score -= 800
+        val ver = Regex("(\\d+)\\.(\\d+)").find(s)
+        if (ver != null) score += ver.groupValues[1].toInt() * 10 + ver.groupValues[2].toInt()
+        return score
+    }
     fun formatCount(n: Int): String = when {
         n >= 10000 -> String.format("%.1fw", n / 10000.0)
         n >= 1000 -> String.format("%.1fk", n / 1000.0)

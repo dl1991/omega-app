@@ -26,6 +26,29 @@ class ModelUiLogicTest {
         assertEquals("DS", ModelCatalog.initials("DeepSeek"))
         assertEquals("GG", ModelCatalog.initials("Google Gemini (AI Studio)"))
     }
+    @Test fun oldSourceRankAggregator() {
+        assertTrue(ModelCatalog.isOldModel("deepseek-v2-lite"))
+        assertTrue(ModelCatalog.isOldModel("gpt-3.5-turbo"))
+        assertTrue(ModelCatalog.isOldModel("gpt-4"))
+        assertFalse(ModelCatalog.isOldModel("gpt-4o"))
+        assertFalse(ModelCatalog.isOldModel("deepseek-chat"))
+        assertFalse(ModelCatalog.isOldModel("glm-4-flash"))
+        assertEquals("OpenAI", ModelCatalog.sourceOf("gpt-4o"))
+        assertEquals("Anthropic", ModelCatalog.sourceOf("claude-sonnet-4"))
+        assertEquals("deepseek-ai", ModelCatalog.sourceOf("deepseek-ai/DeepSeek-R1"))
+        assertEquals("DeepSeek", ModelCatalog.sourceOf("deepseek-reasoner"))
+        assertTrue(ModelCatalog.isAggregator(
+            com.omega.app.data.Provider("magpie", "Magpie 本机网关", "local")))
+        assertFalse(ModelCatalog.isAggregator(
+            com.omega.app.data.Provider("deepseek", "DeepSeek", "official")))
+        // 收藏 > 当前 > 常用 > 新版 > 旧模型
+        val fav = ModelCatalog.modelRank("x-model", true, false, false, 0)
+        val cur = ModelCatalog.modelRank("x-model", false, true, false, 0)
+        val used = ModelCatalog.modelRank("x-model", false, false, false, 50)
+        val fresh = ModelCatalog.modelRank("deepseek-v3", false, false, false, 0)
+        val old = ModelCatalog.modelRank("deepseek-v2", false, false, false, 0)
+        assertTrue(fav > cur && cur > used && fresh > old)
+    }
     @Test fun usageCounts() {
         val dir = Files.createTempDirectory("omega-usage").toFile()
         val store = UsageStore(dir)

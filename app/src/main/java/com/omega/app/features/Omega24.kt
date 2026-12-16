@@ -337,6 +337,7 @@ home.mkdirs(); file.appendText("${System.currentTimeMillis()}|$provider|$model|$
 fun rows(): List<List<String>> =
 if (!file.exists()) emptyList() else file.readLines().filter { it.isNotBlank()}.map { it.split("|")}.filter { it.size >= 5}
 fun providerCounts(): Map<String, Int> = rows().groupingBy { it[1] }.eachCount()
+fun modelCounts(): Map<String, Int> = rows().groupingBy { it[2] }.eachCount()
 fun monthCount(nowMs: Long = System.currentTimeMillis()): Int {
 val cal = java.util.Calendar.getInstance(); cal.timeInMillis = nowMs
 val y = cal.get(java.util.Calendar.YEAR); val m = cal.get(java.util.Calendar.MONTH)
