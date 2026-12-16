@@ -717,6 +717,7 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
                 )
             }
             items(entries) { e -> EntryRow(e.kind, e.label, e.sub) { section = e.section } }
+        }
         item { Spacer(Modifier.height(18.dp)) }
     }
 }
