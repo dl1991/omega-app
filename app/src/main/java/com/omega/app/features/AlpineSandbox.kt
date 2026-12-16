@@ -50,7 +50,8 @@ class TerminalEngine(
     @Volatile private var stoppedByUser = false
     private var runJob: Job? = null
 
-    fun isAlpineReady(): Boolean = File(rootfs, "bin/sh").exists() && File(rootfs, "sbin/apk").exists()
+    fun isAlpineReady(): Boolean = lexists(File(rootfs, "bin/sh")) && lexists(File(rootfs, "sbin/apk")) && File(rootfs, "bin/busybox").exists()
+    private fun lexists(f: File): Boolean = try { android.system.Os.lstat(f.absolutePath); true } catch (e: Exception) { f.exists() }
     fun rootfsSizeMb(): Long =
         if (!rootfs.exists()) 0 else rootfs.walkTopDown().filter { it.isFile }.sumOf { it.length() } / 1024 / 1024
     fun prootAvailable(): Boolean = listOf("libproot.so","libproot-loader.so","libtalloc.so","libandroid-shmem.so").all { File(nativeDir, it).exists() }

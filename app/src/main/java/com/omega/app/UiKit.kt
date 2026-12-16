@@ -40,10 +40,10 @@ fun FeaturePage(title: String, sub: String, content: @Composable ColumnScope.() 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Column {
-            Text(title, color = OmegaTokens.Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = OmegaTokens.Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             if (sub.isNotEmpty()) {
                 Spacer(Modifier.height(3.dp))
                 Text(sub, color = OmegaTokens.Muted, fontSize = 13.sp, lineHeight = 18.sp)
@@ -64,8 +64,8 @@ fun SectionCard(
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(OmegaTokens.Glass)
             .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(18.dp))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (title.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -493,14 +493,6 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
             Chip("规划拆步", false) { vm.send("规划 " + input.ifBlank { "今天要紧的事" }); input = "" }
             Chip("用量", false) { vm.sayToChat("核心", vm.usageStore.summary().joinToString("\n")) }
         }
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            OmegaIcon(OmegaIconKind.Terminal, OmegaTokens.Mint, 18)
-            Text(terminal.lineSequence().firstOrNull()?.take(28) ?: "终端就绪", color = OmegaTokens.Muted, fontFamily = FontFamily.Monospace, fontSize = 11.sp, modifier = Modifier.weight(1f))
-            Chip("ls", false) { vm.runSandbox("ls -la") }
-            Chip("简报", false) { vm.send("简报") }
-            Chip("读屏", false) { vm.send("读屏") }
-            Chip("报时", false) { vm.send("几点") }
-        }
         LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
             items(messages) { m ->
                 val mine = m.who == "主人"
@@ -676,9 +668,6 @@ fun FilesScreen(vm: MainViewModel) {
     val filters = listOf("全部", "文档", "PDF", "图片", "其他")
     var cmd by remember { mutableStateOf("ls -la") }
     val terminal by vm.terminal.collectAsState()
-    val gatewayOk by vm.gatewayOk.collectAsState()
-    val gatewayNote by vm.gatewayNote.collectAsState()
-    LaunchedEffect(Unit) { vm.checkGateway() }
     val all = vm.sandboxFiles()
     val files = all.filter { f ->
         val e = f.substringAfterLast('.', "").lowercase()
@@ -793,7 +782,7 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
                 }
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text(section, color = OmegaTokens.Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text(section, color = OmegaTokens.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     Text(sectionSub(section), color = OmegaTokens.Muted, fontSize = 12.sp)
                 }
             }
@@ -1025,7 +1014,7 @@ fun SandboxScreen(vm: MainViewModel) {
     val jobs by engine.jobs.collectAsState()
     val scroll = rememberScrollState()
     LaunchedEffect(output) { scroll.animateScrollTo(scroll.maxValue) }
-    FeaturePage("沙箱", "Alpine Linux 真终端，沙箱目录挂载到 /workspace") {
+    FeaturePage("沙箱", "真终端 / Alpine 状态 · /workspace 挂载") {
         SectionCard("终端", if (alpineMode) "Alpine 里运行，工作目录 /root，文件在 /workspace" else "系统 sh 运行，工作目录是沙箱目录", OmegaIconKind.Terminal) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip("Alpine", alpineMode) { alpineMode = true }

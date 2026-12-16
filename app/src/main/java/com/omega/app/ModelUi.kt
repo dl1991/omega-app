@@ -228,28 +228,6 @@ fun ModelScreen(vm: MainViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
         .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        // 顶部品牌：包子白团子 + Omega（照设计图）
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BlobAvatar(34)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Omega", color = OmegaTokens.Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                Text("包子白团子", color = OmegaTokens.Muted, fontSize = 12.sp)
-            }
-            Box(Modifier.size(38.dp).clip(CircleShape).background(OmegaTokens.Glass)
-                .border(1.dp, OmegaTokens.Stroke, CircleShape)
-                .clickable {
-                    when (tab) {
-                        0 -> { manage = !manage; note = if (manage) "管理模式：点供应商卡右侧 › 编辑或删除。" else "" }
-                        1 -> { filter = "全部"; modelQuery = ""; note = "筛选已清空，看全部模型。" }
-                        else -> note = "映射规则：主模型失败时按备用 P1、P2 顺序切换；保存后点使用该组立即生效。"
-                    }
-                }.semantics { contentDescription = when (tab) { 0 -> "管理供应商"; 1 -> "清空筛选"; else -> "映射说明" } },
-                contentAlignment = Alignment.Center) {
-                OmegaIcon(when (tab) { 0 -> OmegaIconKind.Settings; 1 -> OmegaIconKind.FindMemory; else -> OmegaIconKind.Briefing },
-                    OmegaTokens.Muted, 20)
-            }
-        }
         // 页内分段：模型/Key 只在这里，不进底部导航
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(OmegaTokens.GlassStrong)
             .padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -307,6 +285,8 @@ fun ModelScreen(vm: MainViewModel) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SmallBtn(if (loading) "拉取中…" else "拉取模型", primary = true, modifier = Modifier.weight(1f)) { vm.fetchModels() }
                         SmallBtn("测试连接", modifier = Modifier.weight(1f)) { vm.testModel(); note = "正在测试连接，结果在对话页。" }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SmallBtn("查用量", modifier = Modifier.weight(1f)) { vm.usageInfo() }
                         SmallBtn("Key 管理", modifier = Modifier.weight(1f)) { showKey = !showKey }
                     }
