@@ -20,13 +20,23 @@ class Repository(context: Context) {
     private val memoryFile = File(home, "memory.txt")
     private val eventsFile = File(home, "events.txt")
     val sandboxDir: File = File(home, "sandbox").apply { mkdirs() }
+    val sessions = SessionStore(File(home, "sessions"))
+    var currentSessionId: String
+        get() = prefs.getString("session", "") ?: ""
+        set(v) = prefs.edit().putString("session", v).apply()
+    var providerName: String
+        get() = prefs.getString("provider", "Magpie 本机网关") ?: "Magpie 本机网关"
+        set(v) = prefs.edit().putString("provider", v).apply()
+    // Key 只存本机 SharedPreferences（应用私有），不进日志/仓库，界面脱敏
+    fun apiKey(provider: String = providerName): String = prefs.getString("key_$provider", "") ?: ""
+    fun setApiKey(provider: String, key: String) = prefs.edit().putString("key_$provider", key.trim()).apply()
     fun homeDir(): File = home
 
     // 模型供应商：名字|地址|模型组，密钥不落盘
     fun providers(): List<String> {
         val f = File(home, "providers.txt")
-        if (!f.exists()) {
-            f.writeText("Magpie|http://127.0.0.1:3425/v1|auto\n")
+        if (!f.exists() || f.readText().isBlank()) {
+            f.writeText(ModelCatalog.presets.joinToString("\n") { "${it.name}|${it.baseUrl}|${it.defaultModel}" } + "\n")
         }
         return f.readLines().filter { it.isNotBlank() }
     }
@@ -39,7 +49,46 @@ class Repository(context: Context) {
     }
     fun useProvider(line: String) {
         val parts = line.split("|")
-        if (parts.size >= 3) { gateway = parts[1]; model = parts[2] }
+        if (parts.size >= 3) { providerName = parts[0]; gateway = parts[1].trimEnd('/'); model = parts[2] }
+    }
+    private fun authHeaders(conn: HttpURLConnection) {
+        val k = apiKey()
+        if (k.isNotBlank()) conn.setRequestProperty("Authorization", "Bearer $k")
+    }
+    /** 真请求 /models 拉模型列表；失败返回错误说明。 */
+    suspend fun fetchModels(): Pair<List<String>, String> = withContext(Dispatchers.IO) {
+        var conn: HttpURLConnection? = null
+        try {
+            conn = (URL("$gateway/models").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"; connectTimeout = 15_000; readTimeout = 30_000
+            }
+            authHeaders(conn)
+            val code = conn.responseCode
+            val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
+                ?.bufferedReader(Charsets.UTF_8)?.readText() ?: ""
+            if (code !in 200..299) emptyList<String>() to "拉取失败，状态码 $code：${text.take(200)}。检查地址和 Key。"
+            else {
+                val ids = ModelCatalog.parseModelIds(text)
+                ids to if (ids.isEmpty()) "连通了，但没解析到模型，手动填模型名。" else "拉到 ${ids.size} 个模型，点一个选用。"
+            }
+        } catch (e: Exception) {
+            emptyList<String>() to "连不上 $gateway：${e.message}。Magpie 先确认网关运行中，其他供应商检查网络和 Key。"
+        } finally { conn?.disconnect() }
+    }
+    /** 用量：OpenRouter 有 /auth/key，其余 OpenAI 兼容接口无统一额度接口，如实标。 */
+    suspend fun usageInfo(): String = withContext(Dispatchers.IO) {
+        if (!gateway.contains("openrouter.ai")) return@withContext "该供应商无统一用量接口，额度去其控制台看；这里只验连通和模型数。"
+        var conn: HttpURLConnection? = null
+        try {
+            conn = (URL("$gateway/auth/key").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15_000; readTimeout = 30_000
+            }
+            authHeaders(conn)
+            val code = conn.responseCode
+            val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
+                ?.bufferedReader(Charsets.UTF_8)?.readText() ?: ""
+            if (code in 200..299) "用量接口返回：${text.take(300)}" else "用量查询失败，状态码 $code。"
+        } catch (e: Exception) { "用量查询失败：${e.message}" } finally { conn?.disconnect() }
     }
     fun modelGroups(): List<String> =
         listOf("auto 自动选", "fast 快速", "smart 聪明", "code 编程", "vision 看图", "cheap 省钱")
@@ -73,13 +122,14 @@ class Repository(context: Context) {
         if (eventsFile.exists()) eventsFile.readLines().filter { it.isNotBlank() }.reversed()
         else emptyList()
 
-    suspend fun chat(question: String): String = withContext(Dispatchers.IO) {
+    suspend fun chat(question: String, history: List<Pair<String, String>> = emptyList()): String = withContext(Dispatchers.IO) {
         var conn: HttpURLConnection? = null
         try {
             conn = (URL("$gateway/chat/completions").openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"; connectTimeout = 15_000; readTimeout = 120_000
                 doOutput = true; setRequestProperty("Content-Type", "application/json")
             }
+            authHeaders(conn)
             val body = JSONObject().apply {
                 put("model", model)
                 put("messages", JSONArray().apply {
@@ -88,6 +138,11 @@ class Repository(context: Context) {
                         put("content", OmegaCore.SYSTEM_PROMPT + " 记忆：" + memory().joinToString("；") +
                             " 教训：" + lessons().joinToString("；"))
                     })
+                    history.takeLast(20).forEach { (who, txt) ->
+                        put(JSONObject().apply {
+                            put("role", if (who == "主人") "user" else "assistant"); put("content", txt)
+                        })
+                    }
                     put(JSONObject().apply { put("role", "user"); put("content", question) })
                 })
             }
@@ -96,13 +151,13 @@ class Repository(context: Context) {
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
             val text = stream.bufferedReader(Charsets.UTF_8).readText()
             if (code !in 200..299) {
-                "模型调用失败，状态码 $code：$text。检查 Magpie 网关，或在设置里换模型。"
+                "模型调用失败（$providerName / $model），状态码 $code：${text.take(300)}。检查 Key、模型名，或换供应商。"
             } else {
                 JSONObject(text).getJSONArray("choices").getJSONObject(0)
                     .getJSONObject("message").getString("content")
             }
         } catch (e: Exception) {
-            "连不上 Magpie 网关（$gateway）：${e.message}。先打开 Magpie 确认网关运行中，再重试。"
+            "连不上 $providerName（$gateway）：${e.message}。Magpie 先确认网关运行中，其他供应商检查网络。"
         } finally {
             conn?.disconnect()
         }

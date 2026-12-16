@@ -6,6 +6,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.omega.app.core.OmegaCore
 import com.omega.app.data.Repository
+import com.omega.app.data.ChatSession
+import com.omega.app.data.ModelCatalog
 import com.omega.app.core.Evolution
 import com.omega.app.hands.OmegaAccessibilityService
 import com.omega.app.sandbox.SandboxRunner
@@ -36,10 +38,62 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         get() = repo.voiceOn
         set(v) { repo.voiceOn = v }
 
-    private val _messages = MutableStateFlow(
-        listOf(Message("核心", "Omega 已启动。一个核心，其他转换。统一管理，自治执行，高风险你拍板。"))
-    )
+    // 多会话：启动恢复上次会话，无则新建
+    private val _sessions = MutableStateFlow<List<ChatSession>>(emptyList())
+    val sessions: StateFlow<List<ChatSession>> = _sessions
+    private val _currentId = MutableStateFlow("")
+    val currentId: StateFlow<String> = _currentId
+    private val _messages = MutableStateFlow<List<Message>>(emptyList())
     val messages: StateFlow<List<Message>> = _messages
+    val currentTitle: String get() = _sessions.value.firstOrNull { it.id == _currentId.value }?.title ?: "新会话"
+
+    init {
+        var all = repo.sessions.list()
+        if (all.isEmpty()) all = listOf(repo.sessions.create("新会话"))
+        val cur = all.firstOrNull { it.id == repo.currentSessionId } ?: all.first()
+        _sessions.value = all; _currentId.value = cur.id; repo.currentSessionId = cur.id
+        _messages.value = cur.messages.map { Message(it.first, it.second) }
+            .ifEmpty { listOf(Message("核心", "Omega 已启动。一个核心，其他转换。统一管理，自治执行，高风险你拍板。")) }
+    }
+    private fun persist() {
+        val id = _currentId.value; if (id.isBlank()) return
+        val old = repo.sessions.load(id)
+        val firstUser = _messages.value.firstOrNull { it.who == "主人" }?.text
+        val title = if (old == null || old.title == "新会话") (firstUser?.take(18) ?: "新会话") else old.title
+        repo.sessions.save(ChatSession(id, title, System.currentTimeMillis(),
+            _messages.value.map { it.who to it.text }))
+        _sessions.value = repo.sessions.list()
+    }
+    fun newSession() {
+        persist()
+        val s = repo.sessions.create("新会话")
+        _currentId.value = s.id; repo.currentSessionId = s.id
+        _messages.value = listOf(Message("核心", "新会话。说一句就办。"))
+        persist()
+    }
+    fun switchSession(id: String) {
+        if (id == _currentId.value) return
+        persist()
+        val s = repo.sessions.load(id) ?: return
+        _currentId.value = id; repo.currentSessionId = id
+        _messages.value = s.messages.map { Message(it.first, it.second) }
+            .ifEmpty { listOf(Message("核心", "这个会话还没有消息。")) }
+    }
+    fun deleteSession(id: String) {
+        repo.sessions.delete(id)
+        var all = repo.sessions.list()
+        if (all.isEmpty()) all = listOf(repo.sessions.create("新会话"))
+        _sessions.value = all
+        if (id == _currentId.value) {
+            val cur = all.first(); _currentId.value = cur.id; repo.currentSessionId = cur.id
+            _messages.value = cur.messages.map { Message(it.first, it.second) }
+                .ifEmpty { listOf(Message("核心", "新会话。说一句就办。")) }
+        }
+    }
+    fun renameSession(id: String, title: String) {
+        repo.sessions.rename(id, title); _sessions.value = repo.sessions.list()
+    }
+    fun searchSessions(q: String) = repo.sessions.search(q)
 
     private val _pendingApproval = MutableStateFlow<String?>(null)
     val pendingApproval: StateFlow<String?> = _pendingApproval
@@ -59,6 +113,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun say(who: String, text: String) {
         _messages.value = _messages.value + Message(who, OmegaCore.scrub(text))
+        persist()
         if (repo.voiceOn && who != "主人" && who != "状态卡") speak(text)
     }
 
@@ -82,6 +137,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun removeProvider(name: String) = repo.removeProvider(name)
     fun useProvider(line: String) = repo.useProvider(line)
     fun modelGroups() = repo.modelGroups()
+    val providerName: String get() = repo.providerName
+    fun maskedKey() = ModelCatalog.maskKey(repo.apiKey())
+    fun setApiKey(key: String) = repo.setApiKey(repo.providerName, key)
+    private val _modelIds = MutableStateFlow<List<String>>(emptyList())
+    val modelIds: StateFlow<List<String>> = _modelIds
+    private val _modelNote = MutableStateFlow("")
+    val modelNote: StateFlow<String> = _modelNote
+    fun fetchModels() {
+        viewModelScope.launch {
+            _modelNote.value = "正在拉取 ${repo.providerName} 模型列表…"
+            val (ids, note) = repo.fetchModels()
+            _modelIds.value = ids; _modelNote.value = note
+        }
+    }
+    fun usageInfo() {
+        viewModelScope.launch { _modelNote.value = repo.usageInfo() }
+    }
+    fun pickModel(id: String) { repo.model = id; _modelNote.value = "已选模型：$id" }
     fun sandboxFiles() = sandbox.listFiles()
     fun runSandbox(cmd: String) {
         viewModelScope.launch {
@@ -260,7 +333,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             "结果：$r"
                         } catch (e: Exception) { "算不了：${e.message}" }
                     }
-                    else -> repo.chat(text)
+                    else -> repo.chat(text, _messages.value.dropLast(1).map { it.who to it.text })
                 }
                 say(role, result)
                 repo.event("task", "完成：$text")

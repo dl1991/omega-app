@@ -402,12 +402,55 @@ fun ChatScreen(vm: MainViewModel) {
     val busy by vm.busy.collectAsState()
     val terminal by vm.terminal.collectAsState()
     var input by remember { mutableStateOf("") }
+    var showSessions by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var renameId by remember { mutableStateOf<String?>(null) }
+    var renameText by remember { mutableStateOf("") }
+    val sessions by vm.sessions.collectAsState()
+    val currentId by vm.currentId.collectAsState()
     val listState = rememberLazyListState()
     LaunchedEffect(messages.size, busy) {
         val n = messages.size + if (busy) 1 else 0
         if (n > 0) listState.animateScrollToItem(n - 1)
     }
     Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Chip("会话 ${sessions.size}", false) { showSessions = true }
+            Spacer(Modifier.width(8.dp))
+            Text(vm.currentTitle, color = OmegaTokens.Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Chip("新建", false) { vm.newSession() }
+        }
+        if (showSessions) {
+            AlertDialog(onDismissRequest = { showSessions = false },
+                title = { Text("会话") },
+                text = {
+                    Column {
+                        OmegaTextField(query, { query = it }, "搜索会话")
+                        val shown = if (query.isBlank()) sessions else vm.searchSessions(query)
+                        LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                            items(shown) { sess ->
+                                Row(Modifier.fillMaxWidth().clickable { vm.switchSession(sess.id); showSessions = false }
+                                    .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text((if (sess.id == currentId) "● " else "") + sess.title,
+                                            color = if (sess.id == currentId) OmegaTokens.Accent else OmegaTokens.Ink,
+                                            fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                        Text("${sess.messages.size} 条消息", color = OmegaTokens.Muted, fontSize = 12.sp)
+                                    }
+                                    TextButton(onClick = { renameId = sess.id; renameText = sess.title }) { Text("改名") }
+                                    TextButton(onClick = { vm.deleteSession(sess.id) }) { Text("删除") }
+                                }
+                            }
+                        }
+                        if (renameId != null) {
+                            OmegaTextField(renameText, { renameText = it }, "新名字")
+                            OmegaButton("保存名字") { vm.renameSession(renameId!!, renameText); renameId = null }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { vm.newSession(); showSessions = false }) { Text("新建会话") } },
+                dismissButton = { TextButton(onClick = { showSessions = false }) { Text("关闭") } })
+        }
         Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             OmegaIcon(OmegaIconKind.Terminal, OmegaTokens.Mint, 18)
             Text(terminal.lineSequence().firstOrNull()?.take(28) ?: "终端就绪", color = OmegaTokens.Muted, fontFamily = FontFamily.Monospace, fontSize = 11.sp, modifier = Modifier.weight(1f))
@@ -831,8 +874,34 @@ fun ModelScreen(vm: MainViewModel) {
     var url by remember { mutableStateOf("") }
     var group by remember { mutableStateOf("auto") }
     var refresh by remember { mutableIntStateOf(0) }
+    var keyInput by remember { mutableStateOf("") }
+    val modelIds by vm.modelIds.collectAsState()
+    val modelNote by vm.modelNote.collectAsState()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        PageTitle("模型供应商", "点供应商切换，密钥不落盘")
+        PageTitle("模型供应商", "当前 ${vm.providerName} · ${vm.model}")
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            GlassCard {
+                Text("接入当前供应商", color = OmegaTokens.Ink, fontWeight = FontWeight.Bold)
+                Text(vm.maskedKey() + "，Key 只存本机、脱敏显示。Magpie 本机网关可不填。", color = OmegaTokens.Muted, fontSize = 13.sp)
+                OmegaTextField(keyInput, { keyInput = it }, "填 Key（保存后清空输入框）")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OmegaButton("保存 Key") { vm.setApiKey(keyInput); keyInput = ""; refresh++ }
+                    OmegaButton("拉取模型") { vm.fetchModels() }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OmegaButton("测试连接") { vm.testModel() }
+                    OmegaButton("查用量") { vm.usageInfo() }
+                }
+                if (modelNote.isNotEmpty()) Text(modelNote, color = OmegaTokens.Muted, fontSize = 13.sp)
+                modelIds.take(60).forEach { id ->
+                    Row(Modifier.fillMaxWidth().clickable { vm.pickModel(id); refresh++ }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text((if (id == vm.model) "● " else "") + id,
+                            color = if (id == vm.model) OmegaTokens.Accent else OmegaTokens.Ink, fontSize = 14.sp)
+                    }
+                }
+            }
+        }
         key(refresh) {
             vm.providers().forEach { line ->
                 GlassCard(Modifier.padding(horizontal = 16.dp, vertical = 5.dp)) {
@@ -842,7 +911,7 @@ fun ModelScreen(vm: MainViewModel) {
                         Text(line.replace("|", " · "), color = OmegaTokens.Ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OmegaButton("使用") { vm.useProvider(line) }
+                        OmegaButton("使用") { vm.useProvider(line); refresh++ }
                         OmegaButton("删除") { vm.removeProvider(line.substringBefore("|")); refresh++ }
                     }
                 }
