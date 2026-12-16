@@ -43,13 +43,7 @@ fun FeaturePage(title: String, sub: String, content: @Composable ColumnScope.() 
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column {
-            Text(title, color = OmegaTokens.Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            if (sub.isNotEmpty()) {
-                Spacer(Modifier.height(3.dp))
-                Text(sub, color = OmegaTokens.Muted, fontSize = 13.sp, lineHeight = 18.sp)
-            }
-        }
+        PageHero(title, sub)
         content()
         Spacer(Modifier.height(10.dp))
     }
@@ -63,9 +57,7 @@ fun SectionCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(OmegaTokens.Glass)
-            .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(20.dp))
-            .padding(12.dp),
+        Modifier.fillMaxWidth().commercialCard(22).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (title.isNotEmpty()) {
@@ -87,8 +79,8 @@ fun SectionCard(
 @Composable
 fun IconBadge(kind: OmegaIconKind, tint: Color = OmegaTokens.Accent, sizeDp: Int = 38) {
     Box(
-        Modifier.size(sizeDp.dp).clip(RoundedCornerShape(12.dp))
-            .background(tint.copy(alpha = 0.10f)),
+        Modifier.size(sizeDp.dp).clip(RoundedCornerShape(13.dp))
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(tint.copy(alpha=0.20f), tint.copy(alpha=0.08f)))),
         contentAlignment = Alignment.Center
     ) { OmegaIcon(kind, tint, (sizeDp * 0.58f).toInt()) }
 }
@@ -111,8 +103,7 @@ fun StatusPill(text: String, ok: Boolean = true) {
 @Composable
 fun GroupCard(content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(OmegaTokens.Glass)
-            .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(20.dp))
+        Modifier.fillMaxWidth().commercialCard(22)
     ) { content() }
 }
 
@@ -185,7 +176,7 @@ fun EmptyState(
 fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     Box(
         modifier.heightIn(min = 46.dp).clip(RoundedCornerShape(14.dp))
-            .background(if (enabled) OmegaTokens.Accent else OmegaTokens.Muted.copy(alpha = 0.5f))
+            .background(if (enabled) FixedAssets.PrimaryBrush else androidx.compose.ui.graphics.SolidColor(OmegaTokens.Muted.copy(alpha = 0.5f)))
             .clickable(enabled = enabled) { onClick() }
             .padding(horizontal = 18.dp, vertical = 12.dp)
             .semantics { contentDescription = text },

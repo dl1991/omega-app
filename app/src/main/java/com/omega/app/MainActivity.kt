@@ -160,7 +160,13 @@ object OmegaTokens {
 fun AuroraBackground(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().background(
         androidx.compose.ui.graphics.Brush.verticalGradient(
-            listOf(Color(0xFFEFF5FF), Color(0xFFFFF6EA), OmegaTokens.Bg))))
+            listOf(Color(0xFFDCEBFF), Color(0xFFEFF5FF), Color(0xFFFFF3DF), OmegaTokens.Bg)))) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawCircle(Color(0xFFB9D6FF).copy(alpha=0.35f), size.width*0.42f, Offset(size.width*0.92f, size.height*0.06f))
+            drawCircle(Color(0xFFFFE3B8).copy(alpha=0.40f), size.width*0.36f, Offset(size.width*0.05f, size.height*0.30f))
+            drawCircle(Color(0xFFFFD6E4).copy(alpha=0.25f), size.width*0.28f, Offset(size.width*0.95f, size.height*0.55f))
+        }
+    }
 }
 
 @Composable
@@ -196,26 +202,9 @@ fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
     ) { Text(label, color = if (selected) Color.White else OmegaTokens.Muted, fontSize = 13.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium) }
 }
 
-/** 白色团子头像：单色、闭眼微笑，不要五颜六色，不要机器人脑袋 */
+/** 固定包子形象：全页共用同一资产 */
 @Composable
-fun BlobAvatar(sizeDp: Int = 40) {
-    Canvas(Modifier.size(sizeDp.dp).semantics { contentDescription = "Omega 白色团子头像" }) {
-        val w = size.width; val h = size.height
-        drawRoundRect(Color(0xFF17202A), cornerRadius = CornerRadius(w * 0.30f, w * 0.30f))
-        drawRoundRect(OmegaTokens.Stroke, cornerRadius = CornerRadius(w * 0.30f, w * 0.30f), style = Stroke(1.5f))
-        val blob = Path().apply {
-            moveTo(w * 0.24f, h * 0.86f)
-            cubicTo(w * 0.20f, h * 0.52f, w * 0.34f, h * 0.30f, w * 0.56f, h * 0.30f)
-            cubicTo(w * 0.78f, h * 0.30f, w * 0.86f, h * 0.52f, w * 0.84f, h * 0.86f)
-            close()
-        }
-        drawPath(blob, Color.White)
-        val sw = w * 0.045f
-        drawArc(Color(0xFF17202A), 15f, 140f, false, Offset(w * 0.38f, h * 0.50f), Size(w * 0.14f, h * 0.10f), style = Stroke(sw, cap = StrokeCap.Round))
-        drawArc(Color(0xFF17202A), 15f, 140f, false, Offset(w * 0.60f, h * 0.50f), Size(w * 0.14f, h * 0.10f), style = Stroke(sw, cap = StrokeCap.Round))
-        drawArc(Color(0xFF17202A), 20f, 130f, false, Offset(w * 0.47f, h * 0.60f), Size(w * 0.18f, h * 0.13f), style = Stroke(sw, cap = StrokeCap.Round))
-    }
-}
+fun BlobAvatar(sizeDp: Int = 40) { BunAvatar(sizeDp, (sizeDp*0.36f).toInt()) }
 
 // ---------- 自绘细线图标：统一线宽圆角，覆盖全部现有功能 ----------
 enum class OmegaIconKind {
@@ -364,9 +353,9 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
                     Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    BlobAvatar(32)
+                    BlobAvatar(36)
                     Spacer(Modifier.width(10.dp))
-                    Text("Omega", color = OmegaTokens.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Column { Text("Omega", color = OmegaTokens.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold); Text("包子白团子", color = OmegaTokens.Muted, fontSize = 11.sp) }
                     Spacer(Modifier.weight(1f))
                     Row(
                         Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFEEF2F8))
@@ -385,29 +374,7 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
                     }
                 }
             },
-            bottomBar = {
-                Row(
-                    Modifier.fillMaxWidth().navigationBarsPadding().background(OmegaTokens.Glass).border(1.dp, OmegaTokens.Stroke).padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    tabs.forEach { (label, kind, idx) ->
-                        val on = tab == idx
-                        val scale by animateFloatAsState(if (on) 1.06f else 1f, spring(dampingRatio = 0.5f, stiffness = 380f), label = "tab")
-                        Column(
-                            Modifier.weight(1f).scale(scale)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color.Transparent)
-                                .clickable { tab = idx }
-                                .padding(vertical = 4.dp)
-                                .semantics { contentDescription = label + "页" },
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            OmegaIcon(kind, if (on) OmegaTokens.Accent else OmegaTokens.Muted, 22)
-                            Text(label, color = if (on) OmegaTokens.Accent else OmegaTokens.Muted, fontSize = 10.sp)
-                        }
-                    }
-                }
-            }
+            bottomBar = { FixedBottomNav(tab) { tab = it } }
         ) { padding ->
             Column(Modifier.padding(padding).fillMaxSize()) {
                 when (tab) {
@@ -467,33 +434,12 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
             Text(vm.currentTitle, color = OmegaTokens.Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
             Chip("新建", false) { vm.newSession() }
         }
-        Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp)).background(OmegaTokens.Glass)
-                .border(1.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            BlobAvatar(26)
-            Spacer(Modifier.width(8.dp))
-            Column(Modifier.weight(1f)) {
-                Text(vm.providerName + " · " + vm.model, color = OmegaTokens.Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                Text(when { busy -> "思考中，任务进行中"; gatewayOk == true -> "网关已连通，说一句话就办"; gatewayOk == false -> gatewayNote; else -> "正在检查网关…" },
-                    color = if (gatewayOk == false && !busy) Color(0xFFD64545) else OmegaTokens.Muted, fontSize = 11.sp, maxLines = 2)
-            }
-            if (gatewayOk == false && !busy) {
-                Chip("去模型页", true) { onGoModel() }
-            } else {
-                StatusPill(if (busy) "忙碌" else if (gatewayOk == true) "已连通" else "检查中", gatewayOk == true && !busy)
-            }
-        }
-        var webOn by remember { mutableStateOf(vm.webOn) }
-        var deepOn by remember { mutableStateOf(vm.deepOn) }
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Chip(if (webOn) "联网开" else "联网关", webOn) { webOn = !webOn; vm.webOn = webOn }
-            Chip(if (deepOn) "深度思考开" else "深度思考关", deepOn) { deepOn = !deepOn; vm.deepOn = deepOn }
-            Chip("规划拆步", false) { vm.send("规划 " + input.ifBlank { "今天要紧的事" }); input = "" }
-            Chip("用量", false) { vm.sayToChat("核心", vm.usageStore.summary().joinToString("\n")) }
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            FrostedModelBlock(vm.providerName, vm.model,
+                when { busy -> "思考中"; gatewayOk == true -> "已连通"; gatewayOk == false -> "未连通，点右边去模型页"; else -> "检查中" },
+                if (busy) null else gatewayOk,
+                onAction = if (gatewayOk == false && !busy) ({ onGoModel() }) else null,
+                actionLabel = "去模型页")
         }
         LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
             items(messages) { m ->
@@ -865,15 +811,8 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
     )
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    BlobAvatar(40)
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text("Omega", color = OmegaTokens.Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Text("私人管家 · 编程智能体", color = OmegaTokens.Muted, fontSize = 13.sp)
-                    }
-                }
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                PageHero("Omega 包子", "私人管家 · 编程智能体，功能都在下面", "我的")
             }
         }
         groups.forEach { (title, entries) ->

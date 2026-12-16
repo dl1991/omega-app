@@ -219,6 +219,10 @@ fun ScheduleScreen(vm: MainViewModel) {
     val tasks = remember(refresh) { vm.scheduleStore.list() }
 
     FeaturePage("定时任务", "闹钟通知到点提醒，开机自动恢复") {
+        StatRow(listOf(
+            Triple("待提醒", "${tasks.count { it.atMillis > System.currentTimeMillis() }} 个", "包子已就位"),
+            Triple("全部定时", "${tasks.size} 个", "开机自启恢复"),
+            Triple("下个提醒", tasks.filter { it.atMillis > System.currentTimeMillis() }.minByOrNull { it.atMillis }?.let { SimpleDateFormat("HH:mm", Locale.CHINA).format(Date(it.atMillis)) } ?: "—", "准时叫你")))
         SectionCard("新建定时", "填提醒内容和分钟数，点设定时", OmegaIconKind.Reminder) {
             OmegaTextField(title, { title = it }, "提醒什么")
             OmegaTextField(mins, { mins = it }, "多少分钟后（可写 30、1小时、半小时）")
@@ -275,7 +279,11 @@ fun MailScreen(vm: MainViewModel) {
     val note by vm.mailNote.collectAsState()
     val configured = vm.mailUser.isNotBlank()
 
-    FeaturePage("邮箱接码", "IMAP 取最新验证码，授权码只存本机") {
+    FeaturePage("邮箱接码", "验证码交给我，自动填回；授权码只存本机") {
+        StatRow(listOf(
+            Triple("我的邮箱", if (configured) "1 个" else "0 个", if (configured) "已连接" else "待配置"),
+            Triple("取码方式", "IMAP", "实时同步"),
+            Triple("自动填回", "开启", "登录网页取码")))
         SectionCard("邮箱配置", "授权码不是登录密码，在邮箱设置里开通 IMAP 后生成", OmegaIconKind.Connector) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(OmegaIconKind.Connector)

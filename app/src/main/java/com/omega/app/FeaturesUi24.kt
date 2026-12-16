@@ -85,7 +85,11 @@ fun PluginHostScreen(vm: MainViewModel, onGoChat: () -> Unit) {
         File(vm.sandboxDir(), "plugins").listFiles()?.filter { it.isFile }?.map { it.name } ?: emptyList()
     }
 
-    FeaturePage("插件宿主与技能", "装备包预检装载、工具真运行、审批三档、熔断；技能导入后对话注入") {
+    FeaturePage("插件中心", "统一管理 · 安全运行，装备包预检装载、工具真运行") {
+        StatRow(listOf(
+            Triple("已安装", "${plugins.size} 个", "含装备包"),
+            Triple("运行中", "${plugins.count { it.enabled }} 个", "启停正常"),
+            Triple("已熔断", "${plugins.count { !it.enabled && it.failures > 0 }} 个", "风险已隔离")))
         SectionCard("装载插件（装备包）", "JSON 清单或 key=value；工具 kind=http 真请求、script 沙箱真跑、echo 回显", OmegaIconKind.Plugin) {
             OmegaTextField(manifest, { manifest = it }, "插件清单 JSON", minLines = 4)
             ButtonRow("预检并装载", "选清单文件",
