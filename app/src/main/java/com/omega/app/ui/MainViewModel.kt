@@ -206,7 +206,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val gatewayOk: StateFlow<Boolean?> = _gatewayOk
     private val _gatewayNote = MutableStateFlow("正在检查网关…")
     val gatewayNote: StateFlow<String> = _gatewayNote
-    var pendingSection: String = ""
+    var pendingSection: String by mutableStateOf("")
     var pendingBrowserUrl: String = ""
     var pendingBrowserName: String = ""
     fun checkGateway() {

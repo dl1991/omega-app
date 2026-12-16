@@ -436,7 +436,7 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
         }
         Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
             FrostedModelBlock(vm.providerName, vm.model,
-                when { busy -> "思考中"; gatewayOk == true -> "已连通"; gatewayOk == false -> "未连通，点右边去模型页"; else -> "检查中" },
+                when { busy -> "思考中"; gatewayOk == true -> "已连通"; gatewayOk == false -> "未连通"; else -> "检查中" },
                 if (busy) null else gatewayOk,
                 onAction = if (gatewayOk == false && !busy) ({ onGoModel() }) else null,
                 actionLabel = "去模型页")
