@@ -51,7 +51,6 @@ fun FeaturePage(title: String, sub: String, content: @Composable ColumnScope.() 
             .padding(horizontal = 12.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
-        PageHero(title, sub)
         content()
         Spacer(Modifier.height(6.dp))
     }

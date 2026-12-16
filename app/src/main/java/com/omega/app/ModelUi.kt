@@ -299,7 +299,6 @@ fun ModelScreen(vm: MainViewModel) {
                             Text(vm.providerName + " · " + groupLabel(current?.group ?: "custom") +
                                 " · " + (current?.protocol ?: "openai"),
                                 color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
-                            Text(vm.gateway, color = OmegaTokens.Muted, fontSize = 11.sp, maxLines = 1)
                         }
                         Image(painterResource(R.drawable.bun_wave), contentDescription = "包子",
                             contentScale = ContentScale.Fit, modifier = Modifier.size(52.dp))
@@ -312,20 +311,11 @@ fun ModelScreen(vm: MainViewModel) {
                     }
                     ProgressBar(if (totalCalls > 0) monthCalls.toFloat() / totalCalls else 0f,
                         color = OmegaTokens.Accent)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                        MetaTag("上下文 —")
-                        MetaTag("价格 —")
-                        MetaTag(when (current?.group) { "local" -> "本机网关"; "free" -> "免费层"; "official" -> "官方接口"; else -> "自定义接口" })
-                        MetaTag(if (hasKey) vm.maskedKey() else if (current?.auth == "none") "免 Key" else "Key 未填")
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SmallBtn(if (loading) "拉取中…" else "拉取模型", primary = true, modifier = Modifier.weight(1f)) { vm.fetchModels() }
-                        SmallBtn("测试连接", modifier = Modifier.weight(1f)) { vm.testModel(); note = "正在测试连接，结果在对话页。" }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SmallBtn("查用量", modifier = Modifier.weight(1f)) { vm.usageInfo() }
-                        SmallBtn("Key 管理", modifier = Modifier.weight(1f)) { showKey = !showKey }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SmallBtn(if (loading) "拉取中" else "拉取", primary = true, modifier = Modifier.weight(1f)) { vm.fetchModels() }
+                        SmallBtn("测试", modifier = Modifier.weight(1f)) { vm.testModel(); note = "正在测试连接，结果在对话页。" }
+                        SmallBtn("用量", modifier = Modifier.weight(1f)) { vm.usageInfo() }
+                        SmallBtn("Key", modifier = Modifier.weight(1f)) { showKey = !showKey }
                     }
                     if (showKey || (!hasKey && current?.auth != "none")) {
                         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {

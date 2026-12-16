@@ -791,11 +791,11 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
     androidx.activity.compose.BackHandler(section != "菜单") { section = "菜单" }
     if (section != "菜单") {
         Column(Modifier.fillMaxSize()) {
-            Row(Modifier.padding(start = 12.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.clip(RoundedCornerShape(50)).background(OmegaTokens.Glass)
                         .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(50))
-                        .clickable { section = "菜单" }.padding(horizontal = 14.dp, vertical = 8.dp)
+                        .clickable { section = "菜单" }.padding(horizontal = 11.dp, vertical = 5.dp)
                         .semantics { contentDescription = "返回我的菜单" }
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -805,10 +805,9 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.width(10.dp))
-                Column {
-                    Text(section, color = OmegaTokens.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text(sectionSub(section), color = OmegaTokens.Muted, fontSize = 12.sp)
-                }
+                Text(section, color = OmegaTokens.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(8.dp))
+                Text(sectionSub(section), color = OmegaTokens.Muted, fontSize = 11.sp, maxLines = 1, modifier = Modifier.weight(1f))
             }
             Box(Modifier.weight(1f)) {
                 when (section) {
@@ -886,16 +885,11 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
         ),
     )
     LazyColumn(Modifier.fillMaxSize()) {
-        item {
-            Box(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
-                PageHero("Omega 包子", "私人管家 · 编程智能体，功能都在下面", "我的")
-            }
-        }
         groups.forEach { (title, entries) ->
             item {
                 Text(
                     title, color = OmegaTokens.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 16.dp, top = 10.dp, bottom = 1.dp)
+                    modifier = Modifier.padding(start = 16.dp, top = 7.dp, bottom = 1.dp)
                 )
             }
             items(entries) { e -> EntryRow(e.kind, e.label, e.sub) { section = e.section } }
