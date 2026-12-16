@@ -208,56 +208,64 @@ fun ToolChip(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) 
 }
 
 @Composable
-fun ConnectDirectoryScreen(vm: MainViewModel) {
-    var query by remember { mutableStateOf("") }
-    var cat by remember { mutableStateOf("全部") }
+fun ConnectDirectoryScreen(vm: MainViewModel, onGoSection: (String) -> Unit = {}) {
     var note by remember { mutableStateOf("") }
     var keyInput by remember { mutableStateOf("") }
-    var selected by remember { mutableStateOf<ServiceItem?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
     val states = remember(refresh) { vm.connectionStore.all() }
-    val items = ServiceCatalog.search(query, cat)
-    FeaturePage("连接目录", "共 ${ServiceCatalog.items.size} 个服务：打开应用、网页登录、Key 登记脱敏、HTTP 探针") {
-        OmegaTextField(query, { query = it }, "搜索服务")
-        ChipFlow(ServiceCatalog.categories, cat) { cat = it }
+    fun webLogin(name: String, url: String) {
+        vm.pendingBrowserUrl = url; vm.pendingBrowserName = name
+        vm.connectionStore.set(name, "网页登录中")
+        note = "打开内置浏览器登录 $name，登录后点自动抓码。"
+        onGoSection("浏览器")
+    }
+    FeaturePage("连接", "真连接只有四种：网页登录自动取码、邮箱接码、API Key、手脚操控") {
         NoteBar(note, errNote(note))
-        if (selected != null) {
-            val item = selected!!
-            val st = states[item.id]
-            SectionCard(item.name, item.desc + " · 接入方式：" + item.auth +
-                (if (st != null) " · 状态：" + st.status + (if (st.maskedKey.isNotBlank()) " · Key " + st.maskedKey else "") else " · 未登记"),
-                OmegaIconKind.ConnectApp) {
-                OmegaTextField(keyInput, { keyInput = it }, "粘贴 Key 登记（只存脱敏摘要，探针时临时用）")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ToolChip("打开应用/网页", Modifier.weight(1f)) { note = vm.openService(item); refresh++ }
-                    ToolChip("HTTP 探针", Modifier.weight(1f)) {
-                        note = "正在探针…"
-                        vm.probeService(item, keyInput) { r -> note = r; refresh++ } }
-                }
-                ButtonRow("登记 Key", "标记已连接",
-                    onPrimary = {
-                        if (keyInput.isBlank()) note = "先填 Key，再登记。"
-                        else { vm.connectionStore.set(item.id, "已登记 Key", keyInput)
-                            keyInput = ""; note = "Key 已登记（脱敏），原文不落盘。"; refresh++ } },
-                    onSecondary = { vm.connectionStore.set(item.id, "已连接", keyInput); keyInput = ""; refresh++ })
-                if (item.id.contains("mail") || item.id == "gmail")
-                    Text("邮箱类去「邮箱接码」页配 IMAP 取验证码。", color = OmegaTokens.Muted, fontSize = 12.sp)
-            }
-        }
-        GroupTitle("${cat}（${items.size}）")
-        if (items.isEmpty()) EmptyState(OmegaIconKind.ConnectApp, "没找到", "换个名字或分类搜。", "清空搜索") { query = ""; cat = "全部" }
-        else GroupCard {
-            items.forEachIndexed { i, item ->
+        GroupTitle("网页登录自动取码")
+        GroupCard {
+            listOf(
+                Triple("GitHub", "登录后自动抓令牌", "https://github.com/login"),
+                Triple("飞书", "网页登录保存登录态", "https://www.feishu.cn"),
+                Triple("钉钉", "网页登录保存登录态", "https://www.dingtalk.com"),
+                Triple("Notion", "网页登录保存登录态", "https://www.notion.so"),
+                Triple("Cloudflare", "登录后抓 API 令牌", "https://dash.cloudflare.com/login"),
+            ).forEachIndexed { i, (name, sub, url) ->
                 if (i > 0) DividerLine()
-                val st = states[item.id]
-                ListRow(OmegaIconKind.Connector, item.name, item.cat + " · " + item.desc,
-                    status = st?.status ?: item.auth, statusOk = st != null) { selected = item }
+                ListRow(OmegaIconKind.Web, name, sub, status = states[name]?.status ?: "去登录",
+                    statusOk = states[name] != null) { webLogin(name, url) }
             }
         }
-        SectionCard("连接说明", "", OmegaIconKind.Approval) {
-            Text("微信、QQ 等没有给个人智能体的官方接口，这里是打开应用加手脚操控，不假装已接通。有公开接口的服务探针真发 HTTP；Key 只登记脱敏摘要。",
-                color = OmegaTokens.Muted, fontSize = 13.sp, lineHeight = 20.sp)
+        GroupTitle("邮箱接码")
+        GroupCard {
+            ListRow(OmegaIconKind.Connector, "邮箱 IMAP 取码", "163 / QQ / Gmail 授权码取验证码",
+                status = if (vm.mailUser.isNotBlank()) "已配置" else "去配置",
+                statusOk = vm.mailUser.isNotBlank()) { onGoSection("邮箱接码") }
         }
+        GroupTitle("API Key")
+        SectionCard("填 Key 真保存", "模型供应商 Key 在模型页填，这里登记其他服务 Key 脱敏保存", OmegaIconKind.Model) {
+            OmegaTextField(keyInput, { keyInput = it }, "粘贴 API Key")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ToolChip("保存 Key", Modifier.weight(1f)) {
+                    if (keyInput.isBlank()) note = "先填 Key。"
+                    else { vm.connectionStore.set("apikey", "已保存 Key", keyInput); keyInput = ""; note = "Key 已脱敏保存。"; refresh++ }
+                }
+                ToolChip("去模型页填", Modifier.weight(1f)) { onGoSection("模型与供应商") }
+            }
+        }
+        GroupTitle("手脚操控（无官方接口，明说）")
+        GroupCard {
+            listOf("微信", "QQ", "支付宝", "淘宝", "京东").forEachIndexed { i, name ->
+                if (i > 0) DividerLine()
+                ListRow(OmegaIconKind.ReadScreen, name, "无个人官方接口，打开应用加手脚操控",
+                    status = "打开应用") {
+                    val item = ServiceCatalog.items.firstOrNull { it.name == name }
+                    note = if (item != null) vm.openService(item) else "未找到 $name"
+                    refresh++
+                }
+            }
+        }
+        Text("假探针已删。没有真连接流程的服务不在这里充数。",
+            color = OmegaTokens.Muted, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
     }
 }
 

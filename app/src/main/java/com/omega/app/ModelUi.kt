@@ -178,6 +178,8 @@ fun ModelScreen(vm: MainViewModel) {
     var manualModel by remember { mutableStateOf("") }
     val modelIds by vm.modelIds.collectAsState()
     val modelNote by vm.modelNote.collectAsState()
+    val gatewayOk by vm.gatewayOk.collectAsState()
+    LaunchedEffect(Unit) { vm.checkGateway() }
     val ctx = LocalContext.current
     val prefs = remember { ctx.getSharedPreferences("omega_model_ui", Context.MODE_PRIVATE) }
     var favorites by remember { mutableStateOf(prefs.getStringSet("favorites", emptySet()) ?: emptySet()) }
@@ -225,10 +227,10 @@ fun ModelScreen(vm: MainViewModel) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
         .padding(horizontal = 16.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // 顶部品牌：包子白团子 + Omega（照设计图）
         Row(verticalAlignment = Alignment.CenterVertically) {
-            BlobAvatar(42)
+            BlobAvatar(34)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text("Omega", color = OmegaTokens.Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
@@ -269,7 +271,7 @@ fun ModelScreen(vm: MainViewModel) {
         when (tab) {
             0 -> {
                 Column {
-                    Text("选择模型", color = OmegaTokens.Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                    Text("选择模型", color = OmegaTokens.Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Text("为每次调用，选择最合适的 AI 能力", color = OmegaTokens.Muted, fontSize = 13.sp)
                 }
                 // 当前使用浅蓝渐变大卡
@@ -277,11 +279,11 @@ fun ModelScreen(vm: MainViewModel) {
                     .background(Brush.linearGradient(listOf(
                         OmegaTokens.Accent.copy(alpha = 0.10f), OmegaTokens.Accent.copy(alpha = 0.24f))))
                     .border(1.dp, OmegaTokens.Accent.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
-                    .padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    .padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TagPill("当前使用", OmegaTokens.Accent, OmegaTokens.Glass.copy(alpha = 0.8f))
                         Spacer(Modifier.weight(1f))
-                        TagPill("已启用", OmegaTokens.Mint, OmegaTokens.Glass.copy(alpha = 0.8f))
+                        TagPill(when (gatewayOk) { true -> "已连通"; false -> "未连通"; else -> "检查中" }, if (gatewayOk == true) OmegaTokens.Mint else Color(0xFFD64545), OmegaTokens.Glass.copy(alpha = 0.8f))
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ProviderAvatar(vm.providerName, active = true, sizeDp = 50)
@@ -475,7 +477,7 @@ fun ModelScreen(vm: MainViewModel) {
             }
             1 -> {
                 Column {
-                    Text("模型列表", color = OmegaTokens.Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                    Text("模型列表", color = OmegaTokens.Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Text("搜索、筛选并快速切换模型", color = OmegaTokens.Muted, fontSize = 13.sp)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -629,7 +631,7 @@ fun ModelScreen(vm: MainViewModel) {
             }
             else -> {
                 Column {
-                    Text("模型组映射", color = OmegaTokens.Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                    Text("模型组映射", color = OmegaTokens.Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Text("将模型组绑定到不同场景，自动路由", color = OmegaTokens.Muted, fontSize = 13.sp)
                 }
                 // 智能路由奶油暖色卡

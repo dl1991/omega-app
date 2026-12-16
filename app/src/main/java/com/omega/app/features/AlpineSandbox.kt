@@ -53,7 +53,8 @@ class TerminalEngine(
     fun isAlpineReady(): Boolean = File(rootfs, "bin/sh").exists() && File(rootfs, "sbin/apk").exists()
     fun rootfsSizeMb(): Long =
         if (!rootfs.exists()) 0 else rootfs.walkTopDown().filter { it.isFile }.sumOf { it.length() } / 1024 / 1024
-    fun prootAvailable(): Boolean = File(nativeDir, "libproot.so").exists()
+    fun prootAvailable(): Boolean = listOf("libproot.so","libproot-loader.so","libtalloc.so","libandroid-shmem.so").all { File(nativeDir, it).exists() }
+    fun abi(): String = android.os.Build.SUPPORTED_ABIS.firstOrNull() ?: ""
 
     private fun loadHistory(): List<String> =
         if (historyFile.exists()) historyFile.readLines().filter { it.isNotBlank() }.takeLast(100) else emptyList()
@@ -90,17 +91,21 @@ class TerminalEngine(
                     return@launch
                 }
                 val arch = android.os.Build.SUPPORTED_ABIS.firstOrNull() ?: ""
-                if (!arch.contains("arm64")) {
-                    _installNote.value = "本机架构 $arch 不是 arm64，Alpine aarch64 rootfs 跑不了。"
-                    return@launch
+                val (rootfsUrl, rootfsSha) = when {
+                    arch.contains("arm64") -> ROOTFS_URL_ARM64 to ROOTFS_SHA256_ARM64
+                    arch.contains("x86_64") -> ROOTFS_URL_X86_64 to ROOTFS_SHA256_X86_64
+                    else -> {
+                        _installNote.value = "本机架构 $arch 暂不支持 Alpine（支持 arm64 / x86_64），系统终端可用。"
+                        return@launch
+                    }
                 }
                 val tarFile = File(homeDir, "alpine-minirootfs.tar.gz")
-                _installNote.value = "正在从 Alpine 官方源下载 rootfs…"
-                download(ROOTFS_URL, tarFile) { pct -> _installNote.value = "下载 Alpine rootfs：$pct%" }
+                _installNote.value = "正在从 Alpine 官方源下载 rootfs（$arch）…"
+                download(rootfsUrl, tarFile) { pct -> _installNote.value = "下载 Alpine rootfs：$pct%" }
                 _installNote.value = "校验 SHA256…"
                 val sha = sha256(tarFile)
-                if (sha != ROOTFS_SHA256) {
-                    _installNote.value = "SHA256 校验失败，已中止。期望 $ROOTFS_SHA256 实际 $sha"
+                if (sha != rootfsSha) {
+                    _installNote.value = "SHA256 校验失败，已中止。期望 $rootfsSha 实际 $sha"
                     tarFile.delete()
                     return@launch
                 }
@@ -114,6 +119,7 @@ class TerminalEngine(
                 File(rootfs, "etc/resolv.conf").writeText("nameserver 1.1.1.1\nnameserver 8.8.8.8\n")
                 File(rootfs, "workspace").mkdirs()
                 File(rootfs, "root").mkdirs()
+                File(rootfs, ".omega-arch").writeText(arch)
                 tarFile.delete()
                 _alpineReady.value = isAlpineReady()
                 _installNote.value = if (_alpineReady.value)
@@ -154,7 +160,8 @@ class TerminalEngine(
         runJob = scope.launch {
             try {
                 val logName = "bg-${System.currentTimeMillis()}.log"
-                val effective = if (background) "nohup sh -c ${shellQuote(c)} > /workspace/$logName 2>&1 & echo 后台进程已启动，日志 /workspace/$logName" else c
+                val logPath = if (alpine) "/workspace/$logName" else File(sandboxDir, logName).absolutePath
+                val effective = if (background) "nohup sh -c ${shellQuote(c)} > $logPath 2>&1 & echo 后台进程已启动，日志 $logPath" else c
                 val command = if (alpine) prootCommand(effective) else listOf("sh", "-c", effective)
                 append((if (alpine) "[alpine] $ " else "$ ") + c + "\n")
                 val pb = ProcessBuilder(command)
@@ -316,8 +323,11 @@ class TerminalEngine(
     }
 
     companion object {
-        const val ROOTFS_URL =
+        const val ROOTFS_URL_ARM64 =
             "https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/aarch64/alpine-minirootfs-3.21.3-aarch64.tar.gz"
-        const val ROOTFS_SHA256 = "ead8a4b37867bd19e7417dd078748e2312c0aea364403d96758d63ea8ff261ea"
+        const val ROOTFS_SHA256_ARM64 = "ead8a4b37867bd19e7417dd078748e2312c0aea364403d96758d63ea8ff261ea"
+        const val ROOTFS_URL_X86_64 =
+            "https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/x86_64/alpine-minirootfs-3.21.3-x86_64.tar.gz"
+        const val ROOTFS_SHA256_X86_64 = "1a694899e406ce55d32334c47ac0b2efb6c06d7e878102d1840892ad44cd5239"
     }
 }

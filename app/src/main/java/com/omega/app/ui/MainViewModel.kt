@@ -98,6 +98,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _sessions.value = all; _currentId.value = cur.id; repo.currentSessionId = cur.id
         _messages.value = cur.messages.map { Message(it.first, it.second) }
             .ifEmpty { listOf(Message("核心", "Omega 已启动。一个核心，其他转换。统一管理，自治执行，高风险你拍板。")) }
+        checkGateway()
     }
     private fun persist() {
         val id = _currentId.value; if (id.isBlank()) return
@@ -198,6 +199,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _modelNote.value = "正在拉取 ${repo.providerName} 模型列表…"
             val (ids, note) = repo.fetchModels()
             _modelIds.value = ids; _modelNote.value = note
+            _gatewayOk.value = ids.isNotEmpty(); if (ids.isNotEmpty()) _gatewayNote.value = "网关已连通，拉到 ${ids.size} 个模型"
+        }
+    }
+    private val _gatewayOk = MutableStateFlow<Boolean?>(null)
+    val gatewayOk: StateFlow<Boolean?> = _gatewayOk
+    private val _gatewayNote = MutableStateFlow("正在检查网关…")
+    val gatewayNote: StateFlow<String> = _gatewayNote
+    var pendingSection: String = ""
+    var pendingBrowserUrl: String = ""
+    var pendingBrowserName: String = ""
+    fun checkGateway() {
+        viewModelScope.launch {
+            val (ok, note) = repo.gatewayHealth()
+            _gatewayOk.value = ok; _gatewayNote.value = note
         }
     }
     fun usageInfo() {

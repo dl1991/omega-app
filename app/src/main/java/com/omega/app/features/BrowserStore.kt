@@ -135,6 +135,12 @@ class BrowserStore(private val dir: File) {
             return tidy(s)
         }
 
+        fun cleanDisplayUrl(url: String): String {
+            val uri = runCatching { URI(url) }.getOrNull() ?: return url.take(80)
+            val host = uri.host ?: return url.take(80)
+            val path = uri.rawPath.orEmpty().takeIf { it != "/" } ?: ""
+            return host + path
+        }
         private fun searchUrl(query: String): String =
             "https://duckduckgo.com/?q=" + URLEncoder.encode(query.trim(), "UTF-8")
 

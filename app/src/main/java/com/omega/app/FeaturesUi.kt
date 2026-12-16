@@ -65,7 +65,7 @@ private fun ToolButton(label: String, modifier: Modifier = Modifier, enabled: Bo
 
 @Composable
 fun BrowserScreen(vm: MainViewModel) {
-    var url by remember { mutableStateOf("https://www.baidu.com") }
+    var url by remember { mutableStateOf(vm.pendingBrowserUrl.ifBlank { "https://www.baidu.com" }.also { vm.pendingBrowserUrl = "" }) }
     var refresh by remember { mutableIntStateOf(0) }
     var web: WebView? by remember { mutableStateOf(null) }
     var loading by remember { mutableStateOf(true) }
@@ -76,7 +76,7 @@ fun BrowserScreen(vm: MainViewModel) {
     var note by remember { mutableStateOf("") }
     val fav = remember(refresh, url) { vm.browserStore.isBookmarked(web?.url ?: url) }
 
-    FeaturePage("内置浏览器", "登录态保存在本机 Cookie 里，收藏与历史都在本机") {
+    FeaturePage("内置浏览器", "登录网页自动取码：登录后点自动抓码，验证码和 Key 自动保存") {
         SectionCard("地址", if (pageTitle.isNotBlank()) "当前页：$pageTitle" else "输入网址或搜索词，点打开", OmegaIconKind.Web) {
             Row(verticalAlignment = Alignment.Bottom) {
                 OmegaTextField(url, { url = it }, "网址或搜索词", Modifier.weight(1f))
@@ -114,6 +114,26 @@ fun BrowserScreen(vm: MainViewModel) {
                     }
                 }
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ToolButton("自动抓码", Modifier.weight(1f)) {
+                    web?.evaluateJavascript("(function(){return document.body?document.body.innerText:''})()") { raw ->
+                        val text = raw?.trim('"')?.replace("\\n", "\n")?.replace("\\u003C", "<") ?: ""
+                        val code = CodeExtract.extractVerificationCode(text)
+                        val key = CodeExtract.extractApiKey(text)
+                        note = when {
+                            key != null -> { vm.connectionStore.set("webkey", "已抓到 Key", key); "已抓到 Key 并脱敏保存：" + key.take(3) + "…" + key.takeLast(3) }
+                            code != null -> "抓到验证码：$code（点填码填回页面）"
+                            else -> "页面没抓到验证码或 Key，登录后再点，或用邮箱取码。"
+                        }
+                        if (code != null) {
+                            web?.evaluateJavascript("(function(c){var i=document.querySelector('input[name*=code i],input[placeholder*=验证码],input[type=tel],input[type=number]');if(i){i.focus();i.value=c;i.dispatchEvent(new Event('input',{bubbles:true}));return 'filled'}return 'noinput'})('$code')", null)
+                        }
+                    }
+                }
+                ToolButton("邮箱取码填回", Modifier.weight(1f)) {
+                    vm.fetchMailCode(); note = "正在邮箱取码，取到后在邮箱页看，再点自动抓码填回。"
+                }
+            }
             NoteBar(note, noteIsError(note))
         }
 
@@ -130,7 +150,7 @@ fun BrowserScreen(vm: MainViewModel) {
 
                     override fun onPageFinished(view: WebView, u: String) {
                         loading = false; progress = 100
-                        url = u
+                        url = BrowserStore.cleanDisplayUrl(u)
                         pageTitle = view.title ?: ""
                         canBack = view.canGoBack(); canForward = view.canGoForward()
                         vm.browserStore.addHistory(view.title ?: u, u)

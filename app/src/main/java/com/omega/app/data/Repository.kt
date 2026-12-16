@@ -81,6 +81,24 @@ class Repository(context: Context) {
         val k = apiKey()
         if (k.isNotBlank()) conn.setRequestProperty("Authorization", "Bearer $k")
     }
+    /** 网关健康检查：真请求 /models，短超时。返回 (通否, 说明)。 */
+    suspend fun gatewayHealth(): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        var conn: HttpURLConnection? = null
+        try {
+            conn = (URL("$gateway/models").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"; connectTimeout = 4_000; readTimeout = 6_000
+            }
+            authHeaders(conn)
+            val code = conn.responseCode
+            when {
+                code in 200..299 -> true to "网关已连通"
+                code == 401 || code == 403 -> false to "网关通了但 Key 不对（$code），填 Key 或换供应商"
+                else -> false to "网关返回 $code，检查地址和 Key"
+            }
+        } catch (e: Exception) {
+            false to "未连通：$providerName（$gateway）${e.message ?: ""}。点去模型页换供应商或填 Key。"
+        } finally { conn?.disconnect() }
+    }
     /** 真请求 /models 拉模型列表；失败返回错误说明。 */
     suspend fun fetchModels(): Pair<List<String>, String> = withContext(Dispatchers.IO) {
         var conn: HttpURLConnection? = null

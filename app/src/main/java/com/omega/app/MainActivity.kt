@@ -409,7 +409,7 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
         ) { padding ->
             Column(Modifier.padding(padding).fillMaxSize()) {
                 when (tab) {
-                    0 -> ChatScreen(vm)
+                    0 -> ChatScreen(vm) { vm.pendingSection = "模型与供应商"; tab = 4 }
                     1 -> TasksScreen(vm)
                     2 -> FilesScreen(vm)
                     3 -> CocoonScreen(vm) { tab = 0 }
@@ -434,10 +434,13 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
 }
 
 @Composable
-fun ChatScreen(vm: MainViewModel) {
+fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
     val messages by vm.messages.collectAsState()
     val busy by vm.busy.collectAsState()
     val terminal by vm.terminal.collectAsState()
+    val gatewayOk by vm.gatewayOk.collectAsState()
+    val gatewayNote by vm.gatewayNote.collectAsState()
+    LaunchedEffect(Unit) { vm.checkGateway() }
     var input by remember { mutableStateOf("") }
     var showSessions by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -473,9 +476,14 @@ fun ChatScreen(vm: MainViewModel) {
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(vm.providerName + " · " + vm.model, color = OmegaTokens.Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                Text(if (busy) "思考中，任务进行中" else "就绪，说一句话就办", color = OmegaTokens.Muted, fontSize = 11.sp)
+                Text(when { busy -> "思考中，任务进行中"; gatewayOk == true -> "网关已连通，说一句话就办"; gatewayOk == false -> gatewayNote; else -> "正在检查网关…" },
+                    color = if (gatewayOk == false && !busy) Color(0xFFD64545) else OmegaTokens.Muted, fontSize = 11.sp, maxLines = 2)
             }
-            StatusPill(if (busy) "忙碌" else "就绪", !busy)
+            if (gatewayOk == false && !busy) {
+                Chip("去模型页", true) { onGoModel() }
+            } else {
+                StatusPill(if (busy) "忙碌" else if (gatewayOk == true) "已连通" else "检查中", gatewayOk == true && !busy)
+            }
         }
         var webOn by remember { mutableStateOf(vm.webOn) }
         var deepOn by remember { mutableStateOf(vm.deepOn) }
@@ -668,6 +676,9 @@ fun FilesScreen(vm: MainViewModel) {
     val filters = listOf("全部", "文档", "PDF", "图片", "其他")
     var cmd by remember { mutableStateOf("ls -la") }
     val terminal by vm.terminal.collectAsState()
+    val gatewayOk by vm.gatewayOk.collectAsState()
+    val gatewayNote by vm.gatewayNote.collectAsState()
+    LaunchedEffect(Unit) { vm.checkGateway() }
     val all = vm.sandboxFiles()
     val files = all.filter { f ->
         val e = f.substringAfterLast('.', "").lowercase()
@@ -751,7 +762,7 @@ fun sectionSub(section: String): String = when (section) {
     "主动引擎" -> "信号、免打扰、保活"
     "Soul人格" -> "性格风格审美注入对话"
     "插件宿主与技能" -> "工具真运行，技能注入"
-    "连接目录" -> "三十余服务，探针登记"
+    "连接目录" -> "网页登录自动取码、邮箱、Key"
     "虚拟屏与悬浮窗" -> "悬浮球真跑，虚拟屏明说"
     "OCR识别" -> "离线中文识别"
     "远程连接电脑" -> "配对码局域网状态页"
@@ -764,7 +775,7 @@ fun sectionSub(section: String): String = when (section) {
 
 @Composable
 fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
-    var section by remember { mutableStateOf("菜单") }
+    var section by remember { mutableStateOf(vm.pendingSection.ifBlank { "菜单" }.also { vm.pendingSection = "" }) }
     if (section != "菜单") {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.padding(start = 12.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -788,7 +799,7 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             }
             Box(Modifier.weight(1f)) {
                 when (section) {
-                    "连接目录" -> ConnectDirectoryScreen(vm)
+                    "连接目录" -> ConnectDirectoryScreen(vm) { section = it }
                     "模型与供应商" -> ModelScreen(vm)
                     "沙箱终端" -> SandboxScreen(vm)
                     "插件宿主与技能" -> PluginHostScreen(vm, onGoChat)
@@ -839,7 +850,7 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             Entry(OmegaIconKind.Sandbox, "沙箱终端", "Alpine Linux、命令、文件挂载", "沙箱终端"),
             Entry(OmegaIconKind.Web, "浏览器", "内置浏览器，登录态保存", "浏览器"),
             Entry(OmegaIconKind.Plugin, "插件宿主与技能", "工具真运行、审批三档、技能导入", "插件宿主与技能"),
-            Entry(OmegaIconKind.ConnectApp, "连接目录", "三十余服务、探针、Key 登记", "连接目录"),
+            Entry(OmegaIconKind.ConnectApp, "连接", "网页登录自动取码、邮箱接码、API Key", "连接目录"),
             Entry(OmegaIconKind.ReadScreen, "手脚操控", "读屏、点击、输入、打开应用", "手脚操控"),
             Entry(OmegaIconKind.Device, "虚拟屏与悬浮窗", "悬浮包子球、能力自检", "虚拟屏与悬浮窗"),
             Entry(OmegaIconKind.FindMemory, "OCR识别", "选图拍照，离线中文识别", "OCR识别"),
@@ -1015,43 +1026,23 @@ fun SandboxScreen(vm: MainViewModel) {
     val scroll = rememberScrollState()
     LaunchedEffect(output) { scroll.animateScrollTo(scroll.maxValue) }
     FeaturePage("沙箱", "Alpine Linux 真终端，沙箱目录挂载到 /workspace") {
-        SectionCard(
-            "Alpine Linux",
-            when {
-                alpineReady -> "已安装，rootfs 约 ${engine.rootfsSizeMb()}MB。apk add 可装 python3、node。"
-                installing -> "正在下载安装，包体积约 3.9MB，装完约 15MB。"
-                else -> "未安装。首次点安装从 Alpine 官方源下载 rootfs 约 3.9MB，校验后解压到数据家。"
-            },
-            OmegaIconKind.Sandbox
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                StatusPill(if (alpineReady) "Alpine 就绪" else "未安装", alpineReady)
-                Spacer(Modifier.width(8.dp))
-                StatusPill(if (engine.prootAvailable()) "proot 已打包" else "proot 缺失", engine.prootAvailable())
-            }
-            if (installing) LoadingRow(installNote.ifBlank { "安装中…" }) else NoteBar(installNote, isError = installNote.contains("失败") || installNote.contains("缺失"))
-            if (!alpineReady) {
-                PrimaryButton(if (installing) "安装中…" else "安装 Alpine", Modifier.fillMaxWidth(), enabled = !installing) { engine.installAlpine() }
-            } else if (confirmRemove) {
-                ButtonRow("确认删除 rootfs", "取消",
-                    onPrimary = { engine.removeAlpine(); confirmRemove = false; alpineMode = false },
-                    onSecondary = { confirmRemove = false })
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SecondaryButton("装 python3", Modifier.weight(1f)) { cmd = "apk add --no-cache python3 && python3 --version"; alpineMode = true }
-                    SecondaryButton("装 nodejs", Modifier.weight(1f)) { cmd = "apk add --no-cache nodejs && node --version"; alpineMode = true }
-                    DangerButton("删除", Modifier.weight(0.7f)) { confirmRemove = true }
-                }
-            }
-        }
         SectionCard("终端", if (alpineMode) "Alpine 里运行，工作目录 /root，文件在 /workspace" else "系统 sh 运行，工作目录是沙箱目录", OmegaIconKind.Terminal) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip("Alpine", alpineMode) { alpineMode = true }
                 Chip("系统", !alpineMode) { alpineMode = false }
                 Chip("历史 ${history.size}", showHistory) { showHistory = !showHistory }
             }
+            OmegaTextField(cmd, { cmd = it }, "命令，如 uname -m")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip("uname -m", false) { cmd = "uname -m"; engine.run("uname -m", alpineMode, 30) }
+                Chip("echo 测试", false) { cmd = "echo hello-omega > a.txt; cat a.txt"; engine.run("echo hello-omega > a.txt; cat a.txt", alpineMode, 30) }
+                Chip("装 python3", false) { alpineMode = true; cmd = "apk add --no-cache python3 && python3 --version" }
+            }
+            PrimaryButton("运行", Modifier.fillMaxWidth(), enabled = !running && cmd.isNotBlank()) {
+                engine.run(cmd, alpineMode, timeoutText.toLongOrNull() ?: 120); cmd = ""
+            }
             Box(
-                Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(14.dp))
+                Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(14.dp))
                     .background(Color(0xFF101820)).padding(14.dp)
             ) {
                 Text(
@@ -1062,7 +1053,6 @@ fun SandboxScreen(vm: MainViewModel) {
                 )
             }
             if (running) LoadingRow("运行中，可点停止。超时自动熔断。")
-            OmegaTextField(cmd, { cmd = it }, "命令")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { OmegaTextField(timeoutText, { timeoutText = it }, "超时秒数") }
             }
@@ -1099,6 +1089,35 @@ fun SandboxScreen(vm: MainViewModel) {
             if (jobs.isNotEmpty()) {
                 GroupTitle("后台任务")
                 jobs.forEach { Text(it, color = OmegaTokens.Muted, fontSize = 12.sp) }
+            }
+        }
+        SectionCard(
+            "Alpine Linux",
+            when {
+                alpineReady -> "已安装，rootfs 约 ${engine.rootfsSizeMb()}MB。apk add 可装 python3、node。"
+                installing -> "正在下载安装，包体积约 3.9MB，装完约 15MB。"
+                else -> "未安装。首次点安装从 Alpine 官方源下载 rootfs 约 3.9MB，校验后解压到数据家。"
+            },
+            OmegaIconKind.Sandbox
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                StatusPill(if (alpineReady) "Alpine 就绪" else "未安装", alpineReady)
+                Spacer(Modifier.width(8.dp))
+                StatusPill(if (engine.prootAvailable()) "proot 已打包" else "proot 缺失", engine.prootAvailable())
+            }
+            if (installing) LoadingRow(installNote.ifBlank { "安装中…" }) else NoteBar(installNote, isError = installNote.contains("失败") || installNote.contains("缺失"))
+            if (!alpineReady) {
+                PrimaryButton(if (installing) "安装中…" else "安装 Alpine", Modifier.fillMaxWidth(), enabled = !installing) { engine.installAlpine() }
+            } else if (confirmRemove) {
+                ButtonRow("确认删除 rootfs", "取消",
+                    onPrimary = { engine.removeAlpine(); confirmRemove = false; alpineMode = false },
+                    onSecondary = { confirmRemove = false })
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SecondaryButton("装 python3", Modifier.weight(1f)) { cmd = "apk add --no-cache python3 && python3 --version"; alpineMode = true }
+                    SecondaryButton("装 nodejs", Modifier.weight(1f)) { cmd = "apk add --no-cache nodejs && node --version"; alpineMode = true }
+                    DangerButton("删除", Modifier.weight(0.7f)) { confirmRemove = true }
+                }
             }
         }
         GroupTitle("沙箱文件，点预览")

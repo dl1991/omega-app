@@ -54,6 +54,16 @@ object CodeExtract {
      * 域名原样保留。如 deningyang740@gmail.com -> de***@gmail.com。
      * 不是邮箱格式时：保留首字符 + ***；空串返回空串。
      */
+    fun extractApiKey(text: String): String? {
+        val patterns = listOf(
+            Regex("sk-[A-Za-z0-9_\\-]{20,}"),
+            Regex("ghp_[A-Za-z0-9]{30,}"),
+            Regex("github_pat_[A-Za-z0-9_]{20,}"),
+            Regex("AIza[A-Za-z0-9_\\-]{30,}"),
+        )
+        for (re in patterns) re.find(text)?.let { return it.value }
+        return null
+    }
     fun maskEmail(email: String): String {
         val s = email.trim()
         if (s.isEmpty()) return ""
