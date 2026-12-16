@@ -27,6 +27,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -44,7 +47,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -85,11 +88,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme(
-                colorScheme = darkColorScheme(
+                colorScheme = lightColorScheme(
                     primary = OmegaTokens.Accent,
                     secondary = OmegaTokens.Pink,
                     background = OmegaTokens.Bg,
-                    surface = Color(0xFF141A2E),
+                    surface = Color.White,
                     onBackground = OmegaTokens.Ink,
                     onSurface = OmegaTokens.Ink,
                 )
@@ -100,63 +103,40 @@ class MainActivity : ComponentActivity() {
 
 // Omega 设计令牌：简洁深色、极光毛玻璃、细线图标、白色团子单色
 object OmegaTokens {
-    val Bg = Color(0xFF070B18)
-    val Ink = Color(0xFFF2F5FF)
-    val Muted = Color(0xFF9AA6C7)
-    val Accent = Color(0xFF5B9DFF)
-    val Pink = Color(0xFFFF9EBB)
-    val Mint = Color(0xFF5EEAD4)
-    val Glass = Color.White.copy(alpha = 0.07f)
-    val GlassStrong = Color.White.copy(alpha = 0.12f)
-    val Stroke = Color.White.copy(alpha = 0.16f)
-    val Radius = 24.dp
+    val Bg = Color(0xFFF5F7FB)
+    val Ink = Color(0xFF17202A)
+    val Muted = Color(0xFF7A8699)
+    val Accent = Color(0xFF2E7CF6)
+    val Pink = Color(0xFFE85D8A)
+    val Mint = Color(0xFF0E9F7A)
+    val Glass = Color.White
+    val GlassStrong = Color(0xFFEEF4FF)
+    val Stroke = Color(0xFFE3E9F2)
+    val Radius = 16.dp
 }
 
-/** 极光渐变 + 细噪点背景，毛玻璃卡片浮在上面 */
 @Composable
 fun AuroraBackground(modifier: Modifier = Modifier) {
-    Canvas(modifier.fillMaxSize()) {
-        drawRect(Brush.verticalGradient(listOf(Color(0xFF0B1230), Color(0xFF070B18), Color(0xFF120A24))))
-        fun glow(cx: Float, cy: Float, r: Float, c: Color) {
-            drawCircle(
-                Brush.radialGradient(listOf(c, Color.Transparent), center = Offset(size.width * cx, size.height * cy), radius = size.width * r),
-                radius = size.width * r, center = Offset(size.width * cx, size.height * cy)
-            )
-        }
-        glow(0.15f, 0.08f, 0.85f, Color(0xFF2E5BFF).copy(alpha = 0.34f))
-        glow(0.9f, 0.22f, 0.75f, Color(0xFFFF7AA8).copy(alpha = 0.20f))
-        glow(0.75f, 0.92f, 0.9f, Color(0xFF1FA8A0).copy(alpha = 0.22f))
-        glow(0.1f, 0.85f, 0.7f, Color(0xFF7C4DFF).copy(alpha = 0.20f))
-        // 确定性噪点，避免纯色发 low
-        var seed = 1234567L
-        repeat(900) {
-            seed = seed * 6364136223846793005L + 1442695040888963407L
-            val x = ((seed ushr 33) % 10000) / 10000f * size.width
-            seed = seed * 6364136223846793005L + 1442695040888963407L
-            val y = ((seed ushr 33) % 10000) / 10000f * size.height
-            drawCircle(Color.White.copy(alpha = 0.05f), radius = 1.1f, center = Offset(x, y))
-        }
-    }
+    Box(modifier.fillMaxSize().background(OmegaTokens.Bg))
 }
 
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, spring(dampingRatio = 0.55f, stiffness = 420f), label = "press")
+    val scale by animateFloatAsState(if (pressed) 0.99f else 1f, spring(dampingRatio = 0.6f, stiffness = 420f), label = "press")
     var m = modifier.fillMaxWidth().scale(scale)
-        .shadow(10.dp, RoundedCornerShape(OmegaTokens.Radius), ambientColor = Color.Black.copy(alpha = 0.35f))
         .clip(RoundedCornerShape(OmegaTokens.Radius))
-        .background(OmegaTokens.Glass)
+        .background(Color.White)
         .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(OmegaTokens.Radius))
     if (onClick != null) m = m.clickable(interactionSource = interaction, indication = null) { onClick() }
-    Box(m) { Column(Modifier.padding(16.dp)) { content() } }
+    Box(m) { Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) { content() } }
 }
 
 @Composable
 fun PageTitle(title: String, sub: String = "") {
-    Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp)) {
-        Text(title, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = OmegaTokens.Ink)
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp)) {
+        Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = OmegaTokens.Ink)
         if (sub.isNotEmpty()) Text(sub, color = OmegaTokens.Muted, fontSize = 13.sp)
     }
 }
@@ -165,12 +145,12 @@ fun PageTitle(title: String, sub: String = "") {
 fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.clip(RoundedCornerShape(50))
-            .background(if (selected) OmegaTokens.Accent.copy(alpha = 0.28f) else OmegaTokens.Glass)
+            .background(if (selected) OmegaTokens.Accent else Color.White)
             .border(1.dp, if (selected) OmegaTokens.Accent else OmegaTokens.Stroke, RoundedCornerShape(50))
             .clickable { onClick() }
-            .padding(horizontal = 14.dp, vertical = 7.dp)
+            .padding(horizontal = 12.dp, vertical = 5.dp)
             .semantics { contentDescription = label }
-    ) { Text(label, color = if (selected) OmegaTokens.Ink else OmegaTokens.Muted, fontSize = 13.sp) }
+    ) { Text(label, color = if (selected) Color.White else OmegaTokens.Muted, fontSize = 12.sp) }
 }
 
 /** 白色团子头像：单色、闭眼微笑，不要五颜六色，不要机器人脑袋 */
@@ -178,7 +158,7 @@ fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
 fun BlobAvatar(sizeDp: Int = 40) {
     Canvas(Modifier.size(sizeDp.dp).semantics { contentDescription = "Omega 白色团子头像" }) {
         val w = size.width; val h = size.height
-        drawRoundRect(Color(0xFF10162E), cornerRadius = CornerRadius(w * 0.30f, w * 0.30f))
+        drawRoundRect(Color(0xFF17202A), cornerRadius = CornerRadius(w * 0.30f, w * 0.30f))
         drawRoundRect(OmegaTokens.Stroke, cornerRadius = CornerRadius(w * 0.30f, w * 0.30f), style = Stroke(1.5f))
         val blob = Path().apply {
             moveTo(w * 0.24f, h * 0.86f)
@@ -310,20 +290,21 @@ fun OmegaButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
 
 @Composable
 fun EntryRow(kind: OmegaIconKind, label: String, sub: String = "", onClick: () -> Unit) {
-    GlassCard(Modifier.padding(horizontal = 16.dp, vertical = 5.dp), onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(OmegaTokens.GlassStrong)
-                    .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(14.dp)),
-                contentAlignment = Alignment.Center
-            ) { OmegaIcon(kind, OmegaTokens.Ink, 24) }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(label, color = OmegaTokens.Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                if (sub.isNotEmpty()) Text(sub, color = OmegaTokens.Muted, fontSize = 12.sp)
-            }
-            Text("›", color = OmegaTokens.Muted, fontSize = 22.sp)
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp)
+            .clip(RoundedCornerShape(12.dp)).background(Color.White)
+            .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(12.dp))
+            .clickable { onClick() }.padding(horizontal = 12.dp, vertical = 9.dp)
+            .semantics { contentDescription = label },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        OmegaIcon(kind, OmegaTokens.Accent, 22)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(label, color = OmegaTokens.Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            if (sub.isNotEmpty()) Text(sub, color = OmegaTokens.Muted, fontSize = 11.sp)
         }
+        Text("›", color = OmegaTokens.Muted, fontSize = 18.sp)
     }
 }
 
@@ -344,24 +325,24 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
             containerColor = Color.Transparent,
             topBar = {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp),
+                    Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    BlobAvatar(40)
+                    BlobAvatar(32)
                     Spacer(Modifier.width(10.dp))
-                    Text("Omega", color = OmegaTokens.Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("Omega", color = OmegaTokens.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
                     Row(
-                        Modifier.clip(RoundedCornerShape(50)).background(OmegaTokens.Glass)
-                            .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(50)).padding(4.dp)
+                        Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFEEF2F8))
+                            .padding(3.dp)
                     ) {
                         listOf("智能体" to 0, "信息茧房" to 3).forEach { (label, target) ->
                             val on = (target == 0 && tab != 3) || (target == 3 && tab == 3)
                             Box(
                                 Modifier.clip(RoundedCornerShape(50))
-                                    .background(if (on) OmegaTokens.Accent.copy(alpha = 0.85f) else Color.Transparent)
+                                    .background(if (on) OmegaTokens.Accent else Color.Transparent)
                                     .clickable { tab = target }
-                                    .padding(horizontal = 14.dp, vertical = 7.dp)
+                                    .padding(horizontal = 12.dp, vertical = 5.dp)
                                     .semantics { contentDescription = label }
                             ) { Text(label, color = if (on) Color.White else OmegaTokens.Muted, fontSize = 13.sp) }
                         }
@@ -370,27 +351,23 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
             },
             bottomBar = {
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)
-                        .shadow(14.dp, RoundedCornerShape(28.dp))
-                        .clip(RoundedCornerShape(28.dp)).background(Color(0xFF0D1428).copy(alpha = 0.88f))
-                        .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(28.dp))
-                        .padding(horizontal = 6.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().navigationBarsPadding().background(Color.White).border(1.dp, OmegaTokens.Stroke).padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
                     tabs.forEach { (label, kind, idx) ->
                         val on = tab == idx
-                        val scale by animateFloatAsState(if (on) 1.12f else 1f, spring(dampingRatio = 0.5f, stiffness = 380f), label = "tab")
+                        val scale by animateFloatAsState(if (on) 1.06f else 1f, spring(dampingRatio = 0.5f, stiffness = 380f), label = "tab")
                         Column(
                             Modifier.weight(1f).scale(scale)
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(if (on) OmegaTokens.Accent.copy(alpha = 0.22f) else Color.Transparent)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.Transparent)
                                 .clickable { tab = idx }
-                                .padding(vertical = 6.dp)
+                                .padding(vertical = 4.dp)
                                 .semantics { contentDescription = label + "页" },
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            OmegaIcon(kind, if (on) OmegaTokens.Accent else OmegaTokens.Muted, 24)
-                            Text(label, color = if (on) OmegaTokens.Ink else OmegaTokens.Muted, fontSize = 11.sp)
+                            OmegaIcon(kind, if (on) OmegaTokens.Accent else OmegaTokens.Muted, 22)
+                            Text(label, color = if (on) OmegaTokens.Accent else OmegaTokens.Muted, fontSize = 10.sp)
                         }
                     }
                 }
@@ -430,32 +407,16 @@ fun ChatScreen(vm: MainViewModel) {
         val n = messages.size + if (busy) 1 else 0
         if (n > 0) listState.animateScrollToItem(n - 1)
     }
-    Column(Modifier.fillMaxSize().padding(horizontal = 4.dp)) {
-        PageTitle("主人，今天想办什么", "编程和管家都在这里，说一句就办")
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            OmegaIcon(OmegaIconKind.Terminal, OmegaTokens.Mint, 18)
+            Text(terminal.lineSequence().firstOrNull()?.take(28) ?: "终端就绪", color = OmegaTokens.Muted, fontFamily = FontFamily.Monospace, fontSize = 11.sp, modifier = Modifier.weight(1f))
+            Chip("ls", false) { vm.runSandbox("ls -la") }
+            Chip("简报", false) { vm.send("简报") }
+            Chip("读屏", false) { vm.send("读屏") }
+            Chip("报时", false) { vm.send("几点") }
+        }
         LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
-            item {
-                GlassCard(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        OmegaIcon(OmegaIconKind.Terminal, OmegaTokens.Mint, 22)
-                        Spacer(Modifier.width(8.dp))
-                        Text("终端", color = OmegaTokens.Ink, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.weight(1f))
-                        Text("沙箱", color = OmegaTokens.Muted, fontSize = 12.sp)
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        terminal.ifBlank { "$ omega ready\n一个核心，其他转换" },
-                        color = OmegaTokens.Mint, fontFamily = FontFamily.Monospace, fontSize = 13.sp
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Chip("运行 ls", false) { vm.runSandbox("ls -la") }
-                        Chip("简报", false) { vm.send("简报") }
-                        Chip("读屏", false) { vm.send("读屏") }
-                        Chip("报时", false) { vm.send("几点") }
-                    }
-                }
-            }
             items(messages) { m ->
                 val mine = m.who == "主人"
                 Row(
@@ -466,7 +427,7 @@ fun ChatScreen(vm: MainViewModel) {
                     if (!mine) { BlobAvatar(32); Spacer(Modifier.width(8.dp)) }
                     Box(
                         Modifier.fillMaxWidth(0.82f).clip(RoundedCornerShape(22.dp))
-                            .background(if (mine) OmegaTokens.Accent.copy(alpha = 0.30f) else OmegaTokens.Glass)
+                            .background(if (mine) Color(0xFFDCEBFF) else Color.White)
                             .border(1.dp, if (mine) OmegaTokens.Accent.copy(alpha = 0.5f) else OmegaTokens.Stroke, RoundedCornerShape(22.dp))
                             .padding(14.dp)
                     ) {
@@ -481,7 +442,7 @@ fun ChatScreen(vm: MainViewModel) {
             if (busy) item { ThinkingText() }
         }
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
@@ -493,12 +454,12 @@ fun ChatScreen(vm: MainViewModel) {
                     focusedTextColor = OmegaTokens.Ink, unfocusedTextColor = OmegaTokens.Ink,
                     focusedBorderColor = OmegaTokens.Accent, unfocusedBorderColor = OmegaTokens.Stroke,
                     cursorColor = OmegaTokens.Accent,
-                    focusedContainerColor = OmegaTokens.Glass, unfocusedContainerColor = OmegaTokens.Glass
+                    focusedContainerColor = Color.White, unfocusedContainerColor = Color.White
                 )
             )
             Spacer(Modifier.width(8.dp))
             Box(
-                Modifier.size(52.dp).clip(CircleShape)
+                Modifier.size(44.dp).clip(CircleShape)
                     .background(if (busy) OmegaTokens.Muted else OmegaTokens.Accent)
                     .clickable(enabled = !busy) { vm.send(input); input = "" }
                     .semantics { contentDescription = "发送按钮" },
@@ -533,7 +494,7 @@ fun TasksScreen(vm: MainViewModel) {
         }
         LazyColumn {
             items(lines.reversed()) { line ->
-                GlassCard(Modifier.padding(horizontal = 16.dp, vertical = 5.dp)) {
+                GlassCard(Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OmegaIcon(
                             if (line.contains("完成")) OmegaIconKind.Check else OmegaIconKind.Clock,
@@ -542,13 +503,6 @@ fun TasksScreen(vm: MainViewModel) {
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(line, color = OmegaTokens.Ink, fontSize = 14.sp)
-                            Spacer(Modifier.height(6.dp))
-                            Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.10f))) {
-                                Box(
-                                    Modifier.fillMaxWidth(if (line.contains("完成")) 1f else 0.45f).height(5.dp)
-                                        .clip(RoundedCornerShape(50)).background(OmegaTokens.Accent)
-                                )
-                            }
                         }
                     }
                 }
@@ -746,10 +700,10 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
         item {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    BlobAvatar(52)
+                    BlobAvatar(40)
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text("Omega", color = OmegaTokens.Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text("Omega", color = OmegaTokens.Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         Text("私人管家 · 编程智能体", color = OmegaTokens.Muted, fontSize = 13.sp)
                     }
                 }
@@ -759,25 +713,10 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             item {
                 Text(
                     title, color = OmegaTokens.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 20.dp, top = 14.dp, bottom = 4.dp)
+                    modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 2.dp)
                 )
             }
-            items(entries.chunked(2)) { pair ->
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    pair.forEach { e ->
-                        Box(Modifier.weight(1f)) {
-                            GlassCard(onClick = { section = e.section }) {
-                                OmegaIcon(e.kind, OmegaTokens.Ink, 26)
-                                Spacer(Modifier.height(8.dp))
-                                Text(e.label, color = OmegaTokens.Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                                Text(e.sub, color = OmegaTokens.Muted, fontSize = 11.sp)
-                            }
-                        }
-                    }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }
-        }
+            items(entries) { e -> EntryRow(e.kind, e.label, e.sub) { section = e.section } }
         item { Spacer(Modifier.height(18.dp)) }
     }
 }
