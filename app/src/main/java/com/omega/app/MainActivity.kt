@@ -49,6 +49,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -102,6 +107,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         } catch (e: Exception) {}
+        try {
+            val home = java.io.File(filesDir, "omega-home").apply { mkdirs() }
+            com.omega.app.features.CrashLog.install(home)
+            if (com.omega.app.features.ProactiveStore(home).config().enabled)
+                com.omega.app.features.OmegaForegroundService.start(this)
+        } catch (e: Exception) {}
         setContent {
             MaterialTheme(
                 colorScheme = lightColorScheme(
@@ -119,16 +130,30 @@ class MainActivity : ComponentActivity() {
 
 // Omega 设计令牌：简洁深色、极光毛玻璃、细线图标、白色团子单色
 object OmegaTokens {
-    val Bg = Color(0xFFF5F7FB)
-    val Ink = Color(0xFF17202A)
-    val Muted = Color(0xFF7A8699)
-    val Accent = Color(0xFF2E7CF6)
-    val Pink = Color(0xFFE85D8A)
-    val Mint = Color(0xFF0E9F7A)
-    val Glass = Color.White
-    val GlassStrong = Color(0xFFEEF4FF)
-    val Stroke = Color(0xFFE3E9F2)
+    var Bg = Color(0xFFF5F7FB)
+    var Ink = Color(0xFF17202A)
+    var Muted = Color(0xFF7A8699)
+    var Accent = Color(0xFF2E7CF6)
+    var Pink = Color(0xFFE85D8A)
+    var Mint = Color(0xFF0E9F7A)
+    var Glass = Color.White
+    var GlassStrong = Color(0xFFEEF4FF)
+    var Stroke = Color(0xFFE3E9F2)
     val Radius = 16.dp
+    fun apply(a: com.omega.app.features.Appearance, systemDark: Boolean) {
+        val dark = a.mode == "深色" || (a.mode == "跟随系统" && systemDark) || a.bg == "深夜"
+        Accent = when (a.accent) {
+            "粉" -> Color(0xFFE85D8A); "绿" -> Color(0xFF0E9F7A)
+            "紫" -> Color(0xFF7C5CFC); "橙" -> Color(0xFFF08A24); else -> Color(0xFF2E7CF6) }
+        if (dark) {
+            Bg = Color(0xFF10151D); Ink = Color(0xFFF2F5FA); Muted = Color(0xFF9AA7BA)
+            Glass = Color(0xFF1B2330); GlassStrong = Color(0xFF232F42); Stroke = Color(0xFF2E3B4F)
+        } else {
+            Ink = Color(0xFF17202A); Muted = Color(0xFF7A8699); Glass = Color.White
+            GlassStrong = Color(0xFFEEF4FF); Stroke = Color(0xFFE3E9F2)
+            Bg = when (a.bg) { "奶油" -> Color(0xFFFFF6EA); "纯白" -> Color.White; else -> Color(0xFFF5F7FB) }
+        }
+    }
 }
 
 @Composable
@@ -143,7 +168,7 @@ fun GlassCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, cont
     val scale by animateFloatAsState(if (pressed) 0.99f else 1f, spring(dampingRatio = 0.6f, stiffness = 420f), label = "press")
     var m = modifier.fillMaxWidth().scale(scale)
         .clip(RoundedCornerShape(OmegaTokens.Radius))
-        .background(Color.White)
+        .background(OmegaTokens.Glass)
         .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(OmegaTokens.Radius))
     if (onClick != null) m = m.clickable(interactionSource = interaction, indication = null) { onClick() }
     Box(m) { Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) { content() } }
@@ -315,6 +340,11 @@ fun EntryRow(kind: OmegaIconKind, label: String, sub: String = "", status: Strin
 @Composable
 fun OmegaApp(vm: MainViewModel = viewModel()) {
     var tab by remember { mutableIntStateOf(0) }
+    val appearance by vm.appearance.collectAsState()
+    val systemDark = isSystemInDarkTheme()
+    OmegaTokens.apply(appearance, systemDark)
+    val darkNow = appearance.mode == "深色" || (appearance.mode == "跟随系统" && systemDark) || appearance.bg == "深夜"
+    val density = LocalDensity.current
     val tabs = listOf(
         Triple("对话", OmegaIconKind.Chat, 0),
         Triple("事项", OmegaIconKind.Tasks, 1),
@@ -322,6 +352,7 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
         Triple("信息茧房", OmegaIconKind.Cocoon, 3),
         Triple("我的", OmegaIconKind.Mine, 4),
     )
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * appearance.fontScale)) {
     Box(Modifier.fillMaxSize().background(OmegaTokens.Bg)) {
         AuroraBackground()
         Scaffold(
@@ -354,7 +385,7 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
             },
             bottomBar = {
                 Row(
-                    Modifier.fillMaxWidth().navigationBarsPadding().background(Color.White).border(1.dp, OmegaTokens.Stroke).padding(horizontal = 8.dp, vertical = 4.dp),
+                    Modifier.fillMaxWidth().navigationBarsPadding().background(OmegaTokens.Glass).border(1.dp, OmegaTokens.Stroke).padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
                     tabs.forEach { (label, kind, idx) ->
@@ -381,11 +412,14 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
                     0 -> ChatScreen(vm)
                     1 -> TasksScreen(vm)
                     2 -> FilesScreen(vm)
-                    3 -> CocoonScreen(vm)
+                    3 -> CocoonScreen(vm) { tab = 0 }
                     else -> MineScreen(vm) { tab = 0 }
                 }
             }
         }
+    }
+    val showOnboarding by vm.showOnboarding.collectAsState()
+    if (showOnboarding) OnboardingOverlay(vm) { tab = 4 }
     }
     val pending by vm.pendingApproval.collectAsState()
     if (pending != null) {
@@ -430,7 +464,7 @@ fun ChatScreen(vm: MainViewModel) {
         }
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp)).background(Color.White)
+                .clip(RoundedCornerShape(14.dp)).background(OmegaTokens.Glass)
                 .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(14.dp))
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -442,6 +476,14 @@ fun ChatScreen(vm: MainViewModel) {
                 Text(if (busy) "思考中，任务进行中" else "就绪，说一句话就办", color = OmegaTokens.Muted, fontSize = 11.sp)
             }
             StatusPill(if (busy) "忙碌" else "就绪", !busy)
+        }
+        var webOn by remember { mutableStateOf(vm.webOn) }
+        var deepOn by remember { mutableStateOf(vm.deepOn) }
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Chip(if (webOn) "联网开" else "联网关", webOn) { webOn = !webOn; vm.webOn = webOn }
+            Chip(if (deepOn) "深度思考开" else "深度思考关", deepOn) { deepOn = !deepOn; vm.deepOn = deepOn }
+            Chip("规划拆步", false) { vm.send("规划 " + input.ifBlank { "今天要紧的事" }); input = "" }
+            Chip("用量", false) { vm.sayToChat("核心", vm.usageStore.summary().joinToString("\n")) }
         }
         Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             OmegaIcon(OmegaIconKind.Terminal, OmegaTokens.Mint, 18)
@@ -467,10 +509,8 @@ fun ChatScreen(vm: MainViewModel) {
                             .padding(14.dp)
                     ) {
                         val mono = m.text.contains("退出码") || m.text.contains("\n$")
-                        Text(
-                            m.text, color = OmegaTokens.Ink, fontSize = 15.sp,
-                            fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default
-                        )
+                        if (mono) Text(m.text, color = OmegaTokens.Ink, fontSize = 14.sp, fontFamily = FontFamily.Monospace)
+                        else MarkdownText(m.text)
                     }
                 }
             }
@@ -494,7 +534,7 @@ fun ChatScreen(vm: MainViewModel) {
             )
             Spacer(Modifier.width(8.dp))
             Box(
-                Modifier.size(44.dp).clip(CircleShape).background(Color.White)
+                Modifier.size(44.dp).clip(CircleShape).background(OmegaTokens.Glass)
                     .border(1.dp, OmegaTokens.Stroke, CircleShape)
                     .clickable { try { voiceLauncher.launch(voiceIntent()) } catch (e: Exception) {} }
                     .semantics { contentDescription = "语音输入" },
@@ -513,7 +553,7 @@ fun ChatScreen(vm: MainViewModel) {
     if (showSessions) {
         Box(Modifier.fillMaxSize().background(Color(0x66000000)).clickable { showSessions = false })
         Column(
-            Modifier.fillMaxHeight().width(308.dp).background(Color.White)
+            Modifier.fillMaxHeight().width(308.dp).background(OmegaTokens.Glass)
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -582,6 +622,20 @@ fun TasksScreen(vm: MainViewModel) {
             filters.forEachIndexed { i, f -> Chip(f, filter == i) { filter = i } }
         }
         Spacer(Modifier.height(8.dp))
+        var planRefresh by remember { mutableIntStateOf(0) }
+        val (planTask, planSteps) = remember(planRefresh) { vm.planStore.load() }
+        if (planSteps.isNotEmpty()) {
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                SectionCard("规划拆步", planTask, OmegaIconKind.Tasks) {
+                    planSteps.forEachIndexed { i, step ->
+                        ListRow(if (step.done) OmegaIconKind.Check else OmegaIconKind.Clock,
+                            "${i + 1}. ${step.title}", if (step.done) "已完成" else "点按标记完成",
+                            status = if (step.done) "完成" else "进行中", statusOk = step.done) {
+                            vm.planStore.toggle(i); planRefresh++ }
+                    }
+                }
+            }
+        }
         if (lines.isEmpty()) {
             Box(Modifier.padding(horizontal = 16.dp)) {
                 EmptyState(OmegaIconKind.Tasks, "暂无事项", "在对话里交代一件事，这里就会出现进度和审批状态。")
@@ -668,50 +722,9 @@ fun FilesScreen(vm: MainViewModel) {
 }
 
 @Composable
-fun CocoonScreen(vm: MainViewModel) {
-    var filter by remember { mutableIntStateOf(0) }
+fun CocoonScreen(vm: MainViewModel, onGoChat: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        PageTitle("信息茧房", "只装你关心的，越用越懂你")
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip("最近", filter == 0) { filter = 0 }
-            Chip("收藏", filter == 1) { filter = 1 }
-        }
-        Spacer(Modifier.height(8.dp))
-        GlassCard(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OmegaIcon(OmegaIconKind.Briefing, OmegaTokens.Pink, 24)
-                Spacer(Modifier.width(8.dp))
-                Text("晨间小报", color = OmegaTokens.Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            }
-            Spacer(Modifier.height(6.dp))
-            Text("今日 Top3", color = OmegaTokens.Accent, fontSize = 13.sp)
-            Text(vm.briefing(), color = OmegaTokens.Ink, fontSize = 14.sp)
-            Text(
-                if (filter == 1) "收藏：暂无，在对话里说记住即可收藏。" else "最近记忆：" + (vm.memory().lastOrNull() ?: "暂无"),
-                color = OmegaTokens.Muted, fontSize = 13.sp
-            )
-            OmegaButton("生成今日简报") { vm.send("简报") }
-        }
-        GlassCard(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OmegaIcon(OmegaIconKind.SubAgent, OmegaTokens.Ink, 24)
-                Spacer(Modifier.width(8.dp))
-                Text("子智能体", color = OmegaTokens.Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            }
-            Spacer(Modifier.height(8.dp))
-            OmegaCore.agents.forEach { a ->
-                Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BlobAvatar(30)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(a.role, color = OmegaTokens.Ink, fontSize = 15.sp)
-                        Text(if (a.resident) "常驻" else "临时，干完退役沉淀", color = OmegaTokens.Muted, fontSize = 12.sp)
-                    }
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(OmegaTokens.Mint))
-                }
-            }
-        }
-        Spacer(Modifier.height(16.dp))
+        FeedScreen(vm, onGoChat)
     }
 }
 
@@ -734,6 +747,18 @@ fun sectionSub(section: String): String = when (section) {
     "信息茧房" -> "晨间小报、收藏、子智能体"
     "个人设置" -> "网关、模型、语音"
     "管家小事" -> "提醒、语音、审批、台账"
+    "群聊编排" -> "多角色轮流发言"
+    "主动引擎" -> "信号、免打扰、保活"
+    "Soul人格" -> "性格风格审美注入对话"
+    "插件宿主与技能" -> "工具真运行，技能注入"
+    "连接目录" -> "三十余服务，探针登记"
+    "虚拟屏与悬浮窗" -> "悬浮球真跑，虚拟屏明说"
+    "OCR识别" -> "离线中文识别"
+    "远程连接电脑" -> "配对码局域网状态页"
+    "外观设置" -> "深浅色主题字号"
+    "诊断与日志" -> "自检、用量、崩溃记录"
+    "备份恢复" -> "导出导入、存储、环境变量"
+    "新手引导" -> "五步，可重看"
     else -> "读屏点击输入都在一页"
 }
 
@@ -763,13 +788,13 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             }
             Box(Modifier.weight(1f)) {
                 when (section) {
-                    "连接应用" -> ConnectScreen(vm)
+                    "连接目录" -> ConnectDirectoryScreen(vm)
                     "模型与供应商" -> ModelScreen(vm)
                     "沙箱终端" -> SandboxScreen(vm)
-                    "插件与技能导入" -> PluginSkillScreen(vm)
+                    "插件宿主与技能" -> PluginHostScreen(vm, onGoChat)
                     "技能与进化" -> SkillScreen(vm)
                     "记忆" -> MemoryScreen(vm)
-                    "信息茧房" -> CocoonScreen(vm)
+                    "信息茧房" -> CocoonScreen(vm, onGoChat)
                     "子智能体派活" -> DispatchScreen(vm, onGoChat)
                     "浏览器" -> BrowserScreen(vm)
                     "定时与提醒" -> ScheduleScreen(vm)
@@ -779,6 +804,16 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
                     "权限中心" -> PermissionGuideScreen(vm)
                     "管家小事" -> ButlerScreen(vm, onGoChat)
                     "手脚操控" -> HandsScreen(vm, onGoChat)
+                    "群聊编排" -> GroupChatScreen(vm)
+                    "主动引擎" -> ProactiveScreen(vm)
+                    "Soul人格" -> SoulScreen(vm)
+                    "虚拟屏与悬浮窗" -> VirtualFloatScreen(vm, onGoChat)
+                    "OCR识别" -> OcrScreen(vm, onGoChat)
+                    "远程连接电脑" -> RemoteScreen(vm)
+                    "外观设置" -> AppearanceScreen(vm)
+                    "诊断与日志" -> DiagnosticsScreen(vm)
+                    "备份恢复" -> BackupScreen(vm)
+                    "新手引导" -> { vm.reopenOnboarding(); section = "菜单" }
                     else -> SettingsScreen(vm)
                 }
             }
@@ -788,11 +823,14 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
     val groups: List<Pair<String, List<Entry>>> = listOf(
         "智能体" to listOf(
             Entry(OmegaIconKind.SubAgent, "子智能体派活", "日常、编程、手脚，选角色派活", "子智能体派活"),
-            Entry(OmegaIconKind.Cocoon, "信息茧房", "晨间小报、收藏、子智能体状态", "信息茧房"),
+            Entry(OmegaIconKind.Chat, "群聊编排", "选 2 到 4 角色轮流发言，规划拆步", "群聊编排"),
+            Entry(OmegaIconKind.Cocoon, "信息茧房", "晨间小报真抓取、收藏、动态卡", "信息茧房"),
+            Entry(OmegaIconKind.Briefing, "主动引擎", "信号、免打扰、保活自启", "主动引擎"),
         ),
         "记忆进化" to listOf(
             Entry(OmegaIconKind.Memory, "记忆", "可看可搜可清空", "记忆"),
             Entry(OmegaIconKind.Skill, "技能与进化", "技能、沉淀、教训、回滚", "技能与进化"),
+            Entry(OmegaIconKind.Agent, "Soul人格", "名字、性格、风格、审美", "Soul人格"),
         ),
         "模型" to listOf(
             Entry(OmegaIconKind.Model, "模型与供应商", "供应商、模型组、Key、测试连接", "模型与供应商"),
@@ -800,9 +838,12 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
         "工具" to listOf(
             Entry(OmegaIconKind.Sandbox, "沙箱终端", "Alpine Linux、命令、文件挂载", "沙箱终端"),
             Entry(OmegaIconKind.Web, "浏览器", "内置浏览器，登录态保存", "浏览器"),
-            Entry(OmegaIconKind.Plugin, "插件与技能导入", "清单预检、启用停用、熔断", "插件与技能导入"),
-            Entry(OmegaIconKind.ConnectApp, "连接应用", "网关、邮箱、微信等", "连接应用"),
+            Entry(OmegaIconKind.Plugin, "插件宿主与技能", "工具真运行、审批三档、技能导入", "插件宿主与技能"),
+            Entry(OmegaIconKind.ConnectApp, "连接目录", "三十余服务、探针、Key 登记", "连接目录"),
             Entry(OmegaIconKind.ReadScreen, "手脚操控", "读屏、点击、输入、打开应用", "手脚操控"),
+            Entry(OmegaIconKind.Device, "虚拟屏与悬浮窗", "悬浮包子球、能力自检", "虚拟屏与悬浮窗"),
+            Entry(OmegaIconKind.FindMemory, "OCR识别", "选图拍照，离线中文识别", "OCR识别"),
+            Entry(OmegaIconKind.Connector, "远程连接电脑", "配对码、局域网、SSH 登记", "远程连接电脑"),
         ),
         "管家" to listOf(
             Entry(OmegaIconKind.Reminder, "定时与提醒", "闹钟通知，开机恢复", "定时与提醒"),
@@ -813,7 +854,11 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
         ),
         "系统" to listOf(
             Entry(OmegaIconKind.Settings, "个人设置", "网关、模型、语音播报", "个人设置"),
-            Entry(OmegaIconKind.Approval, "权限中心", "通知、无障碍、闹钟、麦克风", "权限中心"),
+            Entry(OmegaIconKind.Skill, "外观设置", "深浅色、主题色、背景、字号", "外观设置"),
+            Entry(OmegaIconKind.Approval, "权限中心", "通知、无障碍、闹钟、麦克风、悬浮窗", "权限中心"),
+            Entry(OmegaIconKind.Check, "诊断与日志", "自检、用量、日志导出、崩溃记录", "诊断与日志"),
+            Entry(OmegaIconKind.SaveSkill, "备份恢复", "导出导入、存储管理、环境变量", "备份恢复"),
+            Entry(OmegaIconKind.Agent, "新手引导", "五步引导，可重看", "新手引导"),
         ),
     )
     LazyColumn(Modifier.fillMaxSize()) {
@@ -839,44 +884,6 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             items(entries) { e -> EntryRow(e.kind, e.label, e.sub) { section = e.section } }
         }
         item { Spacer(Modifier.height(18.dp)) }
-    }
-}
-
-@Composable
-fun ConnectScreen(vm: MainViewModel) {
-    var query by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
-    val apps = listOf(
-        Triple("Magpie 网关", "本机模型网关，点测连通", "已连接"),
-        Triple("微信", "点打开应用，无官方接口", "可打开"),
-        Triple("QQ", "点打开应用，无官方接口", "可打开"),
-        Triple("飞书", "点打开应用，无官方接口", "可打开"),
-        Triple("QQ邮箱", "点走邮箱接码取验证码", "接码"),
-        Triple("网易邮箱", "点走邮箱接码取验证码", "接码"),
-        Triple("Gmail", "点走邮箱接码取验证码", "接码"),
-    ).filter { query.isBlank() || it.first.contains(query, ignoreCase = true) }
-    FeaturePage("连接应用", "已连接和可连接，密钥不落盘") {
-        OmegaTextField(query, { query = it }, "搜索应用")
-        if (apps.isEmpty()) {
-            EmptyState(OmegaIconKind.ConnectApp, "没找到这个应用", "换个名字搜，或在对话里说打开应用名。", "清空搜索") { query = "" }
-        } else {
-            GroupCard {
-                apps.forEachIndexed { i, (name, sub, status) ->
-                    if (i > 0) DividerLine()
-                    ListRow(OmegaIconKind.Connector, name, sub, status = status, statusOk = status == "已连接") {
-                        when {
-                            name.contains("Magpie") -> { vm.testModel(); note = "正在测 Magpie 连通，结果在对话页。" }
-                            name.contains("邮箱") || name.contains("Gmail") -> { vm.fetchMailCode(); note = "正在邮箱取码，结果在邮箱接码页。" }
-                            else -> { vm.send("打开 $name"); note = "已请求打开 $name。" }
-                        }
-                    }
-                }
-            }
-        }
-        NoteBar(note)
-        SectionCard("连接说明", "", OmegaIconKind.Approval) {
-            Text("微信、QQ、飞书没有给个人智能体的官方接口，这里只能打开应用加手脚操控，不假装已接通。邮箱走 IMAP 接码，网关走本机 Magpie。", color = OmegaTokens.Muted, fontSize = 13.sp, lineHeight = 20.sp)
-        }
     }
 }
 
@@ -985,167 +992,7 @@ fun SettingsScreen(vm: MainViewModel) {
             DividerLine()
             ListRow(OmegaIconKind.Approval, "隐私底线", "账号密码不外露，密钥只存本机", status = "坚守", showChevron = false)
             DividerLine()
-            ListRow(OmegaIconKind.Agent, "版本", "Omega 2.3.0，一个核心其他转换", showChevron = false)
-        }
-    }
-}
-
-@Composable
-fun ModelScreen(vm: MainViewModel) {
-    var refresh by remember { mutableIntStateOf(0) }
-    var keyInput by remember { mutableStateOf("") }
-    var manualModel by remember { mutableStateOf("") }
-    var editId by remember { mutableStateOf<String?>(null) }
-    var note by remember { mutableStateOf("") }
-    val modelIds by vm.modelIds.collectAsState()
-    val modelNote by vm.modelNote.collectAsState()
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    FeaturePage("模型与供应商", "当前 ${vm.providerName} · ${vm.model}。预置可改，模型从接口拉。") {
-        SectionCard("当前供应商", vm.maskedKey() + "，Key 只存本机脱敏。Magpie 可不填。", OmegaIconKind.Model) {
-            OmegaTextField(keyInput, { keyInput = it }, "填 Key（保存后清空）")
-            ButtonRow("保存 Key", "拉取模型",
-                onPrimary = { vm.setApiKey(keyInput); keyInput = ""; note = "Key 已保存到本机。" },
-                onSecondary = { vm.fetchModels() })
-            ButtonRow("测试连接", "查用量",
-                onPrimary = { vm.testModel() },
-                onSecondary = { vm.usageInfo() })
-            if (modelNote.contains("正在") || modelNote.contains("拉取中")) LoadingRow(modelNote)
-            else NoteBar(modelNote, isError = modelNote.contains("失败"))
-            NoteBar(note)
-            OmegaTextField(manualModel, { manualModel = it }, "手动填模型名（默认模型可改）")
-            SecondaryButton("设为当前模型", Modifier.fillMaxWidth()) {
-                if (manualModel.isNotBlank()) { vm.pickModel(manualModel.trim()); refresh++ }
-            }
-        }
-        if (modelIds.isNotEmpty()) {
-            GroupTitle("接口拉到的模型，点选生效")
-            GroupCard {
-                modelIds.take(80).forEachIndexed { i, id ->
-                    if (i > 0) DividerLine()
-                    ListRow(OmegaIconKind.Model, id, "", status = if (id == vm.model) "使用中" else "", showChevron = false) {
-                        vm.pickModel(id); refresh++
-                    }
-                }
-            }
-        }
-        key(refresh) {
-            val providers = vm.providerList()
-            listOf("local" to "本机", "free" to "免费", "official" to "官方", "custom" to "自定义").forEach { (g, label) ->
-                val inGroup = providers.filter { it.group == g }
-                if (inGroup.isNotEmpty()) {
-                    GroupTitle(label)
-                    GroupCard {
-                        inGroup.forEachIndexed { i, p ->
-                            if (i > 0) DividerLine()
-                            Column {
-                                ListRow(
-                                    OmegaIconKind.Provider, p.name,
-                                    p.effectiveBaseUrl().ifBlank { "地址未填，点编辑补" },
-                                    status = if (p.name == vm.providerName) "使用中" else p.protocol,
-                                    statusOk = p.name == vm.providerName
-                                ) { editId = if (editId == p.id) null else p.id }
-                                if (editId == p.id) {
-                                    ProviderEditForm(vm, p, ctx,
-                                        onDone = { editId = null; refresh++ },
-                                        onUse = { vm.useProvider(p); refresh++ })
-                                } else {
-                                    Row(
-                                        Modifier.padding(start = 64.dp, end = 14.dp, bottom = 12.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                    ) {
-                                        SecondaryButton("使用", Modifier.weight(1f)) { vm.useProvider(p); refresh++ }
-                                        SecondaryButton("编辑", Modifier.weight(1f)) { editId = p.id }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        SectionCard("添加供应商", "OpenAI 兼容接口，字段照旧版", OmegaIconKind.SaveSkill) {
-            var newName by remember { mutableStateOf("") }
-            var newUrl by remember { mutableStateOf("") }
-            var newModel by remember { mutableStateOf("") }
-            OmegaTextField(newName, { newName = it }, "名字")
-            OmegaTextField(newUrl, { newUrl = it }, "地址，如 https://api.example.com/v1")
-            OmegaTextField(newModel, { newModel = it }, "默认模型（可空，拉取后选）")
-            PrimaryButton("添加", Modifier.fillMaxWidth()) {
-                if (newName.isNotBlank() && newUrl.isNotBlank()) {
-                    vm.upsertProvider(
-                        com.omega.app.data.Provider(
-                            id = "custom-" + System.currentTimeMillis(), name = newName.trim(),
-                            group = "custom", baseUrl = newUrl.trim(), defaultModel = newModel.trim()
-                        )
-                    )
-                    newName = ""; newUrl = ""; newModel = ""; refresh++; note = "供应商已添加。"
-                } else note = "名字和地址都要填。"
-            }
-        }
-        SectionCard("模型组映射", "按用途映射到模型名，可改，点使用生效", OmegaIconKind.Group) {
-            com.omega.app.data.ModelCatalog.groupSeeds.forEach { (g, _) ->
-                var text by remember(refresh, g) { mutableStateOf(vm.groupModel(g)) }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.width(64.dp)) {
-                        Text(g, color = OmegaTokens.Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text(com.omega.app.data.ModelCatalog.groupLabels[g] ?: "", color = OmegaTokens.Muted, fontSize = 11.sp)
-                    }
-                    Box(Modifier.weight(1f)) { OmegaTextField(text, { text = it }, "映射模型") }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SecondaryButton("保存映射", Modifier.weight(1f)) { vm.setGroupModel(g, text); note = "$g 已映射到 $text。" }
-                    SecondaryButton("使用该组", Modifier.weight(1f)) { vm.setGroupModel(g, text); vm.applyGroup(g); refresh++ }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun ProviderEditForm(
-    vm: MainViewModel,
-    p: com.omega.app.data.Provider,
-    ctx: android.content.Context,
-    onDone: () -> Unit,
-    onUse: () -> Unit
-) {
-    var name by remember(p.id) { mutableStateOf(p.name) }
-    var url by remember(p.id) { mutableStateOf(p.baseUrl) }
-    var defModel by remember(p.id) { mutableStateOf(p.defaultModel) }
-    var group by remember(p.id) { mutableStateOf(p.group) }
-    var protocol by remember(p.id) { mutableStateOf(p.protocol) }
-    Column(
-        Modifier.padding(start = 64.dp, end = 14.dp, bottom = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        if (p.note.isNotEmpty()) Text(p.note, color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 18.sp)
-        if (p.models.isNotEmpty()) Text("预置模型参考：" + p.models.joinToString("、"), color = OmegaTokens.Muted, fontSize = 12.sp)
-        OmegaTextField(name, { name = it }, "名字")
-        OmegaTextField(url, { url = it }, "地址 baseUrl" + if (p.needsAccountId) "（替换 {ACCOUNT_ID}）" else "")
-        OmegaTextField(defModel, { defModel = it }, "默认模型")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("free", "official", "custom", "local").forEach { g ->
-                Chip(g, group == g) { group = g }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("openai", "gemini", "openrouter", "custom").forEach { pr ->
-                Chip(pr, protocol == pr) { protocol = pr }
-            }
-        }
-        ButtonRow("保存修改", "使用这个",
-            onPrimary = {
-                vm.upsertProvider(p.copy(name = name.trim(), baseUrl = url.trim(), defaultModel = defModel.trim(), group = group, protocol = protocol))
-                onDone()
-            },
-            onSecondary = { onUse() })
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (p.keyUrl.isNotEmpty()) {
-                SecondaryButton("去拿 Key", Modifier.weight(1f)) {
-                    try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(p.keyUrl))) } catch (e: Exception) {}
-                }
-            }
-            DangerButton("删除供应商", Modifier.weight(1f)) { vm.deleteProvider(p.id); onDone() }
+            ListRow(OmegaIconKind.Agent, "版本", "Omega 2.4.0，一个核心其他转换", showChevron = false)
         }
     }
 }

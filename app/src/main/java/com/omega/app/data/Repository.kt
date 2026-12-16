@@ -146,7 +146,7 @@ class Repository(context: Context) {
         if (eventsFile.exists()) eventsFile.readLines().filter { it.isNotBlank() }.reversed()
         else emptyList()
 
-    suspend fun chat(question: String, history: List<Pair<String, String>> = emptyList()): String = withContext(Dispatchers.IO) {
+    suspend fun chat(question: String, history: List<Pair<String, String>> = emptyList(), extraSystem: String = ""): String = withContext(Dispatchers.IO) {
         var conn: HttpURLConnection? = null
         try {
             conn = (URL("$gateway/chat/completions").openConnection() as HttpURLConnection).apply {
@@ -160,7 +160,7 @@ class Repository(context: Context) {
                     put(JSONObject().apply {
                         put("role", "system")
                         put("content", OmegaCore.SYSTEM_PROMPT + " 记忆：" + memory().joinToString("；") +
-                            " 教训：" + lessons().joinToString("；"))
+                            " 教训：" + lessons().joinToString("；") + " " + extraSystem)
                     })
                     history.takeLast(20).forEach { (who, txt) ->
                         put(JSONObject().apply {
@@ -174,6 +174,7 @@ class Repository(context: Context) {
             val code = conn.responseCode
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
             val text = stream.bufferedReader(Charsets.UTF_8).readText()
+            try { com.omega.app.features.UsageStore(home).record(providerName, model, question.length, text.length) } catch (e: Exception) {}
             if (code !in 200..299) {
                 "模型调用失败（$providerName / $model），状态码 $code：${text.take(300)}。检查 Key、模型名，或换供应商。"
             } else {

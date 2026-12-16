@@ -248,75 +248,6 @@ fun ScheduleScreen(vm: MainViewModel) {
 }
 
 @Composable
-fun PluginSkillScreen(vm: MainViewModel) {
-    var manifest by remember { mutableStateOf("name=示例插件\ndesc=演示装载\ntools=读屏") }
-    var skillName by remember { mutableStateOf("") }
-    var skillText by remember { mutableStateOf("") }
-    var refresh by remember { mutableIntStateOf(0) }
-    var note by remember { mutableStateOf("") }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        note = if (uri != null) "已选文件，内容请粘贴到下面导入（真机文件读取走分享接收亦可）" else "没有选文件。"
-    }
-    val plugins = remember(refresh) { vm.pluginStore.list() }
-    val skills = remember(refresh) { vm.skills() }
-
-    FeaturePage("插件与技能", "插件清单预检、启用停用、三次失败熔断；技能粘贴即可导入") {
-        SectionCard("装载插件", "清单一行一项：name=名字、desc=说明、tools=工具", OmegaIconKind.Plugin) {
-            OmegaTextField(manifest, { manifest = it }, "插件清单", minLines = 3)
-            PrimaryButton("装载插件", Modifier.fillMaxWidth()) { note = vm.importPlugin(manifest); refresh++ }
-            Text("含发送、删除、花钱、改权限等高风险词的清单会被预检拒绝。", color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
-        }
-
-        SectionCard("导入技能", "导入后在对话里按名字就能调用", OmegaIconKind.Skill) {
-            OmegaTextField(skillName, { skillName = it }, "技能名字")
-            OmegaTextField(skillText, { skillText = it }, "技能内容（粘贴导入）", minLines = 4)
-            ButtonRow("导入技能", "选文件",
-                onPrimary = {
-                    if (skillName.isBlank()) note = "先填技能名字，再导入。"
-                    else { note = vm.importSkill(skillName, skillText); refresh++ }
-                },
-                onSecondary = { picker.launch("text/*") }
-            )
-        }
-        NoteBar(note, noteIsError(note))
-
-        GroupTitle("已装插件（${plugins.size}）")
-        if (plugins.isEmpty()) {
-            EmptyState(OmegaIconKind.Plugin, "还没有插件", "把插件清单粘贴到上面点「装载插件」，通过预检后会出现在这里。")
-        } else {
-            GroupCard {
-                plugins.forEachIndexed { i, pl ->
-                    if (i > 0) DividerLine()
-                    ListRow(
-                        OmegaIconKind.Plugin, pl.name,
-                        pl.desc.ifBlank { "无说明" } +
-                            if (pl.failures > 0) " · 已失败 ${pl.failures} 次，满 3 次熔断" else " · 点一下切换启用状态",
-                        status = if (pl.enabled) "启用中" else "已停用",
-                        statusOk = pl.enabled
-                    ) {
-                        vm.pluginStore.toggle(pl.name)
-                        note = if (pl.enabled) "已停用插件：${pl.name}" else "已启用插件：${pl.name}"
-                        refresh++
-                    }
-                }
-            }
-        }
-
-        GroupTitle("已导入技能（${skills.size}）")
-        if (skills.isEmpty()) {
-            EmptyState(OmegaIconKind.Skill, "还没有技能", "在上面填名字和内容点「导入技能」，之后在对话里按名字调用。")
-        } else {
-            GroupCard {
-                skills.forEachIndexed { i, s ->
-                    if (i > 0) DividerLine()
-                    ListRow(OmegaIconKind.Skill, s, "对话里按名字调用", status = "已导入", showChevron = false)
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun MailScreen(vm: MainViewModel) {
     var host by remember { mutableStateOf(vm.mailHost) }
     var user by remember { mutableStateOf(vm.mailUser) }
@@ -573,11 +504,11 @@ fun PermissionGuideScreen(vm: MainViewModel) {
         SecondaryButton("刷新状态", Modifier.fillMaxWidth()) { refresh++ }
         NoteBar(note, noteIsError(note))
 
-        SectionCard("硬门槛明说", "下面这些本版还没做，不假装能用", OmegaIconKind.Approval) {
+        SectionCard("硬门槛明说", "安卓硬门槛与替代路径，明说不假装", OmegaIconKind.Approval) {
             listOf(
-                "后台虚拟屏" to "普通应用把别的 App 放进自建虚拟屏有安卓硬门槛",
-                "Shizuku" to "未接入，需要另行配对授权",
-                "连接电脑远程" to "未做，电脑端操控走别的通道"
+                "后台虚拟屏" to "普通应用把别的 App 放进自建虚拟屏有安卓硬门槛，虚拟屏页有自检与悬浮球替代路径",
+                "Shizuku" to "只检测引导，未接其 API，需要另行配对授权",
+                "悬浮窗" to "在虚拟屏与悬浮窗页开启，包子球真跑"
             ).forEach { (name, desc) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -585,7 +516,7 @@ fun PermissionGuideScreen(vm: MainViewModel) {
                         Text(desc, color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
                     }
                     Spacer(Modifier.width(8.dp))
-                    StatusPill("未做", false)
+                    StatusPill("明说", false)
                 }
             }
         }

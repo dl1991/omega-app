@@ -10,6 +10,9 @@ data class PluginInfo(
     val enabled: Boolean = true,
     val failures: Int = 0,
     val manifest: String = "",
+    val tools: List<PluginTool> = emptyList(),
+    val permissions: List<String> = emptyList(),
+    val approval: ApprovalTier = ApprovalTier.ASK,
 )
 
 /**
@@ -39,6 +42,9 @@ class PluginStore(private val dir: File) {
             name = fields["name"].orEmpty().trim(),
             desc = fields["desc"].orEmpty().trim(),
             manifest = text.trim(),
+            tools = PluginManifestParse.parseTools(text),
+            permissions = PluginManifestParse.parsePermissions(text),
+            approval = PluginManifestParse.pluginTier(text),
         )
         val problems = precheck(info)
         if (problems.isNotEmpty()) {
@@ -53,6 +59,10 @@ class PluginStore(private val dir: File) {
     fun precheck(info: PluginInfo): List<String> {
         val problems = mutableListOf<String>()
         if (info.name.isBlank()) problems.add("缺插件名（name=）")
+        info.tools.forEach { t ->
+            if (t.kind == "http" && !t.url.startsWith("http")) problems.add("工具「${t.name}」http 地址不合法")
+            if (t.kind == "script" && t.script.isBlank()) problems.add("工具「${t.name}」脚本为空")
+        }
         val hits = DANGEROUS_WORDS.filter { info.manifest.contains(it) }
         if (hits.isNotEmpty() && !hasApprovalMark(info.manifest)) {
             problems.add("含危险权限词「${hits.joinToString("、")}」，清单须带审批标记（需审批）")
@@ -97,6 +107,14 @@ class PluginStore(private val dir: File) {
         return next
     }
 
+    fun setApproval(name: String, tier: ApprovalTier): PluginInfo? {
+        val cur = plugins[name] ?: return null
+        val next = cur.copy(approval = tier); plugins[name] = next; save(); return next
+    }
+    fun allTools(): List<Pair<PluginInfo, PluginTool>> =
+        list().filter { it.enabled }.flatMap { pl -> pl.tools.map { pl to it } }
+    fun findTool(toolName: String): Pair<PluginInfo, PluginTool>? =
+        allTools().firstOrNull { it.second.name == toolName }
     fun remove(name: String): Boolean {
         if (plugins.remove(name) == null) return false
         save()
@@ -181,7 +199,11 @@ class PluginStore(private val dir: File) {
                     enabled = p.getOrElse(2) { "1" } == "1",
                     failures = p.getOrElse(3) { "0" }.toIntOrNull() ?: 0,
                     manifest = dec(p.getOrElse(4) { "" }),
-                )
+                ).let { it.copy(tools = PluginManifestParse.parseTools(it.manifest),
+                    permissions = PluginManifestParse.parsePermissions(it.manifest),
+                    approval = p.getOrElse(5) { "" }.let { a ->
+                        if (a.isBlank()) PluginManifestParse.pluginTier(it.manifest)
+                        else PluginManifestParse.tierOf(a) }) }
                 if (info.name.isNotBlank()) plugins[info.name] = info
             }
         }
@@ -190,7 +212,7 @@ class PluginStore(private val dir: File) {
     private fun save() {
         val body = plugins.values.joinToString("\n") { p ->
             listOf(enc(p.name), enc(p.desc), if (p.enabled) "1" else "0",
-                p.failures.toString(), enc(p.manifest)).joinToString("\t")
+                p.failures.toString(), enc(p.manifest), p.approval.name.lowercase()).joinToString("\t")
         }
         val tmp = File(dir, "plugins.tmp")
         tmp.writeText(if (body.isEmpty()) "" else body + "\n")

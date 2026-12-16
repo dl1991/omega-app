@@ -74,7 +74,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun deleteFile(name:String):Boolean=File(repo.sandboxDir,name).delete()
     fun readFile(name:String):String{ val f=File(repo.sandboxDir,name); return if(f.exists()) f.readText().take(4000) else "文件不存在" }
     // 子智能体真派活：带角色走模型/本地命令
-    fun dispatch(role:String,task:String){ say("主人","[$role] $task"); repo.event("task","派活$role：$task"); viewModelScope.launch{ _busy.value=true; try{ say(role, repo.chat("你现在是子智能体："+role+"。只做这件："+task)) } finally{_busy.value=false} } }
+    fun dispatch(role:String,task:String){ say("主人","[$role] $task"); repo.event("task","派活$role：$task"); viewModelScope.launch{ _busy.value=true; try{ say(role, repo.chat("你现在是子智能体："+role+"。只做这件："+task, extraSystem = extraSystem())) } finally{_busy.value=false} } }
     fun sayPublic(who:String,text:String)=say(who,text)
 
     private var tts: TextToSpeech? = null
@@ -186,6 +186,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun applyGroup(g: String) = repo.applyGroup(g)
     val providerName: String get() = repo.providerName
     fun maskedKey() = ModelCatalog.maskKey(repo.apiKey())
+    fun hasKey(provider: String): Boolean = repo.apiKey(provider).isNotBlank()
+    fun maskedKeyFor(provider: String) = ModelCatalog.maskKey(repo.apiKey(provider))
     fun setApiKey(key: String) = repo.setApiKey(repo.providerName, key)
     private val _modelIds = MutableStateFlow<List<String>>(emptyList())
     val modelIds: StateFlow<List<String>> = _modelIds
@@ -223,7 +225,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun testModel() {
         viewModelScope.launch {
             _busy.value = true
-            try { say("核心", repo.chat("只回两个字：通了")) }
+            try { say("核心", repo.chat("只回两个字：通了", extraSystem = extraSystem())) }
             finally { _busy.value = false }
         }
     }
@@ -243,6 +245,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun approve(ok: Boolean) {
+        if (approvePluginIfPending(ok)) return
         val t = _pendingApproval.value ?: return
         _pendingApproval.value = null
         if (!ok) {
@@ -375,7 +378,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             "结果：$r"
                         } catch (e: Exception) { "算不了：${e.message}" }
                     }
-                    else -> repo.chat(text, _messages.value.dropLast(1).map { it.who to it.text })
+                    text.startsWith("规划") -> makePlan(text.removePrefix("规划").trim().ifBlank { text })
+                    text.startsWith("插件 ") || text.startsWith("插件：") -> {
+                        val rest = text.removePrefix("插件").trim().removePrefix("：").trim()
+                        val parts = rest.split(" ", limit = 3)
+                        if (parts.size >= 2) { callPluginTool(parts[0], parts[1], parts.getOrElse(2) { "" }, true); "已提交插件调用，结果随后到。" }
+                        else "格式：插件 插件名 工具名 参数。已装工具：" +
+                            pluginStore.allTools().joinToString("、") { it.first.name + "/" + it.second.name }.ifBlank { "（暂无，先去插件页装载）" }
+                    }
+                    text.startsWith("技能 ") || text.startsWith("用技能") -> {
+                        val name = text.removePrefix("用技能").removePrefix("技能").trim()
+                        val sk = skillStore.list().firstOrNull { it.name.contains(name) || it.fileName.contains(name) }
+                        if (sk == null) "没找到技能：$name。已导入：" + skillStore.list().joinToString("、") { it.name }.ifBlank { "（暂无）" }
+                        else repo.chat("按技能「${sk.name}」做：" + sk.content.take(3000) + " 主人要求：" + text,
+                            _messages.value.dropLast(1).map { it.who to it.text }, extraSystem())
+                    }
+                    else -> repo.chat(text + webContext(text), _messages.value.dropLast(1).map { it.who to it.text }, extraSystem())
                 }
                 say(role, result)
                 repo.event("task", "完成：$text")
@@ -384,4 +402,165 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+    // ===== 2.4.0 =====
+    val skillStore = SkillStore(repo.homeDir())
+    val connectionStore = ConnectionStore(repo.homeDir())
+    val proactiveStore = ProactiveStore(repo.homeDir())
+    val feedStore = FeedStore(repo.homeDir())
+    val soulStore = SoulStore(repo.homeDir())
+    val appearanceStore = AppearanceStore(repo.homeDir())
+    val usageStore = UsageStore(repo.homeDir())
+    val planStore = PlanStore(repo.homeDir())
+    val envStore = EnvStore(repo.homeDir())
+    val remoteStore = RemoteStore(repo.homeDir())
+    val pluginLog = PluginLogStore(repo.homeDir())
+    private val _appearance = MutableStateFlow(appearanceStore.load())
+    val appearance: StateFlow<Appearance> = _appearance
+    fun setAppearance(a: Appearance) { appearanceStore.save(a); _appearance.value = a }
+    private val _showOnboarding = MutableStateFlow(!prefs2.getBoolean("onboarded", false))
+    val showOnboarding: StateFlow<Boolean> = _showOnboarding
+    fun finishOnboarding() { prefs2.edit().putBoolean("onboarded", true).apply(); _showOnboarding.value = false }
+    fun reopenOnboarding() { _showOnboarding.value = true }
+    var webOn: Boolean get() = prefs2.getBoolean("web_on", false); set(v) = prefs2.edit().putBoolean("web_on", v).apply()
+    var deepOn: Boolean get() = prefs2.getBoolean("deep_on", false); set(v) = prefs2.edit().putBoolean("deep_on", v).apply()
+    private val _feedNote = MutableStateFlow(""); val feedNote: StateFlow<String> = _feedNote
+    private val _groupMsgs = MutableStateFlow<List<Message>>(emptyList()); val groupMsgs: StateFlow<List<Message>> = _groupMsgs
+    private val _lanNote = MutableStateFlow("局域网服务未启动"); val lanNote: StateFlow<String> = _lanNote
+    private var lanServer: LanStatusServer? = null
+    var pairCode: String get() = prefs2.getString("pair_code", "") ?: ""
+        set(v) = prefs2.edit().putString("pair_code", v).apply()
+    fun extraSystem(): String = soulStore.prompt() + " " + skillStore.enabledPrompt() +
+        (if (deepOn) " 深度思考：先拆解问题、列关键依据再给结论。" else "") +
+        (if (webOn) " 联网已开：优先用随问题附带的联网摘录，无摘录时明说未联网核实。" else "")
+    suspend fun webContext(q: String): String {
+        if (!webOn) return ""
+        val html = NetTools.fetchText("https://lite.duckduckgo.com/lite/?q=" + java.net.URLEncoder.encode(q, "UTF-8"))
+        val plain = html.replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ").trim()
+        return if (plain.length > 80) "\n\n【联网摘录】\n" + plain.take(1500) else ""
+    }
+    // 插件工具真调用（审批三档 + 熔断 + 日志）
+    private var pendingPlugin: Triple<PluginInfo, PluginTool, String>? = null
+    fun callPluginTool(pluginName: String, toolName: String, args: String, fromChat: Boolean = false) {
+        val pl = pluginStore.get(pluginName)
+        val tool = pl?.tools?.firstOrNull { it.name == toolName }
+        if (pl == null || tool == null) { say("核心", "没找到插件工具：$pluginName / $toolName，先在插件页装载并启用。"); return }
+        if (!pl.enabled) { say("核心", "插件「$pluginName」已停用或熔断，先在插件页启用。"); return }
+        val tier = if (tool.approval != ApprovalTier.ASK) tool.approval else pl.approval
+        when (tier) {
+            ApprovalTier.DENY -> { pluginLog.log(pluginName, "拒绝调用 ${tool.name}（禁止档）")
+                say("核心", "插件工具「${tool.name}」是禁止档，已拒绝。去插件页改审批档。") }
+            ApprovalTier.ASK -> { pendingPlugin = Triple(pl, tool, args)
+                _pendingApproval.value = "插件 ${pl.name} 工具 ${tool.name}：$args"
+                say("状态卡", "插件工具待批准：${pl.name} / ${tool.name}"); repo.event("approval", "插件待批准：${pl.name}/${tool.name}") }
+            ApprovalTier.ALWAYS -> executePlugin(pl, tool, args)
+        }
+    }
+    private fun executePlugin(pl: PluginInfo, tool: PluginTool, args: String) {
+        viewModelScope.launch {
+            _busy.value = true
+            try {
+                val out = NetTools.executePluginTool(tool, args, repo.sandboxDir, envStore.map())
+                pluginStore.recordSuccess(pl.name); pluginLog.log(pl.name, "调用 ${tool.name} 成功")
+                say("插件·${pl.name}", out); repo.event("task", "插件工具完成：${pl.name}/${tool.name}")
+            } catch (e: Exception) {
+                val after = pluginStore.recordFailure(pl.name)
+                pluginLog.log(pl.name, "调用 ${tool.name} 失败：${e.message}")
+                say("插件·${pl.name}", "插件工具失败：${e.message}" +
+                    if (after != null && !after.enabled) " 已连续失败 3 次熔断停用，手动启用复位。" else "")
+            } finally { _busy.value = false }
+        }
+    }
+    fun approvePluginIfPending(ok: Boolean): Boolean {
+        val p = pendingPlugin ?: return false
+        pendingPlugin = null; _pendingApproval.value = null
+        if (ok) executePlugin(p.first, p.second, p.third)
+        else say("状态卡", "已拒绝插件工具：${p.first.name} / ${p.second.name}")
+        return true
+    }
+    // Feed 真抓取
+    fun refreshFeed() {
+        viewModelScope.launch {
+            _feedNote.value = "正在抓取信息源…"
+            var total = 0
+            for (src in feedStore.sources()) {
+                val xml = NetTools.fetchText(src)
+                if (xml.isNotBlank()) {
+                    val host = runCatching { java.net.URL(src).host }.getOrDefault(src)
+                    val items = RssParser.parse(xml, host)
+                    feedStore.merge(items); total += items.size
+                }
+            }
+            _feedNote.value = if (total > 0) "已抓取 $total 条，信息茧房共 ${feedStore.list().size} 条。"
+                else "抓取失败：检查网络，或在信息茧房页换信息源。"
+            repo.event("task", "Feed 抓取 $total 条")
+        }
+    }
+    // 群聊编排：多角色轮流真走模型 + 规划拆步进事项
+    fun groupChat(roles: List<String>, topic: String) {
+        if (roles.size < 2 || topic.isBlank()) return
+        val steps = Planner.make(topic); planStore.save(topic, steps)
+        repo.event("task", "群聊规划：$topic（${steps.size} 步）")
+        _groupMsgs.value = listOf(Message("主人", topic), Message("核心", "规划拆步：" + steps.joinToString(" → ") { it.title }))
+        viewModelScope.launch {
+            _busy.value = true
+            try {
+                var context = topic
+                for (role in roles) {
+                    val reply = repo.chat("群聊主题：$topic\n已有讨论：$context\n你以「$role」身份发言，一段话，给具体意见或下一步。",
+                        extraSystem = extraSystem())
+                    _groupMsgs.value = _groupMsgs.value + Message(role, reply)
+                    context += "\n$role：$reply"
+                    repo.event("task", "群聊 $role 已发言")
+                }
+                say("核心", "群聊完成（${roles.joinToString("、")}）：$topic，详情在群聊页，规划步在事项页。")
+            } finally { _busy.value = false }
+        }
+    }
+    fun makePlan(task: String): String {
+        val steps = Planner.make(task); planStore.save(task, steps)
+        repo.event("task", "规划拆步：$task")
+        return "规划拆步（事项页可勾选）：\n" + steps.mapIndexed { i, s -> "${i + 1}. ${s.title}" }.joinToString("\n")
+    }
+    // 连接探针 / 打开
+    fun probeService(item: ServiceItem, key: String, done: (String) -> Unit) {
+        viewModelScope.launch {
+            val r = NetTools.probe(item.probeUrl, key)
+            connectionStore.set(item.id, if (r.contains("连通")) "已连接" else "已探针", key, r)
+            done(r)
+        }
+    }
+    fun openService(item: ServiceItem): String {
+        val ctx = getApplication<Application>()
+        if (item.pkg.isNotBlank()) {
+            val intent = ctx.packageManager.getLaunchIntentForPackage(item.pkg)
+            if (intent != null) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(intent)
+                connectionStore.set(item.id, "已打开应用")
+                return "已打开 ${item.name}。"
+            }
+        }
+        if (item.url.isNotBlank()) {
+            try {
+                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                connectionStore.set(item.id, "已打开网页")
+                return "已打开 ${item.name} 网页登录入口（本机未装应用或无包名）。"
+            } catch (e: Exception) { return "打不开：${e.message}" }
+        }
+        return "${item.name} 未装应用且无网页入口，先装应用再回来。"
+    }
+    // 远程局域网
+    fun startLan(): String {
+        if (pairCode.isBlank()) pairCode = Pairing.newCode()
+        if (lanServer == null) lanServer = LanStatusServer(repo.homeDir(), pairCode)
+        val r = lanServer!!.start()
+        val addrs = lanServer!!.addresses()
+        _lanNote.value = r + if (addrs.isEmpty()) "（未拿到局域网地址，确认连着 WiFi）"
+            else "\n" + addrs.joinToString("\n")
+        return _lanNote.value
+    }
+    fun stopLan() { lanServer?.stop(); lanServer = null; _lanNote.value = "局域网服务已停止" }
+    fun newPairCode(): String { pairCode = Pairing.newCode(); stopLan(); return pairCode }
+    fun injectChat(text: String) { say("主人", text) }
+    fun sayToChat(who: String, text: String) { say(who, text) }
+
 }

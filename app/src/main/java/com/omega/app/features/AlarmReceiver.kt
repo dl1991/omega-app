@@ -143,7 +143,12 @@ class BootReceiver : BroadcastReceiver() {
             action != "android.intent.action.QUICKBOOT_POWERON"
         ) return
         try {
-            val file = File(context.filesDir, "omega-home/schedules.txt")
+            val home = File(context.filesDir, "omega-home")
+            // 开机恢复主动引擎保活（开关开着才起）
+            try {
+                if (ProactiveStore(home).config().enabled) OmegaForegroundService.start(context)
+            } catch (e: Exception) {}
+            val file = File(home, "schedules.txt")
             if (!file.isFile) return
             val now = System.currentTimeMillis()
             file.readLines(Charsets.UTF_8).forEach { line ->

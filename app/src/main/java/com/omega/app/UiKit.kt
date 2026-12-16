@@ -62,7 +62,7 @@ fun SectionCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(OmegaTokens.Glass)
             .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(18.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -110,7 +110,7 @@ fun StatusPill(text: String, ok: Boolean = true) {
 @Composable
 fun GroupCard(content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(OmegaTokens.Glass)
             .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(18.dp))
     ) { content() }
 }
@@ -164,7 +164,7 @@ fun EmptyState(
     onAction: (() -> Unit)? = null
 ) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(OmegaTokens.Glass)
             .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(18.dp))
             .padding(horizontal = 20.dp, vertical = 26.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -243,7 +243,7 @@ fun NoteBar(text: String, isError: Boolean = false) {
 @Composable
 fun LoadingRow(text: String) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(OmegaTokens.Glass)
             .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(14.dp))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically

@@ -71,6 +71,30 @@ class OmegaAccessibilityService : AccessibilityService() {
         return focused.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
     }
 
+    /** 截图存数据家 sandbox（API 30+ 无障碍截图），成功返回 true。 */
+    fun screenshotToSandbox(): Boolean {
+        if (android.os.Build.VERSION.SDK_INT < 30) return false
+        return try {
+            var ok = false
+            val latch = java.util.concurrent.CountDownLatch(1)
+            takeScreenshot(android.view.Display.DEFAULT_DISPLAY,
+                java.util.concurrent.Executors.newSingleThreadExecutor(),
+                object : TakeScreenshotCallback {
+                    override fun onSuccess(result: ScreenshotResult) {
+                        try {
+                            val bmp = android.graphics.Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
+                            val dir = java.io.File(filesDir, "omega-home/sandbox").apply { mkdirs() }
+                            val f = java.io.File(dir, "screenshot-${System.currentTimeMillis()}.png")
+                            java.io.FileOutputStream(f).use { bmp?.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                            ok = f.exists() && f.length() > 0
+                        } catch (e: Exception) {}
+                        latch.countDown()
+                    }
+                    override fun onFailure(errorCode: Int) { latch.countDown() }
+                })
+            latch.await(5, java.util.concurrent.TimeUnit.SECONDS); ok
+        } catch (e: Exception) { false }
+    }
     fun back(): Boolean = performGlobalAction(GLOBAL_ACTION_BACK)
     fun home(): Boolean = performGlobalAction(GLOBAL_ACTION_HOME)
 }
