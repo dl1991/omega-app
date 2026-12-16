@@ -36,7 +36,7 @@ class SessionStore(private val dir: File) {
     }
 
     fun create(title: String = "新会话"): ChatSession {
-        val s = ChatSession("s" + System.currentTimeMillis(), title, System.currentTimeMillis(), emptyList())
+        val s = ChatSession("s" + System.currentTimeMillis() + "-" + (1000..9999).random(), title, System.currentTimeMillis(), emptyList())
         save(s); return s
     }
 
