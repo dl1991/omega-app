@@ -334,9 +334,18 @@ class UsageStore(private val home: File) {
 private val file = File(home, "usage.txt")
 fun record(provider: String, model: String, inChars: Int, outChars: Int) {
 home.mkdirs(); file.appendText("${System.currentTimeMillis()}|$provider|$model|$inChars|$outChars\n")}
+fun rows(): List<List<String>> =
+if (!file.exists()) emptyList() else file.readLines().filter { it.isNotBlank()}.map { it.split("|")}.filter { it.size >= 5}
+fun providerCounts(): Map<String, Int> = rows().groupingBy { it[1] }.eachCount()
+fun monthCount(nowMs: Long = System.currentTimeMillis()): Int {
+val cal = java.util.Calendar.getInstance(); cal.timeInMillis = nowMs
+val y = cal.get(java.util.Calendar.YEAR); val m = cal.get(java.util.Calendar.MONTH)
+return rows().count { val c = java.util.Calendar.getInstance()
+c.timeInMillis = it[0].toLongOrNull() ?: 0L
+c.get(java.util.Calendar.YEAR) == y && c.get(java.util.Calendar.MONTH) == m } }
 fun summary(): List<String> {
 if (!file.exists()) return listOf("暂无用量记录，聊一次就会记账。")
-val rows = file.readLines().filter { it.isNotBlank()}.map { it.split("|")}.filter { it.size >= 5}
+val rows = rows()
 val byModel = rows.groupBy { it[1] + " / " + it[2]}.map { (k, v) ->
 val inc = v.sumOf { it[3].toIntOrNull()?: 0}; val outc = v.sumOf { it[4].toIntOrNull()?: 0}
 "$k：${v.size} 次，输入约 ${inc / 2} token，输出约 ${outc / 2} token（本地估算）"}

@@ -136,6 +136,37 @@ object ModelCatalog {
         Regex(""""id"\s*:\s*"([^"]+)"""").findAll(json).map { it.groupValues[1] }
             .filter { it.isNotBlank() }.distinct().toList()
 
+    /** 模型列表筛选：按模型名特征分类（接口不返回能力字段，名称启发式，明说不编造价格/上下文）。 */
+    fun modelTags(id: String): List<String> {
+        val s = id.lowercase(); val out = mutableListOf<String>()
+        if (listOf("reason", "thinking", "qwq", "-r1", "r1-", "o1", "o3", "o4").any { s.contains(it) }) out.add("推理")
+        if (listOf("code", "coder", "devstral", "starcoder").any { s.contains(it) }) out.add("代码")
+        if (listOf("vision", "-vl", "vl-", "gpt-4o", "gemini", "image", "multimodal", "omni").any { s.contains(it) }) out.add("多模态")
+        if (listOf("mini", "flash", "lite", "cheap", "free", "haiku", "small", "tiny", "nano", "8b", "7b").any { s.contains(it) }) out.add("低价")
+        if (listOf("latest", "preview", "2025", "2026", "v3", "v4", "turbo", "max", "pro").any { s.contains(it) }) out.add("最新")
+        return out
+    }
+    fun matchesFilter(id: String, filter: String, recommended: Boolean): Boolean = when (filter) {
+        "全部" -> true
+        "推荐" -> recommended
+        else -> modelTags(id).contains(filter)
+    }
+    fun formatCount(n: Int): String = when {
+        n >= 10000 -> String.format("%.1fw", n / 10000.0)
+        n >= 1000 -> String.format("%.1fk", n / 1000.0)
+        else -> n.toString()
+    }
+    fun initials(name: String): String {
+        val words = name.split(Regex("[\\s/\\-()]+")).filter { it.isNotBlank() }
+        val caps = name.filter { it.isUpperCase() }
+        return when {
+            words.size >= 2 && words[0].first().isLetter() && words[1].first().isLetter() ->
+                ("" + words[0].first() + words[1].first()).uppercase()
+            caps.length >= 2 -> caps.take(2)
+            else -> name.take(2)
+        }
+    }
+
     fun maskKey(key: String): String = when {
         key.isBlank() -> "未填 Key"
         key.length <= 8 -> "已填 Key ••••"

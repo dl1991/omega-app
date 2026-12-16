@@ -1,0 +1,40 @@
+package com.omega.app
+
+import com.omega.app.data.ModelCatalog
+import com.omega.app.features.UsageStore
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.nio.file.Files
+
+class ModelUiLogicTest {
+    @Test fun tagsByName() {
+        assertTrue(ModelCatalog.modelTags("deepseek-reasoner").contains("推理"))
+        assertTrue(ModelCatalog.modelTags("qwen2.5-coder-32b").contains("代码"))
+        assertTrue(ModelCatalog.modelTags("gpt-4o-mini").contains("多模态"))
+        assertTrue(ModelCatalog.modelTags("glm-4-flash").contains("低价"))
+        assertTrue(ModelCatalog.matchesFilter("deepseek-v3", "最新", false))
+        assertTrue(ModelCatalog.matchesFilter("anything", "全部", false))
+        assertTrue(ModelCatalog.matchesFilter("anything", "推荐", true))
+        assertFalse(ModelCatalog.matchesFilter("anything", "推荐", false))
+    }
+    @Test fun countAndInitials() {
+        assertEquals("842", ModelCatalog.formatCount(842))
+        assertEquals("1.2k", ModelCatalog.formatCount(1200))
+        assertEquals("DS", ModelCatalog.initials("DeepSeek"))
+        assertEquals("GG", ModelCatalog.initials("Google Gemini (AI Studio)"))
+    }
+    @Test fun usageCounts() {
+        val dir = Files.createTempDirectory("omega-usage").toFile()
+        val store = UsageStore(dir)
+        val now = System.currentTimeMillis()
+        File(dir, "usage.txt").writeText(
+            "$now|DeepSeek|deepseek-chat|10|20\n$now|DeepSeek|deepseek-chat|10|20\n" +
+            "${now - 40L * 24 * 3600 * 1000}|Groq|gpt-oss|10|20\n")
+        assertEquals(2, store.providerCounts()["DeepSeek"])
+        assertEquals(1, store.providerCounts()["Groq"])
+        assertEquals(2, store.monthCount(now))
+    }
+}
