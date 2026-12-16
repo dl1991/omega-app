@@ -156,4 +156,12 @@ class FeatureLogicTest {
         assertEquals("a***", CodeExtract.maskEmail("abc"))
         assertEquals("", CodeExtract.maskEmail("  "))
     }
+
+    @Test fun cleanDisplayAndExtractKey() {
+        assertEquals("www.baidu.com", BrowserStore.cleanDisplayUrl("https://www.baidu.com/?intent=xxx&utm_source=a"))
+        assertEquals("github.com/login", BrowserStore.cleanDisplayUrl("https://github.com/login?return_to=%2F"))
+        val k = "sk-" + "a".repeat(24)
+        assertEquals(k, CodeExtract.extractApiKey("your key is $k keep safe"))
+        assertNull(CodeExtract.extractApiKey("no key here"))
+    }
 }

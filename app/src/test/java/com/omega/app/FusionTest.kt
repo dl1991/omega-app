@@ -39,9 +39,9 @@ class FusionTest {
     @Test fun skillSavedVersioned() {
         val dir = Files.createTempDirectory("omega").toFile()
         val evo = Evolution(dir)
-        evo.saveSkill("提醒", "v1")
-        evo.saveSkill("提醒", "v2")
-        assertTrue(evo.skills().any { it.contains("提醒") })
+        evo.saveSkill("remind", "v1")
+        evo.saveSkill("remind", "v2")
+        assertTrue(evo.skills().any { it.contains("remind") })
         assertTrue(File(dir, "skills").walkTopDown().any { it.name.contains("backup") || it.parentFile?.name == "backups" } ||
             File(dir, "skills").listFiles()!!.isNotEmpty())
     }
