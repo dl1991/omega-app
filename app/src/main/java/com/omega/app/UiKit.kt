@@ -63,7 +63,7 @@ fun SectionCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
-        Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(OmegaTokens.Glass)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(OmegaTokens.Glass)
             .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(20.dp))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -111,7 +111,7 @@ fun StatusPill(text: String, ok: Boolean = true) {
 @Composable
 fun GroupCard(content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(OmegaTokens.Glass)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(OmegaTokens.Glass)
             .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(20.dp))
     ) { content() }
 }
@@ -165,7 +165,7 @@ fun EmptyState(
     onAction: (() -> Unit)? = null
 ) {
     Column(
-        Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(OmegaTokens.Glass)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(OmegaTokens.Glass)
             .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(20.dp))
             .padding(horizontal = 20.dp, vertical = 26.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -469,7 +469,7 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
         }
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth()
-                .shadow(6.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(OmegaTokens.Glass)
+                .clip(RoundedCornerShape(20.dp)).background(OmegaTokens.Glass)
                 .border(1.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically

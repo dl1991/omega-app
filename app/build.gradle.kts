@@ -9,8 +9,8 @@ android {
         applicationId = "com.omega.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 24
-        versionName = "2.5.2"
+        versionCode = 25
+        versionName = "2.5.3"
     }
     signingConfigs {
         create("release") {
