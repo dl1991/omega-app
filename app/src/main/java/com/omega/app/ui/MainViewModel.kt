@@ -13,6 +13,10 @@ import com.omega.app.hands.OmegaAccessibilityService
 import com.omega.app.sandbox.SandboxRunner
 import com.omega.app.account.AccountLedger
 import com.omega.app.account.AccountEntry
+import com.omega.app.features.*
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.content.Intent
 import android.net.Uri
@@ -33,6 +37,44 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val evolution = Evolution(repo.homeDir())
     private val sandbox = SandboxRunner(repo.sandboxDir)
     private val accounts = AccountLedger(repo.homeDir())
+    val browserStore = BrowserStore(repo.homeDir())
+    val scheduleStore = ScheduleStore(repo.homeDir())
+    val pluginStore = PluginStore(repo.homeDir())
+    val goalStore = GoalStore(repo.homeDir())
+    fun homeDir() = repo.homeDir()
+    fun sandboxDir() = repo.sandboxDir
+    // 定时任务：落盘 + AlarmManager + schedules.txt 供开机恢复
+    fun addSchedule(title:String, delayMin:Long, daily:Boolean=false):String{
+        val at=System.currentTimeMillis()+delayMin*60_000
+        val t=scheduleStore.add(title.replace("|"," "),at,daily)
+        syncSchedulesFile(); AlarmReceiver.schedule(getApplication(),t.id,at,t.title)
+        repo.event("reminder","定时：$title ${delayMin}分钟后"); return "已设定时：$title，${delayMin}分钟后通知你。"
+    }
+    fun removeSchedule(id:String){ scheduleStore.remove(id); AlarmReceiver.cancel(getApplication(),id); syncSchedulesFile() }
+    private fun syncSchedulesFile(){ File(repo.homeDir(),"schedules.txt").writeText(scheduleStore.list().joinToString("\n"){it.id+"|"+it.atMillis+"|"+it.title.replace("|"," ")}) }
+    // 技能导入：文本落盘为技能，可在对话按名调用
+    fun importSkill(name:String,content:String):String{ evolution.saveSkill(name.trim().ifBlank{"导入技能"},content); repo.event("task","导入技能：$name"); return "技能已导入：$name" }
+    fun skillContent(name:String):String{ val f=File(File(repo.homeDir(),"skills"),name); return if(f.exists()) f.readText() else "" }
+    // 插件
+    fun importPlugin(text:String):String{ val r=pluginStore.importManifest(text); return r.fold({"插件已装载："+it.name+"，启用="+it.enabled},{"装载拒绝："+it.message}) }
+    // 目标
+    fun addGoal(t:String)=goalStore.add(t)
+    // 邮箱接码：配置存 prefs 脱敏，授权码本机
+    private val prefs2 get()=getApplication<Application>().getSharedPreferences("omega",Context.MODE_PRIVATE)
+    var mailHost:String get()=prefs2.getString("mail_host","imap.163.com")?:"imap.163.com"; set(v)=prefs2.edit().putString("mail_host",v).apply()
+    var mailUser:String get()=prefs2.getString("mail_user","")?:""; set(v)=prefs2.edit().putString("mail_user",v).apply()
+    fun setMailPass(v:String)=prefs2.edit().putString("mail_pass",v).apply()
+    fun maskedMail()=CodeExtract.maskEmail(mailUser)
+    private val _mailNote=MutableStateFlow(""); val mailNote:StateFlow<String> = _mailNote
+    fun fetchMailCode(){ viewModelScope.launch{ _mailNote.value="正在取码…"; _mailNote.value=MailCode.fetchLatestCode(mailHost,mailUser,prefs2.getString("mail_pass","")?:"") } }
+    // 文件真管理
+    fun createFile(name:String,content:String):String{ val f=File(repo.sandboxDir,name.replace("/","_")); f.writeText(content); return "已新建："+f.name }
+    fun deleteFile(name:String):Boolean=File(repo.sandboxDir,name).delete()
+    fun readFile(name:String):String{ val f=File(repo.sandboxDir,name); return if(f.exists()) f.readText().take(4000) else "文件不存在" }
+    // 子智能体真派活：带角色走模型/本地命令
+    fun dispatch(role:String,task:String){ say("主人","[$role] $task"); repo.event("task","派活$role：$task"); viewModelScope.launch{ _busy.value=true; try{ say(role, repo.chat("你现在是子智能体："+role+"。只做这件："+task)) } finally{_busy.value=false} } }
+    fun sayPublic(who:String,text:String)=say(who,text)
+
     private var tts: TextToSpeech? = null
     var voiceOn: Boolean
         get() = repo.voiceOn
@@ -269,12 +311,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     text.startsWith("提醒") -> {
                         val mins = Regex("""(\d+)\s*分钟""").find(text)?.groupValues?.get(1)?.toLongOrNull() ?: 1L
                         val what = text.removePrefix("提醒").trim()
-                        viewModelScope.launch {
-                            delay(mins * 60_000)
-                            say("日常管家", "提醒时间到：$what")
-                            repo.event("reminder", what)
-                        }
-                        "好，${mins}分钟后提醒你：$what"
+                        addSchedule(what, mins)
                     }
                     text.contains("简报") || text.contains("今天") ->
                         "今日简报：记忆 ${repo.memory().size} 条，事件 ${repo.events().size} 条，" +

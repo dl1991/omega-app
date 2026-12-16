@@ -86,6 +86,21 @@ import kotlin.math.sin
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 分享接收：文本/文件落数据家
+        try {
+            val shared = intent?.getStringExtra(android.content.Intent.EXTRA_TEXT)
+            if (!shared.isNullOrBlank()) {
+                val dir = java.io.File(filesDir, "omega-home/sandbox").apply { mkdirs() }
+                java.io.File(dir, "shared-${System.currentTimeMillis()}.txt").writeText(shared)
+            }
+            val uri = intent?.getParcelableExtra<android.net.Uri>(android.content.Intent.EXTRA_STREAM)
+            if (uri != null) {
+                val dir = java.io.File(filesDir, "omega-home/sandbox").apply { mkdirs() }
+                contentResolver.openInputStream(uri)?.use { input ->
+                    java.io.File(dir, "shared-${System.currentTimeMillis()}.bin").outputStream().use { input.copyTo(it) }
+                }
+            }
+        } catch (e: Exception) {}
         setContent {
             MaterialTheme(
                 colorScheme = lightColorScheme(
@@ -409,6 +424,10 @@ fun ChatScreen(vm: MainViewModel) {
     val sessions by vm.sessions.collectAsState()
     val currentId by vm.currentId.collectAsState()
     val listState = rememberLazyListState()
+    val voiceLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        val txt = r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (!txt.isNullOrBlank()) { input = txt; vm.send(txt); input = "" }
+    }
     LaunchedEffect(messages.size, busy) {
         val n = messages.size + if (busy) 1 else 0
         if (n > 0) listState.animateScrollToItem(n - 1)
@@ -502,6 +521,14 @@ fun ChatScreen(vm: MainViewModel) {
             )
             Spacer(Modifier.width(8.dp))
             Box(
+                Modifier.size(44.dp).clip(CircleShape).background(Color.White)
+                    .border(1.dp, OmegaTokens.Stroke, CircleShape)
+                    .clickable { try { voiceLauncher.launch(voiceIntent()) } catch (e: Exception) {} }
+                    .semantics { contentDescription = "语音输入" },
+                contentAlignment = Alignment.Center
+            ) { OmegaIcon(OmegaIconKind.Voice, OmegaTokens.Accent, 22) }
+            Spacer(Modifier.width(8.dp))
+            Box(
                 Modifier.size(44.dp).clip(CircleShape)
                     .background(if (busy) OmegaTokens.Muted else OmegaTokens.Accent)
                     .clickable(enabled = !busy) { vm.send(input); input = "" }
@@ -545,7 +572,9 @@ fun TasksScreen(vm: MainViewModel) {
                         )
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(line, color = OmegaTokens.Ink, fontSize = 14.sp)
+                            val ev = com.omega.app.features.EventFlow.parse(line)
+                            Text((ev?.label ?: "") + " · " + (ev?.title ?: line), color = OmegaTokens.Ink, fontSize = 14.sp)
+                            Text(ev?.time ?: "", color = OmegaTokens.Muted, fontSize = 11.sp)
                         }
                     }
                 }
@@ -583,9 +612,22 @@ fun FilesScreen(vm: MainViewModel) {
                 Text("让智能体写文件，或在下面终端运行命令生成。", color = OmegaTokens.Muted, fontSize = 13.sp)
             }
         }
+        var newName by remember { mutableStateOf("note.txt") }
+        var newText by remember { mutableStateOf("") }
+        var frefresh by remember { mutableIntStateOf(0) }
+        key(frefresh) {
         files.forEach { f ->
-            EntryRow(OmegaIconKind.Files, f, "沙箱文件") { vm.runSandbox("cat \"$f\" | head -n 40") }
+            EntryRow(OmegaIconKind.Files, f, "点预览，长按删除走下面") { vm.runSandbox("cat \"$f\" | head -n 40") }
         }
+        }
+        Box(Modifier.padding(horizontal = 16.dp)) { GlassCard {
+            OmegaTextField(newName, { newName = it }, "新文件名")
+            OmegaTextField(newText, { newText = it }, "文件内容")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OmegaButton("新建文件") { vm.createFile(newName, newText); frefresh++ }
+                OmegaButton("删除该文件") { vm.deleteFile(newName); frefresh++ }
+            }
+        } }
         Spacer(Modifier.height(10.dp))
         GlassCard(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -675,13 +717,20 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             }
             Box(Modifier.weight(1f)) {
                 when (section) {
-                    "连接应用", "连接器" -> ConnectScreen()
+                    "连接应用", "连接器" -> ConnectScreen(vm)
                     "模型", "模型供应商", "模型组", "测试连接" -> ModelScreen(vm)
                     "沙箱", "运行命令", "计算" -> SandboxScreen(vm)
-                    "插件" -> PluginScreen()
+                    "插件", "技能导入" -> PluginSkillScreen(vm)
                     "技能", "沉淀技能", "教训", "进化", "回滚" -> SkillScreen(vm)
                     "记忆", "找记忆" -> MemoryScreen(vm)
-                    "智能体", "子智能体" -> CocoonScreen(vm)
+                    "智能体" -> CocoonScreen(vm)
+                    "子智能体" -> DispatchScreen(vm, onGoChat)
+                    "浏览器" -> BrowserScreen(vm)
+                    "定时任务" -> ScheduleScreen(vm)
+                    "邮箱接码" -> MailScreen(vm)
+                    "通知监听" -> NotifyScreen(vm)
+                    "目标" -> GoalScreen(vm)
+                    "权限中心" -> PermissionGuideScreen(vm)
                     "晨间小报" -> CocoonScreen(vm)
                     "提醒", "语音播报", "审批", "账号台账", "报时", "设备状态" -> ButlerScreen(vm, onGoChat)
                     "读屏", "点击", "输入", "返回", "桌面", "打开应用", "网页抓取" -> HandsScreen(vm, onGoChat)
@@ -718,6 +767,8 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             Entry(OmegaIconKind.Plugin, "插件", "装备包，预检熔断", "插件"),
             Entry(OmegaIconKind.ConnectApp, "连接应用", "微信、邮箱、网关", "连接应用"),
             Entry(OmegaIconKind.Connector, "连接器", "已连接和可连接", "连接器"),
+            Entry(OmegaIconKind.Web, "浏览器", "内置浏览器，登录态保存", "浏览器"),
+            Entry(OmegaIconKind.Skill, "技能导入", "粘贴或选文件导入", "技能导入"),
         ),
         "管家" to listOf(
             Entry(OmegaIconKind.Briefing, "晨间小报", "今日简报", "晨间小报"),
@@ -728,6 +779,11 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             Entry(OmegaIconKind.Settings, "个人设置", "网关、模型、语音", "个人设置"),
             Entry(OmegaIconKind.Clock, "报时", "现在几点", "报时"),
             Entry(OmegaIconKind.Device, "设备状态", "本机信息", "设备状态"),
+            Entry(OmegaIconKind.Clock, "定时任务", "闹钟通知开机恢复", "定时任务"),
+            Entry(OmegaIconKind.Ledger, "邮箱接码", "IMAP 取验证码", "邮箱接码"),
+            Entry(OmegaIconKind.Reminder, "通知监听", "看通知并回复", "通知监听"),
+            Entry(OmegaIconKind.Tasks, "目标", "长期目标", "目标"),
+            Entry(OmegaIconKind.Approval, "权限中心", "按需开启引导", "权限中心"),
         ),
         "手脚" to listOf(
             Entry(OmegaIconKind.ReadScreen, "读屏", "看当前屏幕", "读屏"),
@@ -766,15 +822,22 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
 }
 
 @Composable
-fun ConnectScreen() {
+fun ConnectScreen(vm: MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()) {
     var query by remember { mutableStateOf("") }
     val apps = listOf("微信", "QQ", "飞书", "QQ邮箱", "网易邮箱", "Gmail", "Magpie 网关")
         .filter { query.isBlank() || it.contains(query, ignoreCase = true) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         PageTitle("连接应用", "可连接和已连接，密钥不落盘")
         Box(Modifier.padding(horizontal = 16.dp)) { OmegaTextField(query, { query = it }, "搜索应用") }
+        val ctx = androidx.compose.ui.platform.LocalContext.current
         apps.forEach { name ->
-            EntryRow(OmegaIconKind.Connector, name, if (name.contains("Magpie")) "已连接 · 本机网关" else "可连接") {}
+            EntryRow(OmegaIconKind.Connector, name, if (name.contains("Magpie")) "已连接 · 本机网关，点测连通" else "点打开应用/邮箱接码") {
+                when {
+                    name.contains("Magpie") -> vm.testModel()
+                    name.contains("邮箱") || name.contains("Gmail") -> vm.fetchMailCode()
+                    else -> vm.send("打开 $name")
+                }
+            }
         }
         Spacer(Modifier.height(16.dp))
     }
@@ -833,7 +896,9 @@ fun MemoryScreen(vm: MainViewModel) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OmegaIcon(OmegaIconKind.Memory, OmegaTokens.Pink, 22)
                         Spacer(Modifier.width(10.dp))
-                        Text(line, color = OmegaTokens.Ink, fontSize = 14.sp)
+                        val ev = com.omega.app.features.EventFlow.parse(line)
+                            Text((ev?.label ?: "") + " · " + (ev?.title ?: line), color = OmegaTokens.Ink, fontSize = 14.sp)
+                            Text(ev?.time ?: "", color = OmegaTokens.Muted, fontSize = 11.sp)
                     }
                 }
             }
@@ -919,10 +984,10 @@ fun ModelScreen(vm: MainViewModel) {
         }
         Text("模型组", color = OmegaTokens.Ink, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 20.dp, top = 12.dp))
         Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            vm.modelGroups().take(3).forEach { g -> Chip(g, group == g.substringBefore(" ")) { group = g.substringBefore(" ") } }
+            vm.modelGroups().take(3).forEach { g -> Chip(g, group == g.substringBefore(" ")) { group = g.substringBefore(" "); vm.model = group; refresh++ } }
         }
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            vm.modelGroups().drop(3).forEach { g -> Chip(g, group == g.substringBefore(" ")) { group = g.substringBefore(" ") } }
+            vm.modelGroups().drop(3).forEach { g -> Chip(g, group == g.substringBefore(" ")) { group = g.substringBefore(" "); vm.model = group; refresh++ } }
         }
         Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             GlassCard {
