@@ -110,7 +110,7 @@ fun Modifier.commercialCard(radius: Int = 22): Modifier = this
 @Composable
 fun PageHero(title: String, sub: String, badge: String = "") {
     Box(
-        Modifier.fillMaxWidth().height(118.dp)
+        Modifier.fillMaxWidth().height(88.dp)
             .shadow(10.dp, RoundedCornerShape(26.dp),
                 ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.12f),
                 spotColor = Color(0xFF2E7CF6).copy(alpha = 0.10f))
@@ -158,7 +158,7 @@ fun PageHero(title: String, sub: String, badge: String = "") {
                 }
             }
             Spacer(Modifier.width(6.dp))
-            BunHero(title, 102)
+            BunHero(title, 76)
         }
     }
 }
