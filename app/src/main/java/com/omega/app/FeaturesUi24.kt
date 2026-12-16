@@ -11,6 +11,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,7 +22,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -90,6 +94,28 @@ fun PluginHostScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             Triple("已安装", "${plugins.size} 个", "含装备包"),
             Triple("运行中", "${plugins.count { it.enabled }} 个", "启停正常"),
             Triple("已熔断", "${plugins.count { !it.enabled && it.failures > 0 }} 个", "风险已隔离")))
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFFDCEBFF), Color(0xFFEFF5FF), Color(0xFFFFF3DF))))
+            .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(24.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.75f))
+                    .padding(horizontal = 9.dp, vertical = 3.dp)) {
+                    Text("热门装备包", color = OmegaTokens.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+                Text("示例天气装备包", color = OmegaTokens.Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text("HTTP 工具演示 · 已装 ${plugins.size} 个 · 运行中 ${plugins.count { it.enabled }} 个 · 熔断 ${plugins.count { !it.enabled && it.failures > 0 }} 个",
+                    color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PrimaryButton("预检并装载", Modifier.weight(1f)) {
+                        note = vm.importPlugin(manifest); refresh++ }
+                    SecondaryButton("选清单文件", Modifier.weight(1f)) { pluginFile.launch("*/*") }
+                }
+            }
+            Image(painterResource(R.drawable.bun_plugin), contentDescription = "包子插件",
+                contentScale = ContentScale.Fit, modifier = Modifier.size(92.dp))
+        }
         SectionCard("装载插件（装备包）", "JSON 清单或 key=value；工具 kind=http 真请求、script 沙箱真跑、echo 回显", OmegaIconKind.Plugin) {
             OmegaTextField(manifest, { manifest = it }, "插件清单 JSON", minLines = 4)
             ButtonRow("预检并装载", "选清单文件",
@@ -117,12 +143,33 @@ fun PluginHostScreen(vm: MainViewModel, onGoChat: () -> Unit) {
         } else {
             OmegaTextField(args, { args = it }, "工具调用参数（{args} 会替换进去）")
             plugins.forEach { pl ->
-                SectionCard(pl.name, (pl.desc.ifBlank { "无说明" }) +
-                    " · 权限声明：" + pl.permissions.joinToString("、").ifBlank { "无" } +
-                    if (pl.failures > 0) " · 连续失败 ${pl.failures} 次" else "", OmegaIconKind.Plugin) {
+                val fused = !pl.enabled && pl.failures > 0
+                val plTint = listOf(OmegaTokens.Accent, OmegaTokens.Mint, Color(0xFFD98A1F),
+                    Color(0xFF7C5CFC), OmegaTokens.Pink)[pl.name.hashCode().mod(5)]
+                SectionCard("", "", null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBadge(OmegaIconKind.Plugin, if (fused) OmegaTokens.Pink else plTint, 44)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(pl.name, color = OmegaTokens.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text((pl.desc.ifBlank { "无说明" }) +
+                                " · 权限：" + pl.permissions.joinToString("、").ifBlank { "无" },
+                                color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                        }
+                        StatusPill(when { fused -> "已熔断"; pl.enabled -> "运行中"; else -> "已停用" },
+                            pl.enabled)
+                        Spacer(Modifier.width(10.dp))
+                        OmegaSwitch(pl.enabled, onCheckedChange = { vm.pluginStore.toggle(pl.name); refresh++ })
+                    }
+                    if (pl.failures > 0) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("连续失败 ${pl.failures} 次" + if (fused) " · 已熔断隔离，打开开关复位" else "",
+                                color = OmegaTokens.Pink, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                            Text("${pl.failures} / 3", color = OmegaTokens.Muted, fontSize = 11.sp)
+                        }
+                        ProgressBar((pl.failures / 3f).coerceIn(0f, 1f), color = OmegaTokens.Pink)
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ToolChip(if (pl.enabled) "停用" else "启用（复位熔断）", Modifier.weight(1f)) {
-                            vm.pluginStore.toggle(pl.name); refresh++ }
                         ToolChip("审批：" + pl.approval.label, Modifier.weight(1f)) {
                             val next = when (pl.approval) {
                                 ApprovalTier.ASK -> ApprovalTier.ALWAYS
@@ -183,10 +230,22 @@ fun PluginHostScreen(vm: MainViewModel, onGoChat: () -> Unit) {
         GroupTitle("技能列表（${skills.size}）")
         if (skills.isEmpty()) EmptyState(OmegaIconKind.Skill, "还没有技能", "导入一个 SKILL.md，启用后对话自动带上。")
         else skills.forEach { sk ->
-            SectionCard(sk.name, sk.desc.ifBlank { "无描述" }, OmegaIconKind.Skill) {
+            SectionCard("", "", null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(OmegaIconKind.Skill,
+                        if (sk.enabled) OmegaTokens.Mint else OmegaTokens.Muted, 44)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(sk.name, color = OmegaTokens.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(sk.desc.ifBlank { "无描述" }, color = OmegaTokens.Muted,
+                            fontSize = 12.sp, lineHeight = 17.sp)
+                    }
+                    StatusPill(if (sk.enabled) "已启用" else "已停用", sk.enabled)
+                    Spacer(Modifier.width(10.dp))
+                    OmegaSwitch(sk.enabled, onCheckedChange = {
+                        vm.skillStore.setEnabled(sk.fileName, it); refresh++ })
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ToolChip(if (sk.enabled) "已启用，点停用" else "已停用，点启用", Modifier.weight(1f)) {
-                        vm.skillStore.setEnabled(sk.fileName, !sk.enabled); refresh++ }
                     ToolChip(if (openSkill == sk.fileName) "收起详情" else "看详情", Modifier.weight(1f)) {
                         openSkill = if (openSkill == sk.fileName) null else sk.fileName }
                     ToolChip("删除", Modifier.weight(1f)) { vm.skillStore.remove(sk.fileName); refresh++ }
@@ -224,6 +283,10 @@ fun ConnectDirectoryScreen(vm: MainViewModel, onGoSection: (String) -> Unit = {}
         onGoSection("浏览器")
     }
     FeaturePage("连接", "真连接只有四种：网页登录自动取码、邮箱接码、API Key、手脚操控") {
+        StatRow(listOf(
+            Triple("已登记连接", "${states.size} 个", "真连接才算"),
+            Triple("邮箱接码", if (vm.mailUser.isNotBlank()) "已配置" else "未配置", "IMAP 取码"),
+            Triple("网页登录", "5 个", "自动抓码")))
         NoteBar(note, errNote(note))
         GroupTitle("网页登录自动取码")
         GroupCard {
@@ -285,6 +348,10 @@ fun ProactiveScreen(vm: MainViewModel) {
         pm?.isIgnoringBatteryOptimizations(ctx.packageName) == true
     }
     FeaturePage("主动引擎与保活", "定时、通知、目标、晨间小报信号；免打扰时段不打扰；前台服务保活") {
+        StatRow(listOf(
+            Triple("主动引擎", if (cfg.enabled) "已开启" else "已关闭", "每 10 分钟查信号"),
+            Triple("免打扰", "${cfg.dndStart}–${cfg.dndEnd} 点", "时段内不打扰"),
+            Triple("电池优化", if (batteryOk) "已忽略" else "未忽略", "保活更稳")))
         SectionCard("主动引擎", "开关开着，前台服务每 10 分钟查一次信号", OmegaIconKind.Briefing) {
             GroupCard {
                 ListRow(OmegaIconKind.Briefing, "主动引擎", "晨间小报、目标、定时临近主动通知",
@@ -301,6 +368,15 @@ fun ProactiveScreen(vm: MainViewModel) {
                 ListRow(OmegaIconKind.Clock, "免打扰结束", "${cfg.dndEnd} 点恢复",
                     status = "点按调结束", showChevron = false) {
                     save(cfg.copy(dndEnd = (cfg.dndEnd + 1) % 24)); refresh++ }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("主动引擎开关", color = OmegaTokens.Ink, fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                OmegaSwitch(cfg.enabled, onCheckedChange = { on ->
+                    val c = cfg.copy(enabled = on); save(c)
+                    if (on) { OmegaForegroundService.start(ctx); note = "主动引擎已开，保活服务启动。" }
+                    else { OmegaForegroundService.stop(ctx); note = "主动引擎已关，保活服务停止。" }
+                    refresh++ })
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ToolChip("晨间小报 " + if (cfg.morningBrief) "开" else "关", Modifier.weight(1f)) {
@@ -359,6 +435,10 @@ fun VirtualFloatScreen(vm: MainViewModel, onGoChat: () -> Unit) {
         runCatching { ctx.getSystemService(android.hardware.display.DisplayManager::class.java)
             ?.displays?.size ?: 1 }.getOrDefault(1) }
     FeaturePage("虚拟屏与悬浮窗", "能做的真做，硬门槛明说：普通应用建不了真虚拟屏") {
+        StatRow(listOf(
+            Triple("无障碍", if (accessOk) "已开启" else "未开启", "操控主路径"),
+            Triple("悬浮窗", if (overlayOk) "已开启" else "未开启", "包子球"),
+            Triple("显示器", "$displays 个", "系统实查")))
         SectionCard("能力自检", "实查状态，改完回来刷新", OmegaIconKind.Device) {
             GroupCard {
                 ListRow(OmegaIconKind.ReadScreen, "无障碍手脚", "读屏、点击、输入、截图的主路径",
@@ -432,6 +512,10 @@ fun OcrScreen(vm: MainViewModel, onGoChat: () -> Unit) {
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp -> recognize(bmp) }
     FeaturePage("OCR 文字识别", "选图或拍照，ML Kit 离线中文识别，不联网") {
+        StatRow(listOf(
+            Triple("识别方式", "离线", "ML Kit 中文"),
+            Triple("结果", if (result.isBlank()) "—" else "${result.length} 字", "可复制整理"),
+            Triple("联网", "不需要", "本机识别")))
         SectionCard("选图片", "截图、照片、文件里的字都能认", OmegaIconKind.ReadScreen) {
             ButtonRow("从相册选图", "拍照识别",
                 onPrimary = { pick.launch("image/*") },

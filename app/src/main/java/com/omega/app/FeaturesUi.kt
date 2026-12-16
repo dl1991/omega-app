@@ -16,6 +16,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,10 +27,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -99,12 +106,7 @@ fun BrowserScreen(vm: MainViewModel) {
             }
             if (loading) {
                 LoadingRow("正在加载… $progress%")
-                Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(OmegaTokens.Stroke)) {
-                    Box(
-                        Modifier.fillMaxWidth((progress / 100f).coerceIn(0.02f, 1f)).height(4.dp)
-                            .clip(RoundedCornerShape(50)).background(OmegaTokens.Accent)
-                    )
-                }
+                ProgressBar((progress / 100f).coerceIn(0.02f, 1f), color = OmegaTokens.Accent)
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     StatusPill("已加载", true)
@@ -223,6 +225,34 @@ fun ScheduleScreen(vm: MainViewModel) {
             Triple("待提醒", "${tasks.count { it.atMillis > System.currentTimeMillis() }} 个", "包子已就位"),
             Triple("全部定时", "${tasks.size} 个", "开机自启恢复"),
             Triple("下个提醒", tasks.filter { it.atMillis > System.currentTimeMillis() }.minByOrNull { it.atMillis }?.let { SimpleDateFormat("HH:mm", Locale.CHINA).format(Date(it.atMillis)) } ?: "—", "准时叫你")))
+        val nextTask = tasks.filter { it.atMillis > System.currentTimeMillis() }
+            .minByOrNull { it.atMillis }
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFFFFF1DC), Color(0xFFFFE7C7), Color(0xFFDCEBFF))))
+            .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(24.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("下个闹钟", color = OmegaTokens.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(nextTask?.let { SimpleDateFormat("HH:mm", Locale.CHINA).format(Date(it.atMillis)) } ?: "—",
+                    color = OmegaTokens.Ink, fontSize = 42.sp, fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Monospace)
+                Text(nextTask?.let { it.title + " · " +
+                    SimpleDateFormat("MM-dd", Locale.CHINA).format(Date(it.atMillis)) +
+                    " · 还有约 " + ((it.atMillis - System.currentTimeMillis()) / 60_000) + " 分钟" }
+                    ?: "还没有待提醒的闹钟，在下面新建一个",
+                    color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
+            }
+            Image(painterResource(R.drawable.bun_clock), contentDescription = "包子闹钟",
+                contentScale = ContentScale.Fit, modifier = Modifier.size(84.dp))
+            if (nextTask != null) {
+                Spacer(Modifier.width(8.dp))
+                OmegaSwitch(true, onCheckedChange = { on ->
+                    if (!on) { vm.removeSchedule(nextTask.id)
+                        note = "已取消定时：${nextTask.title}"; refresh++ }
+                })
+            }
+        }
         SectionCard("新建定时", "填提醒内容和分钟数，点设定时", OmegaIconKind.Reminder) {
             OmegaTextField(title, { title = it }, "提醒什么")
             OmegaTextField(mins, { mins = it }, "多少分钟后（可写 30、1小时、半小时）")
@@ -254,19 +284,30 @@ fun ScheduleScreen(vm: MainViewModel) {
                 tasks.forEachIndexed { i, t ->
                     if (i > 0) DividerLine()
                     val remainMin = (t.atMillis - System.currentTimeMillis()) / 60_000
-                    ListRow(
-                        OmegaIconKind.Reminder, t.title,
-                        SimpleDateFormat("MM-dd HH:mm", Locale.CHINA).format(Date(t.atMillis)) +
-                            if (remainMin > 0) " · 还有约 $remainMin 分钟" else " · 已到点",
-                        status = if (remainMin > 0) "待触发" else "已到点",
-                        statusOk = remainMin > 0,
-                        tint = OmegaTokens.Pink
-                    ) {
-                        vm.removeSchedule(t.id); note = "已取消定时：${t.title}"; refresh++
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp)
+                        .semantics { contentDescription = t.title },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        IconBadge(OmegaIconKind.Reminder, OmegaTokens.Pink)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(SimpleDateFormat("HH:mm", Locale.CHINA).format(Date(t.atMillis)),
+                                color = OmegaTokens.Ink, fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Monospace)
+                            Text(t.title + " · " +
+                                SimpleDateFormat("MM-dd", Locale.CHINA).format(Date(t.atMillis)) +
+                                if (remainMin > 0) " · 还有约 $remainMin 分钟" else " · 已到点",
+                                color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                        }
+                        StatusPill(if (remainMin > 0) "待触发" else "已到点", remainMin > 0)
+                        Spacer(Modifier.width(10.dp))
+                        OmegaSwitch(remainMin > 0, onCheckedChange = { on ->
+                            if (!on) { vm.removeSchedule(t.id)
+                                note = "已取消定时：${t.title}"; refresh++ }
+                        })
                     }
                 }
             }
-            Text("点一条取消该定时。", color = OmegaTokens.Muted, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
+            Text("关掉开关取消该定时。", color = OmegaTokens.Muted, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
         }
     }
 }
@@ -278,6 +319,11 @@ fun MailScreen(vm: MainViewModel) {
     var pass by remember { mutableStateOf("") }
     val note by vm.mailNote.collectAsState()
     val configured = vm.mailUser.isNotBlank()
+    val clipboard = LocalClipboardManager.current
+    var fillNote by remember { mutableStateOf("") }
+    val mailCode = note.lineSequence().firstOrNull()
+        ?.takeIf { it.startsWith("验证码：") }?.removePrefix("验证码：")?.trim()
+        ?.takeIf { it.isNotBlank() }
 
     FeaturePage("邮箱接码", "验证码交给我，自动填回；授权码只存本机") {
         StatRow(listOf(
@@ -311,6 +357,32 @@ fun MailScreen(vm: MainViewModel) {
         }
 
         GroupTitle("取码结果")
+        // 验证码大字等宽卡（设计稿）：只显示真取到的码，没取到显示 —
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFFDCEBFF), Color(0xFFEFF5FF), Color(0xFFFFF3DF))))
+            .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(24.dp))
+            .padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("最新验证码", color = OmegaTokens.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(mailCode ?: "—", color = OmegaTokens.Ink, fontSize = 44.sp,
+                        fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace,
+                        letterSpacing = 6.sp)
+                    Text(if (mailCode != null) "取自最新邮件，主题与发件人在下面"
+                        else "还没取到码，配好邮箱后点「保存并取码」",
+                        color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                }
+                Image(painterResource(R.drawable.bun_mail), contentDescription = "包子邮箱",
+                    contentScale = ContentScale.Fit, modifier = Modifier.size(84.dp))
+            }
+            PrimaryButton("自动填回", Modifier.fillMaxWidth()) {
+                if (mailCode != null) {
+                    clipboard.setText(AnnotatedString(mailCode))
+                    fillNote = "验证码已复制。去内置浏览器登录页粘贴，或点「自动抓码」填回页面。"
+                } else fillNote = "先取到验证码，再自动填回。"
+            }
+            NoteBar(fillNote, mailCode == null && fillNote.isNotBlank())
+        }
         when {
             note.startsWith("正在取码") -> LoadingRow(note)
             note.isNotBlank() -> NoteBar(note, noteIsError(note))
@@ -329,6 +401,10 @@ fun NotifyScreen(vm: MainViewModel) {
     val listening = remember(refresh) { OmegaNotificationListener.instance != null }
 
     FeaturePage("通知监听", "新通知脱敏显示在这里，可直接回复最近一条") {
+        StatRow(listOf(
+            Triple("监听", if (listening) "已开启" else "未开启", "通知使用权"),
+            Triple("最近通知", "${recent.size} 条", "已脱敏"),
+            Triple("直接回复", "最近一条", "可回复才行")))
         SectionCard("监听状态", "需要系统「通知使用权」里打开 Omega", OmegaIconKind.Connector) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(OmegaIconKind.Connector, if (listening) OmegaTokens.Mint else OmegaTokens.Muted)
@@ -395,6 +471,11 @@ fun GoalScreen(vm: MainViewModel) {
     val done = goals.count { it.done }
 
     FeaturePage("目标", "长期目标记在这里，完成就勾掉") {
+        StatRow(listOf(
+            Triple("进行中", "$doing 个", "继续推进"),
+            Triple("已完成", "$done 个", "勾掉的"),
+            Triple("完成率", if (goals.isEmpty()) "—" else "${done * 100 / goals.size}%", "共 ${goals.size} 个")))
+        if (goals.isNotEmpty()) ProgressBar(done.toFloat() / goals.size, color = OmegaTokens.Mint)
         SectionCard("添加目标", "一句话写清要做成的事", OmegaIconKind.Tasks) {
             OmegaTextField(title, { title = it }, "新目标")
             PrimaryButton("添加目标", Modifier.fillMaxWidth()) {
@@ -443,6 +524,10 @@ fun DispatchScreen(vm: MainViewModel, onGoChat: () -> Unit) {
     )
 
     FeaturePage("子智能体派活", "写清要派的活，选角色真派活，结果回对话") {
+        StatRow(listOf(
+            Triple("角色", "${roles.size} 个", "核心统一登记"),
+            Triple("派活", "真派", "结果回对话"),
+            Triple("记忆", "分区", "最小权限")))
         SectionCard("要派的活", "写得越具体，子智能体干得越准", OmegaIconKind.SubAgent) {
             OmegaTextField(task, { task = it }, "任务内容", minLines = 3)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -498,6 +583,12 @@ fun PermissionGuideScreen(vm: MainViewModel) {
     }
 
     FeaturePage("权限中心", "按需开启，不乱要；状态是实查的，改完回来点刷新") {
+        val permOk = listOf(notifyOk, accessOk, listenerOk, alarmOk, micOk).count { it }
+        StatRow(listOf(
+            Triple("已开启", "$permOk / 5", "实查状态"),
+            Triple("无障碍", if (accessOk) "已开启" else "未开启", "手脚主路径"),
+            Triple("精确闹钟", if (alarmOk) "已开启" else "未开启", "定时准点")))
+        ProgressBar(permOk / 5f, color = OmegaTokens.Accent)
         GroupTitle("功能权限")
         GroupCard {
             ListRow(

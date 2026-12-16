@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,7 +16,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
@@ -97,10 +101,11 @@ fun FeedScreen(vm: MainViewModel, onGoChat: () -> Unit) {
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column {
-            Text("信息茧房", color = OmegaTokens.Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text("晨间小报真抓取，点赞收藏越用越懂你", color = OmegaTokens.Muted, fontSize = 13.sp)
-        }
+        PageHero("信息茧房", "晨间小报真抓取，点赞收藏越用越懂你", "专属信息流")
+        StatRow(listOf(
+            Triple("内容", "${itemsAll.size} 条", "真抓取"),
+            Triple("收藏", "${itemsAll.count { it.fav }} 条", "点赞越懂你"),
+            Triple("兴趣词", "${vm.feedStore.interests().size} 个", "本地学习")))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("最近", "为你挑", "收藏").forEach { Chip(it, filter == it) { filter = it } }
             Spacer(Modifier.weight(1f))
@@ -173,6 +178,10 @@ fun GroupChatScreen(vm: MainViewModel) {
     val msgs by vm.groupMsgs.collectAsState()
     val busy by vm.busy.collectAsState()
     FeaturePage("群聊编排", "选 2 到 4 个角色轮流真走模型，规划拆步进事项页") {
+        StatRow(listOf(
+            Triple("已选角色", "${selected.size} 个", "选 2 到 4 个"),
+            Triple("消息", "${msgs.size} 条", "真走模型"),
+            Triple("状态", if (busy) "进行中" else "待开始", "轮流发言")))
         SectionCard("群聊主题", "", OmegaIconKind.SubAgent) {
             OmegaTextField(topic, { topic = it }, "要一起商量的事", minLines = 2)
             ChipFlow(GroupRoles, "") { role ->
@@ -204,9 +213,15 @@ fun SoulScreen(vm: MainViewModel) {
     var taste by remember { mutableStateOf(soul.taste) }
     var note by remember { mutableStateOf("") }
     FeaturePage("Soul 人格", "名字、性格、说话风格、审美，保存后注入每次对话") {
+        StatRow(listOf(
+            Triple("名字", name.ifBlank { "Omega" }, "包子不换"),
+            Triple("性格", if (persona.isBlank()) "—" else "已填", "注入对话"),
+            Triple("审美", if (taste.isBlank()) "—" else "已填", "TASTE")))
         SectionCard("人格编辑", "", OmegaIconKind.Agent) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                BlobAvatar(44); Spacer(Modifier.width(12.dp))
+                Image(painterResource(R.drawable.bun_wave), contentDescription = "包子",
+                    contentScale = ContentScale.Fit, modifier = Modifier.size(64.dp))
+                Spacer(Modifier.width(12.dp))
                 Column {
                     Text(name.ifBlank { "Omega" }, color = OmegaTokens.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     Text("包子图标不换，人格随你改", color = OmegaTokens.Muted, fontSize = 12.sp)
@@ -229,6 +244,10 @@ fun SoulScreen(vm: MainViewModel) {
 fun AppearanceScreen(vm: MainViewModel) {
     val appearance by vm.appearance.collectAsState()
     FeaturePage("外观设置", "深浅色、主题色、背景、字号，改完立即生效并保存") {
+        StatRow(listOf(
+            Triple("深浅色", appearance.mode, "立即生效"),
+            Triple("主题色", appearance.accent, "全页统一"),
+            Triple("字号", "${"%.2f".format(appearance.fontScale)} 倍", appearance.bg)))
         SectionCard("深浅色", "", OmegaIconKind.Settings) {
             ChipFlow(listOf("浅色", "深色", "跟随系统"), appearance.mode) {
                 vm.setAppearance(appearance.copy(mode = it)) }
@@ -270,9 +289,16 @@ fun RemoteScreen(vm: MainViewModel) {
     var user by remember { mutableStateOf(cfg.user) }
     var refresh by remember { mutableIntStateOf(0) }
     FeaturePage("远程连接电脑", "配对码加局域网状态页；SSH 与 Tailscale 登记测连通") {
+        StatRow(listOf(
+            Triple("配对码", if (vm.pairCode.isBlank()) "—" else "已生成", "启动服务生成"),
+            Triple("局域网", "只读状态页", "同一 WiFi"),
+            Triple("SSH 登记", if (host.isBlank()) "—" else host, "只测连通")))
         SectionCard("配对码与局域网服务", "电脑和手机连同一 WiFi，浏览器打开地址看状态（只读）", OmegaIconKind.Connector) {
-            Text("配对码：" + vm.pairCode.ifBlank { "未生成，启动服务自动生成" },
-                color = OmegaTokens.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text("配对码", color = OmegaTokens.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(vm.pairCode.ifBlank { "—" }, color = OmegaTokens.Ink, fontSize = 40.sp,
+                fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, letterSpacing = 4.sp)
+            if (vm.pairCode.isBlank()) Text("未生成，启动服务自动生成",
+                color = OmegaTokens.Muted, fontSize = 12.sp)
             ButtonRow("启动局域网服务", "停止服务",
                 onPrimary = { note = vm.startLan(); refresh++ },
                 onSecondary = { vm.stopLan(); note = "已停止。"; refresh++ })
@@ -323,6 +349,12 @@ fun DiagnosticsScreen(vm: MainViewModel) {
         Triple("版本", "Omega 2.4.0（20）", "正常"),
     )
     FeaturePage("诊断与日志", "逐项实查，日志可复制导出，崩溃记录在本机") {
+        val okCount = checks.count { it.third == "正常" || it.third.contains("连通") }
+        StatRow(listOf(
+            Triple("自检正常", "$okCount / ${checks.size}", "逐项实查"),
+            Triple("插件", "${plugins.size} 个", "启用 ${plugins.count { it.enabled }} 个"),
+            Triple("沙箱", if (alpineOk) "已安装" else "未安装", "Alpine")))
+        ProgressBar(okCount.toFloat() / checks.size, color = OmegaTokens.Mint)
         GroupTitle("自检")
         GroupCard {
             checks.forEachIndexed { i, (name, desc, status) ->
@@ -391,6 +423,10 @@ fun BackupScreen(vm: MainViewModel) {
         }
     }
     FeaturePage("备份恢复与存储", "数据家打包 zip 导出导入，存储占用实查") {
+        StatRow(listOf(
+            Triple("数据家", Backup.formatBytes(Backup.dirSize(home)), "实查占用"),
+            Triple("备份格式", "zip", "不含密钥"),
+            Triple("恢复", "导入 zip", "重启生效")))
         SectionCard("备份与恢复", "含记忆、会话、技能、插件、目标、设置文件；不含 Key 与 Alpine 系统", OmegaIconKind.SaveSkill) {
             ButtonRow("导出备份", "导入恢复",
                 onPrimary = { exportLauncher.launch("omega-backup.zip") },
@@ -447,12 +483,15 @@ fun OnboardingOverlay(vm: MainViewModel, onGoMine: () -> Unit) {
             .background(OmegaTokens.Glass).padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                BlobAvatar(40); Spacer(Modifier.width(12.dp))
+                Image(painterResource(R.drawable.bun_wave), contentDescription = "包子",
+                    contentScale = ContentScale.Fit, modifier = Modifier.size(72.dp))
+                Spacer(Modifier.width(12.dp))
                 Column {
                     Text("新手引导 ${step + 1} / 5", color = OmegaTokens.Muted, fontSize = 12.sp)
                     Text(steps[step].first, color = OmegaTokens.Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
             }
+            ProgressBar((step + 1) / 5f, color = OmegaTokens.Accent)
             Text(steps[step].second, color = OmegaTokens.Muted, fontSize = 15.sp, lineHeight = 22.sp)
             PrimaryButton(steps[step].third, Modifier.fillMaxWidth()) {
                 when (step) {
