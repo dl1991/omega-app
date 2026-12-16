@@ -8,6 +8,7 @@ import com.omega.app.core.OmegaCore
 import com.omega.app.data.Repository
 import com.omega.app.data.ChatSession
 import com.omega.app.data.ModelCatalog
+import com.omega.app.data.Provider
 import com.omega.app.core.Evolution
 import com.omega.app.hands.OmegaAccessibilityService
 import com.omega.app.sandbox.SandboxRunner
@@ -41,6 +42,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val scheduleStore = ScheduleStore(repo.homeDir())
     val pluginStore = PluginStore(repo.homeDir())
     val goalStore = GoalStore(repo.homeDir())
+    val terminalEngine = TerminalEngine(app, repo.homeDir(), repo.sandboxDir)
     fun homeDir() = repo.homeDir()
     fun sandboxDir() = repo.sandboxDir
     // 定时任务：落盘 + AlarmManager + schedules.txt 供开机恢复
@@ -174,11 +176,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun briefing(): String =
         "记忆 ${repo.memory().size} 条，事件 ${repo.events().size} 条，技能 ${evolution.skills().size} 个。"
-    fun providers() = repo.providers()
-    fun addProvider(name: String, url: String, group: String) = repo.addProvider(name, url, group)
-    fun removeProvider(name: String) = repo.removeProvider(name)
-    fun useProvider(line: String) = repo.useProvider(line)
-    fun modelGroups() = repo.modelGroups()
+    fun providerList() = repo.providerList()
+    fun upsertProvider(p: Provider) = repo.upsertProvider(p)
+    fun deleteProvider(id: String) = repo.deleteProvider(id)
+    fun useProvider(p: Provider) = repo.useProvider(p)
+    fun currentProvider() = repo.currentProvider()
+    fun groupModel(g: String) = repo.groupModel(g)
+    fun setGroupModel(g: String, m: String) = repo.setGroupModel(g, m)
+    fun applyGroup(g: String) = repo.applyGroup(g)
     val providerName: String get() = repo.providerName
     fun maskedKey() = ModelCatalog.maskKey(repo.apiKey())
     fun setApiKey(key: String) = repo.setApiKey(repo.providerName, key)

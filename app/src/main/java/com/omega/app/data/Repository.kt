@@ -32,25 +32,51 @@ class Repository(context: Context) {
     fun setApiKey(provider: String, key: String) = prefs.edit().putString("key_$provider", key.trim()).apply()
     fun homeDir(): File = home
 
-    // 模型供应商：名字|地址|模型组，密钥不落盘
-    fun providers(): List<String> {
-        val f = File(home, "providers.txt")
+    // 模型供应商：providers.json 照旧包字段存数据家，预置只是种子，全部可增删改
+    private val providersFile get() = File(home, "providers.json")
+    fun providerList(): List<Provider> {
+        val f = providersFile
         if (!f.exists() || f.readText().isBlank()) {
-            f.writeText(ModelCatalog.presets.joinToString("\n") { "${it.name}|${it.baseUrl}|${it.defaultModel}" } + "\n")
+            // 迁移旧 providers.txt（名字|地址|模型）为自定义供应商
+            val legacy = File(home, "providers.txt")
+            val migrated = if (legacy.exists()) legacy.readLines().filter { it.isNotBlank() }.mapNotNull { line ->
+                val parts = line.split("|")
+                if (parts.size >= 2 && ModelCatalog.presets.none { it.name == parts[0] })
+                    Provider(parts[0], parts[0], "custom", baseUrl = parts[1],
+                        defaultModel = parts.getOrElse(2) { "" })
+                else null
+            } else emptyList()
+            saveProviders(ModelCatalog.presets + migrated)
         }
-        return f.readLines().filter { it.isNotBlank() }
+        return try {
+            val arr = JSONArray(f.readText())
+            (0 until arr.length()).map { Provider.fromJson(arr.getJSONObject(it)) }
+        } catch (e: Exception) { ModelCatalog.presets }
     }
-    fun addProvider(name: String, url: String, group: String) {
-        File(home, "providers.txt").appendText("$name|$url|$group\n")
+    fun saveProviders(list: List<Provider>) {
+        providersFile.writeText(JSONArray(list.map { it.toJson() }).toString())
     }
-    fun removeProvider(name: String) {
-        val f = File(home, "providers.txt")
-        f.writeText(providers().filter { !it.startsWith("$name|") }.joinToString("\n") + "\n")
+    /** 增或改：同 id 覆盖。改的是当前供应商时同步网关和默认模型。 */
+    fun upsertProvider(p: Provider) {
+        val list = providerList().toMutableList()
+        val idx = list.indexOfFirst { it.id == p.id }
+        if (idx >= 0) list[idx] = p else list.add(p)
+        saveProviders(list)
+        if (p.name == providerName) { gateway = p.effectiveBaseUrl(); if (p.defaultModel.isNotBlank()) model = p.defaultModel }
     }
-    fun useProvider(line: String) {
-        val parts = line.split("|")
-        if (parts.size >= 3) { providerName = parts[0]; gateway = parts[1].trimEnd('/'); model = parts[2] }
+    fun deleteProvider(id: String) = saveProviders(providerList().filter { it.id != id })
+    fun useProvider(p: Provider) {
+        providerName = p.name
+        gateway = p.effectiveBaseUrl()
+        if (p.defaultModel.isNotBlank()) model = p.defaultModel
     }
+    fun currentProvider(): Provider? = providerList().firstOrNull { it.name == providerName }
+    // 模型组按用途映射，可改：group_auto 等存 prefs
+    fun groupModel(group: String): String =
+        prefs.getString("group_$group", ModelCatalog.groupSeeds.firstOrNull { it.first == group }?.second ?: "auto") ?: "auto"
+    fun setGroupModel(group: String, modelName: String) =
+        prefs.edit().putString("group_$group", modelName.trim()).apply()
+    fun applyGroup(group: String) { model = groupModel(group) }
     private fun authHeaders(conn: HttpURLConnection) {
         val k = apiKey()
         if (k.isNotBlank()) conn.setRequestProperty("Authorization", "Bearer $k")
@@ -90,8 +116,6 @@ class Repository(context: Context) {
             if (code in 200..299) "用量接口返回：${text.take(300)}" else "用量查询失败，状态码 $code。"
         } catch (e: Exception) { "用量查询失败：${e.message}" } finally { conn?.disconnect() }
     }
-    fun modelGroups(): List<String> =
-        listOf("auto 自动选", "fast 快速", "smart 聪明", "code 编程", "vision 看图", "cheap 省钱")
     var voiceOn: Boolean
         get() = prefs.getBoolean("voice", false)
         set(v) = prefs.edit().putBoolean("voice", v).apply()

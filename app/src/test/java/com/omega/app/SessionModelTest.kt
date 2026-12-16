@@ -37,4 +37,19 @@ class SessionModelTest {
         assertEquals("Magpie 本机网关", ModelCatalog.presets.first().name)
         assertTrue(ModelCatalog.presets.size >= 14)
     }
+
+    @Test fun providerPresetsAlignOldFields() {
+        val byId = ModelCatalog.presets.associateBy { it.id }
+        // 旧包 13 家逐项在，字段对齐
+        listOf("groq","gemini","zhipu","openrouter","siliconflow","cloudflare","qianfan",
+            "hunyuan","deepseek","moonshot","dashscope","ark","coze").forEach {
+            assertTrue("missing $it", byId.containsKey(it))
+        }
+        assertEquals("https://api.deepseek.com/v1", byId["deepseek"]!!.effectiveBaseUrl())
+        assertTrue(byId["cloudflare"]!!.needsAccountId)
+        assertEquals("oauth_pkce", byId["openrouter"]!!.auth)
+        assertEquals("free", byId["groq"]!!.group)
+        assertEquals("official", byId["ark"]!!.group)
+        assertTrue(ModelCatalog.groupSeeds.size == 6)
+    }
 }
