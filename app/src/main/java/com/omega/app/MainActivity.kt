@@ -136,10 +136,10 @@ object OmegaTokens {
     var Accent = Color(0xFF2E7CF6)
     var Pink = Color(0xFFE85D8A)
     var Mint = Color(0xFF0E9F7A)
-    var Glass = Color.White
+    var Glass = Color(0xD9FFFFFF)
     var GlassStrong = Color(0xFFEEF4FF)
     var Stroke = Color(0xFFE3E9F2)
-    val Radius = 16.dp
+    val Radius = 20.dp
     fun apply(a: com.omega.app.features.Appearance, systemDark: Boolean) {
         val dark = a.mode == "深色" || (a.mode == "跟随系统" && systemDark) || a.bg == "深夜"
         Accent = when (a.accent) {
@@ -149,7 +149,7 @@ object OmegaTokens {
             Bg = Color(0xFF10151D); Ink = Color(0xFFF2F5FA); Muted = Color(0xFF9AA7BA)
             Glass = Color(0xFF1B2330); GlassStrong = Color(0xFF232F42); Stroke = Color(0xFF2E3B4F)
         } else {
-            Ink = Color(0xFF17202A); Muted = Color(0xFF7A8699); Glass = Color.White
+            Ink = Color(0xFF17202A); Muted = Color(0xFF7A8699); Glass = Color(0xD9FFFFFF)
             GlassStrong = Color(0xFFEEF4FF); Stroke = Color(0xFFE3E9F2)
             Bg = when (a.bg) { "奶油" -> Color(0xFFFFF6EA); "纯白" -> Color.White; else -> Color(0xFFF5F7FB) }
         }
@@ -158,7 +158,9 @@ object OmegaTokens {
 
 @Composable
 fun AuroraBackground(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().background(OmegaTokens.Bg))
+    Box(modifier.fillMaxSize().background(
+        androidx.compose.ui.graphics.Brush.verticalGradient(
+            listOf(Color(0xFFEFF5FF), Color(0xFFFFF6EA), OmegaTokens.Bg))))
 }
 
 @Composable
@@ -467,8 +469,8 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
         }
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp)).background(OmegaTokens.Glass)
-                .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(14.dp))
+                .shadow(6.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(OmegaTokens.Glass)
+                .border(1.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
