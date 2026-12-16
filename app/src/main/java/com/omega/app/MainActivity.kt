@@ -319,12 +319,12 @@ fun ThinkingText() {
 @Composable
 fun OmegaTextField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, minLines: Int = 1) {
     Column(modifier.fillMaxWidth()) {
-        Text(label, color = OmegaTokens.Muted, fontSize = 12.sp, fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(start = 4.dp, bottom = 5.dp))
         OutlinedTextField(
             value = value, onValueChange = onChange, minLines = minLines,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            singleLine = minLines == 1,
+            placeholder = { Text(label, color = OmegaTokens.Muted, fontSize = 13.sp) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+            shape = RoundedCornerShape(14.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = OmegaTokens.Ink, unfocusedTextColor = OmegaTokens.Ink,
                 focusedBorderColor = OmegaTokens.Accent, unfocusedBorderColor = Color.Transparent,
@@ -363,7 +363,7 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
         Triple("信息茧房", OmegaIconKind.Cocoon, 3),
         Triple("我的", OmegaIconKind.Mine, 4),
     )
-    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, 1f) * appearance.fontScale * 0.94f)) {
+    CompositionLocalProvider(LocalDensity provides Density(density.density * 0.88f, minOf(density.fontScale, 1f) * appearance.fontScale * 0.92f)) {
     Box(Modifier.fillMaxSize().background(OmegaTokens.Bg)) {
         AuroraBackground()
         Scaffold(
@@ -452,28 +452,28 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
     }
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Chip("会话 ${sessions.size}", false) { showSessions = true }
             Spacer(Modifier.width(8.dp))
             Text(vm.currentTitle, color = OmegaTokens.Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
             Chip("新建", false) { vm.newSession() }
         }
-        Box(Modifier.padding(horizontal = 14.dp, vertical = 3.dp)) {
+        Box(Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) {
             FrostedModelBlock(vm.providerName, vm.model,
                 when { busy -> "思考中"; gatewayOk == true -> "已连通"; gatewayOk == false -> "未连通"; else -> "检查中" },
                 if (busy) null else gatewayOk,
                 onAction = if (gatewayOk == false && !busy) ({ onGoModel() }) else null,
                 actionLabel = "去模型页")
         }
-        LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
+        LazyColumn(state = listState, modifier = Modifier.weight(1f), contentPadding = PaddingValues(top = 6.dp, bottom = 6.dp)) {
             items(messages) { m ->
                 val mine = m.who == "主人"
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
                     horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start,
                     verticalAlignment = Alignment.Top
                 ) {
-                    if (!mine) { BlobAvatar(32); Spacer(Modifier.width(8.dp)) }
+                    if (!mine) { BlobAvatar(28); Spacer(Modifier.width(7.dp)) }
                     val bubbleShape = if (mine) RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp)
                         else RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp)
                     Box(
@@ -491,7 +491,7 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
                             .border(1.dp,
                                 if (mine) OmegaTokens.Accent.copy(alpha = 0.35f)
                                 else Color(0xFFE8EEF7), bubbleShape)
-                            .padding(horizontal = 13.dp, vertical = 10.dp)
+                            .padding(horizontal = 11.dp, vertical = 8.dp)
                     ) {
                         val mono = m.text.contains("退出码") || m.text.contains("\n$")
                         if (mono) Text(m.text, color = OmegaTokens.Ink, fontSize = 14.sp, fontFamily = FontFamily.Monospace)
@@ -503,8 +503,8 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
         }
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
+                .padding(horizontal = 12.dp, vertical = 3.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             listOf("帮我写周报", "润色文案", "制定计划", "总结文件").forEachIndexed { i, label ->
@@ -515,7 +515,7 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
                         .background(Color.White.copy(alpha = 0.96f))
                         .border(1.dp, Color(0xFFDCE6F2), RoundedCornerShape(50))
                         .clickable { input = label }
-                        .padding(horizontal = 11.dp, vertical = 6.dp)
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
                         .semantics { contentDescription = "快捷：" + label },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -528,7 +528,7 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
             }
         }
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
@@ -549,7 +549,7 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
             )
             Spacer(Modifier.width(8.dp))
             Box(
-                Modifier.size(44.dp)
+                Modifier.size(40.dp)
                     .shadow(5.dp, CircleShape, ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.12f))
                     .clip(CircleShape).background(Color.White.copy(alpha = 0.97f))
                     .border(1.dp, Color(0xFFDCE6F2), CircleShape)
@@ -559,7 +559,7 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
             ) { OmegaIcon(OmegaIconKind.Voice, OmegaTokens.Accent, 22) }
             Spacer(Modifier.width(8.dp))
             Box(
-                Modifier.size(44.dp)
+                Modifier.size(40.dp)
                     .shadow(6.dp, CircleShape,
                         ambientColor = OmegaTokens.Accent.copy(alpha = 0.40f))
                     .clip(CircleShape)

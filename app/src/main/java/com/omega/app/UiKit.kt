@@ -48,12 +48,12 @@ import androidx.compose.ui.unit.sp
 fun FeaturePage(title: String, sub: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         PageHero(title, sub)
         content()
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(6.dp))
     }
 }
 
@@ -65,17 +65,17 @@ fun SectionCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
-        Modifier.fillMaxWidth().commercialCard(22).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp)
+        Modifier.fillMaxWidth().commercialCard(18).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         if (title.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (icon != null) {
-                    IconBadge(icon, sizeDp = 34)
+                    IconBadge(icon, sizeDp = 30)
                     Spacer(Modifier.width(9.dp))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(title, color = OmegaTokens.Ink, fontSize = 15.sp,
+                    Text(title, color = OmegaTokens.Ink, fontSize = 14.sp,
                         fontWeight = FontWeight.Bold, lineHeight = 19.sp)
                     if (sub.isNotEmpty()) Text(sub, color = OmegaTokens.Muted,
                         fontSize = 11.sp, lineHeight = 15.sp)
@@ -151,11 +151,11 @@ fun ListRow(
     var m = Modifier.fillMaxWidth()
     if (onClick != null) m = m.clickable { onClick() }
     Row(
-        m.padding(horizontal = 12.dp, vertical = 9.dp)
+        m.padding(horizontal = 10.dp, vertical = 7.dp)
             .semantics { contentDescription = title },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconBadge(kind, tint, 36)
+        IconBadge(kind, tint, 32)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = OmegaTokens.Ink, fontSize = 14.sp,
@@ -184,12 +184,12 @@ fun EmptyState(
 ) {
     Column(
         Modifier.fillMaxWidth().commercialCard(22)
-            .padding(horizontal = 18.dp, vertical = 20.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
-        BunAvatar(64)
-        Text(title, color = OmegaTokens.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        BunAvatar(48)
+        Text(title, color = OmegaTokens.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         Text(sub, color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
         if (actionLabel.isNotEmpty() && onAction != null) {
             Spacer(Modifier.height(3.dp))
@@ -201,7 +201,7 @@ fun EmptyState(
 @Composable
 fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     Box(
-        modifier.heightIn(min = 44.dp)
+        modifier.heightIn(min = 38.dp)
             .shadow(if (enabled) 6.dp else 0.dp, RoundedCornerShape(16.dp),
                 ambientColor = OmegaTokens.Accent.copy(alpha = 0.35f))
             .clip(RoundedCornerShape(16.dp))
@@ -210,7 +210,7 @@ fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean 
                 else androidx.compose.ui.graphics.SolidColor(OmegaTokens.Muted.copy(alpha = 0.5f))
             )
             .clickable(enabled = enabled) { onClick() }
-            .padding(horizontal = 16.dp, vertical = 11.dp)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
             .semantics { contentDescription = text },
         contentAlignment = Alignment.Center
     ) { Text(text, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
@@ -219,14 +219,14 @@ fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean 
 @Composable
 fun SecondaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        modifier.heightIn(min = 44.dp)
+        modifier.heightIn(min = 38.dp)
             .shadow(3.dp, RoundedCornerShape(16.dp),
                 ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.08f))
             .clip(RoundedCornerShape(16.dp))
             .background(Color.White.copy(alpha = 0.96f))
             .border(1.dp, Color(0xFFDCE6F2), RoundedCornerShape(16.dp))
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 11.dp)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
             .semantics { contentDescription = text },
         contentAlignment = Alignment.Center
     ) { Text(text, color = OmegaTokens.Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
@@ -235,11 +235,11 @@ fun SecondaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> 
 @Composable
 fun DangerButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(16.dp))
+        modifier.heightIn(min = 38.dp).clip(RoundedCornerShape(16.dp))
             .background(OmegaTokens.Pink.copy(alpha = 0.10f))
             .border(1.dp, OmegaTokens.Pink.copy(alpha = 0.18f), RoundedCornerShape(16.dp))
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 11.dp)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
             .semantics { contentDescription = text },
         contentAlignment = Alignment.Center
     ) { Text(text, color = OmegaTokens.Pink, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
@@ -261,7 +261,7 @@ fun NoteBar(text: String, isError: Boolean = false) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.copy(alpha = 0.09f))
             .border(1.dp, c.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         OmegaIcon(if (isError) OmegaIconKind.Reminder else OmegaIconKind.Check, c, 18)
@@ -297,13 +297,13 @@ fun GroupTitle(text: String) {
 fun ProgressBar(progress: Float, modifier: Modifier = Modifier, color: Color = OmegaTokens.Accent) {
     val frac = progress.coerceIn(0f, 1f)
     Box(
-        modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50))
+        modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50))
             .background(Color(0xFFE6EDF7))
             .semantics { contentDescription = "进度 ${(frac * 100).toInt()}%" }
     ) {
         if (frac > 0f) {
             Box(
-                Modifier.fillMaxWidth(frac).height(8.dp).clip(RoundedCornerShape(50))
+                Modifier.fillMaxWidth(frac).height(6.dp).clip(RoundedCornerShape(50))
                     .background(
                         if (color == OmegaTokens.Accent) FixedAssets.PrimaryBrush
                         else Brush.horizontalGradient(listOf(color, color.copy(alpha = 0.65f)))

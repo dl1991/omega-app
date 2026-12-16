@@ -125,10 +125,10 @@ private fun StarToggle(fav: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun SmallBtn(label: String, primary: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp))
+    Box(modifier.heightIn(min = 34.dp).clip(RoundedCornerShape(12.dp))
         .background(if (primary) FixedAssets.PrimaryBrush else androidx.compose.ui.graphics.SolidColor(OmegaTokens.Glass.copy(alpha = 0.85f)))
         .border(1.dp, if (primary) OmegaTokens.Accent else OmegaTokens.Stroke, RoundedCornerShape(12.dp))
-        .clickable { onClick() }.padding(horizontal = 10.dp, vertical = 9.dp)
+        .clickable { onClick() }.padding(horizontal = 9.dp, vertical = 6.dp)
         .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         Text(label, color = if (primary) Color.White else OmegaTokens.Ink,
             fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -146,7 +146,7 @@ private fun DashedCard(title: String, sub: String, expanded: Boolean, onToggle: 
                 style = Stroke(1.4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
         }
         .clickable { if (!expanded) onToggle() }
-        .padding(horizontal = 16.dp, vertical = 14.dp)
+        .padding(horizontal = 12.dp, vertical = 10.dp)
         .semantics { contentDescription = title },
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -231,8 +231,8 @@ fun ModelScreen(vm: MainViewModel) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-        .padding(horizontal = 16.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        .padding(horizontal = 12.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)) {
         // 页内分段：模型/Key 只在这里，不进底部导航
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(OmegaTokens.GlassStrong)
             .padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -240,7 +240,7 @@ fun ModelScreen(vm: MainViewModel) {
                 Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp))
                     .background(if (tab == i) OmegaTokens.Glass else Color.Transparent)
                     .border(1.dp, if (tab == i) OmegaTokens.Stroke else Color.Transparent, RoundedCornerShape(11.dp))
-                    .clickable { tab = i }.padding(vertical = 9.dp)
+                    .clickable { tab = i }.padding(vertical = 7.dp)
                     .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
                     Text(label, color = if (tab == i) OmegaTokens.Accent else OmegaTokens.Muted,
                         fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -253,13 +253,12 @@ fun ModelScreen(vm: MainViewModel) {
 
         when (tab) {
             0 -> {
-                PageHero("选择模型", "为每次调用，选择最合适的 AI 能力", "模型与供应商")
                 Row(verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.weight(1f)) {
                         OmegaTextField(modelQuery, { modelQuery = it }, "搜索模型名称 / ID")
                     }
-                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
                         .background(FixedAssets.PrimaryBrush)
                         .clickable { tab = 1 }
                         .semantics { contentDescription = "搜索模型" }, contentAlignment = Alignment.Center) {
@@ -274,7 +273,7 @@ fun ModelScreen(vm: MainViewModel) {
                             .background(if (on) FixedAssets.PrimaryBrush
                                 else androidx.compose.ui.graphics.SolidColor(OmegaTokens.Glass))
                             .border(1.dp, if (on) OmegaTokens.Accent else OmegaTokens.Stroke, RoundedCornerShape(50))
-                            .clickable { providerFilter = f }.padding(horizontal = 15.dp, vertical = 7.dp)
+                            .clickable { providerFilter = f }.padding(horizontal = 12.dp, vertical = 5.dp)
                             .semantics { contentDescription = "筛选供应商 " + f }) {
                             Text(f, color = if (on) Color.White else OmegaTokens.Muted,
                                 fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium)
@@ -286,24 +285,24 @@ fun ModelScreen(vm: MainViewModel) {
                     .background(Brush.linearGradient(listOf(
                         OmegaTokens.Accent.copy(alpha = 0.10f), OmegaTokens.Accent.copy(alpha = 0.24f))))
                     .border(1.dp, OmegaTokens.Accent.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
-                    .padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    .padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TagPill("当前使用", OmegaTokens.Accent, OmegaTokens.Glass.copy(alpha = 0.8f))
                         Spacer(Modifier.weight(1f))
                         TagPill(when (gatewayOk) { true -> "已连通"; false -> "未连通"; else -> "检查中" }, if (gatewayOk == true) OmegaTokens.Mint else Color(0xFFD64545), OmegaTokens.Glass.copy(alpha = 0.8f))
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        ProviderAvatar(vm.providerName, active = true, sizeDp = 50)
+                        ProviderAvatar(vm.providerName, active = true, sizeDp = 42)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(vm.model, color = OmegaTokens.Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(vm.model, color = OmegaTokens.Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Text(vm.providerName + " · " + groupLabel(current?.group ?: "custom") +
                                 " · " + (current?.protocol ?: "openai"),
                                 color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
                             Text(vm.gateway, color = OmegaTokens.Muted, fontSize = 11.sp, maxLines = 1)
                         }
                         Image(painterResource(R.drawable.bun_wave), contentDescription = "包子",
-                            contentScale = ContentScale.Fit, modifier = Modifier.size(78.dp))
+                            contentScale = ContentScale.Fit, modifier = Modifier.size(52.dp))
                         CheckCircle()
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -351,7 +350,7 @@ fun ModelScreen(vm: MainViewModel) {
                 }
                 // 供应商
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("供应商", color = OmegaTokens.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("供应商", color = OmegaTokens.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.width(8.dp))
                     Text("$connected 个已接入 · 共 ${providers.size} 个", color = OmegaTokens.Muted, fontSize = 12.sp)
                     Spacer(Modifier.weight(1f))
@@ -401,14 +400,14 @@ fun ModelScreen(vm: MainViewModel) {
                         .clickable {
                             if (!active) { vm.useProvider(p); note = "已切换供应商：${p.name}"; refresh++ }
                         }
-                        .padding(14.dp)
+                        .padding(10.dp)
                         .semantics { contentDescription = p.name + if (active) "，正在使用" else "，点选切换" },
-                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            ProviderAvatar(p.name, active = active)
+                            ProviderAvatar(p.name, active = active, sizeDp = 38)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(p.name, color = OmegaTokens.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(p.name, color = OmegaTokens.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                                 Text((if (modelCount > 0) "$modelCount 个模型" else "模型待拉取") + " · " +
                                     if (p.id == "magpie") "推荐" else groupLabel(p.group),
                                     color = OmegaTokens.Muted, fontSize = 12.sp)
@@ -483,7 +482,7 @@ fun ModelScreen(vm: MainViewModel) {
                 }
                 // 本月用量
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(OmegaTokens.Glass)
-                    .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(18.dp)).padding(16.dp),
+                    .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(18.dp)).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(Cream),
@@ -515,7 +514,6 @@ fun ModelScreen(vm: MainViewModel) {
                 }
             }
             1 -> {
-                PageHero("模型列表", "搜索、筛选并快速切换模型", "分组推荐")
                 StatRow(listOf(
                     Triple("供应商", "${providers.size} 个", "$connected 个已接入"),
                     Triple("当前已拉取", if (modelIds.isEmpty()) "—" else "${modelIds.size} 个", vm.providerName),
@@ -524,7 +522,7 @@ fun ModelScreen(vm: MainViewModel) {
                     Box(Modifier.weight(1f)) {
                         OmegaTextField(modelQuery, { modelQuery = it }, "搜索模型名称 / ID")
                     }
-                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(FixedAssets.PrimaryBrush)
+                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(FixedAssets.PrimaryBrush)
                         .clickable { vm.fetchModels() }
                         .semantics { contentDescription = "拉取模型列表" }, contentAlignment = Alignment.Center) {
                         OmegaIcon(OmegaIconKind.FindMemory, Color.White, 22)
@@ -671,7 +669,6 @@ fun ModelScreen(vm: MainViewModel) {
                 }
             }
             else -> {
-                PageHero("模型组映射", "将模型组绑定到不同场景，自动路由", "智能路由")
                 // 智能路由奶油暖色卡
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                     .background(Brush.linearGradient(listOf(Cream, Color(0xFFFFE7C7))))

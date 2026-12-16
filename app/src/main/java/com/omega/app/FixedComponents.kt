@@ -110,12 +110,12 @@ fun Modifier.commercialCard(radius: Int = 22): Modifier = this
 @Composable
 fun PageHero(title: String, sub: String, badge: String = "") {
     Box(
-        Modifier.fillMaxWidth().height(88.dp)
-            .shadow(10.dp, RoundedCornerShape(26.dp),
+        Modifier.fillMaxWidth().height(56.dp)
+            .shadow(6.dp, RoundedCornerShape(18.dp),
                 ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.12f),
                 spotColor = Color(0xFF2E7CF6).copy(alpha = 0.10f))
-            .clip(RoundedCornerShape(26.dp)).background(FixedAssets.HeroBrush)
-            .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(26.dp))
+            .clip(RoundedCornerShape(18.dp)).background(FixedAssets.HeroBrush)
+            .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(18.dp))
     ) {
         Canvas(Modifier.fillMaxSize()) {
             drawCircle(Color.White.copy(alpha = 0.45f), size.width * 0.20f,
@@ -130,7 +130,7 @@ fun PageHero(title: String, sub: String, badge: String = "") {
                 Offset(size.width * 0.40f, size.height * 0.72f))
         }
         Row(
-            Modifier.fillMaxSize().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            Modifier.fillMaxSize().padding(start = 13.dp, end = 8.dp, top = 5.dp, bottom = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
@@ -147,18 +147,18 @@ fun PageHero(title: String, sub: String, badge: String = "") {
                         Text(badge, color = OmegaTokens.Accent, fontSize = 10.sp,
                             fontWeight = FontWeight.Bold, lineHeight = 13.sp)
                     }
-                    Spacer(Modifier.height(5.dp))
+                    Spacer(Modifier.height(2.dp))
                 }
-                Text(title, color = OmegaTokens.Ink, fontSize = 23.sp,
-                    fontWeight = FontWeight.Bold, lineHeight = 28.sp, maxLines = 1)
+                Text(title, color = OmegaTokens.Ink, fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold, lineHeight = 21.sp, maxLines = 1)
                 if (sub.isNotEmpty()) {
                     Spacer(Modifier.height(2.dp))
-                    Text(sub, color = OmegaTokens.Muted, fontSize = 12.sp,
-                        lineHeight = 16.sp, maxLines = 2)
+                    Text(sub, color = OmegaTokens.Muted, fontSize = 11.sp,
+                        lineHeight = 14.sp, maxLines = 1)
                 }
             }
             Spacer(Modifier.width(6.dp))
-            BunHero(title, 76)
+            BunHero(title, 44)
         }
     }
 }
@@ -172,7 +172,7 @@ fun StatRow(stats: List<Triple<String, String, String>>) {
         stats.take(3).forEachIndexed { i, (label, value, sub) ->
             Column(
                 Modifier.weight(1f).commercialCard(18)
-                    .padding(horizontal = 11.dp, vertical = 10.dp),
+                    .padding(horizontal = 9.dp, vertical = 7.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -188,8 +188,8 @@ fun StatRow(stats: List<Triple<String, String, String>>) {
                     Text(label, color = OmegaTokens.Muted, fontSize = 11.sp,
                         lineHeight = 14.sp, maxLines = 1)
                 }
-                Text(value, color = OmegaTokens.Ink, fontSize = 21.sp,
-                    fontWeight = FontWeight.Bold, lineHeight = 25.sp, maxLines = 1)
+                Text(value, color = OmegaTokens.Ink, fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold, lineHeight = 20.sp, maxLines = 1)
                 Text(sub, color = tints[i % 3], fontSize = 11.sp,
                     fontWeight = FontWeight.Medium, lineHeight = 14.sp, maxLines = 1)
             }
@@ -210,10 +210,10 @@ fun FrostedModelBlock(provider: String, model: String, status: String, ok: Boole
                 spotColor = Color(0xFF2E7CF6).copy(alpha = 0.08f))
             .clip(RoundedCornerShape(22.dp)).background(FixedAssets.FrostBrush)
             .border(1.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(22.dp))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 10.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        BunAvatar(44)
+        BunAvatar(36)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -231,7 +231,7 @@ fun FrostedModelBlock(provider: String, model: String, status: String, ok: Boole
                         fontWeight = FontWeight.Bold, lineHeight = 13.sp, maxLines = 1)
                 }
             }
-            Text(model, color = OmegaTokens.Ink, fontSize = 15.sp,
+            Text(model, color = OmegaTokens.Ink, fontSize = 14.sp,
                 fontWeight = FontWeight.Bold, lineHeight = 19.sp, maxLines = 1)
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 listOf(provider, "上下文自动").forEach { tag ->
@@ -255,7 +255,7 @@ fun FrostedModelBlock(provider: String, model: String, status: String, ok: Boole
                 Modifier.shadow(5.dp, RoundedCornerShape(50),
                         ambientColor = OmegaTokens.Accent.copy(alpha = 0.35f))
                     .clip(RoundedCornerShape(50)).background(FixedAssets.PrimaryBrush)
-                    .clickable { onAction() }.padding(horizontal = 13.dp, vertical = 7.dp)
+                    .clickable { onAction() }.padding(horizontal = 11.dp, vertical = 6.dp)
                     .semantics { contentDescription = actionLabel }
             ) {
                 Text(actionLabel, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -278,7 +278,7 @@ fun FixedBottomNav(tab: Int, onTab: (Int) -> Unit) {
             .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
             .background(Color.White.copy(alpha = 0.97f))
             .border(1.dp, Color(0xFFE8EEF7), RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
-            .padding(horizontal = 8.dp, vertical = 5.dp),
+            .padding(horizontal = 8.dp, vertical = 3.dp),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
         tabs.forEach { (label, kind, idx) ->
@@ -297,7 +297,7 @@ fun FixedBottomNav(tab: Int, onTab: (Int) -> Unit) {
                     .semantics { contentDescription = label + "页" },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                OmegaIcon(kind, if (on) Color.White else OmegaTokens.Muted, 21)
+                OmegaIcon(kind, if (on) Color.White else OmegaTokens.Muted, 19)
                 Text(label, color = if (on) Color.White else OmegaTokens.Muted,
                     fontSize = 10.sp, lineHeight = 13.sp,
                     fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
