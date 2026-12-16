@@ -374,7 +374,7 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
                     }
                 }
             },
-            bottomBar = { FixedBottomNav(tab) { tab = it } }
+            bottomBar = { FixedBottomNav(tab) { if (it == 4) vm.pendingSection = "菜单"; tab = it } }
         ) { padding ->
             Column(Modifier.padding(padding).fillMaxSize()) {
                 when (tab) {
@@ -712,7 +712,9 @@ fun sectionSub(section: String): String = when (section) {
 
 @Composable
 fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
-    var section by remember { mutableStateOf(vm.pendingSection.ifBlank { "菜单" }.also { vm.pendingSection = "" }) }
+    var section by remember { mutableStateOf(vm.pendingSection.ifBlank { "菜单" }) }
+    LaunchedEffect(vm.pendingSection) { if (vm.pendingSection.isNotBlank()) { section = vm.pendingSection; vm.pendingSection = "" } }
+    androidx.activity.compose.BackHandler(section != "菜单") { section = "菜单" }
     if (section != "菜单") {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.padding(start = 12.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {

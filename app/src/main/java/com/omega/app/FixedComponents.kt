@@ -36,7 +36,7 @@ object FixedAssets {
     val CardRadius = 22.dp
     val HeroBrush = Brush.linearGradient(listOf(Color(0xFFDCEBFF), Color(0xFFEFF5FF), Color(0xFFFFF3DF)))
     val PrimaryBrush = Brush.horizontalGradient(listOf(Color(0xFF2E7CF6), Color(0xFF5AA2FF)))
-    val FrostBrush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.72f), Color(0xFFEFF5FF).copy(alpha = 0.55f), Color(0xFFFFF3DF).copy(alpha = 0.55f)))
+    val FrostBrush = Brush.linearGradient(listOf(Color(0xF2FFFFFF), Color(0xE6EFF5FF), Color(0xE6FFF3DF)))
 }
 
 /** 固定包子形象：应用图标同一资产，永不变样。 */
@@ -105,8 +105,7 @@ fun StatRow(stats: List<Triple<String, String, String>>) {
 @Composable
 fun FrostedModelBlock(provider: String, model: String, status: String, ok: Boolean?, onAction: (() -> Unit)? = null, actionLabel: String = "") {
     Row(
-        Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(22.dp), ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.10f))
-            .clip(RoundedCornerShape(22.dp)).background(FixedAssets.FrostBrush)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(FixedAssets.FrostBrush)
             .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(22.dp))
             .padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically
