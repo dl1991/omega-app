@@ -300,7 +300,7 @@ fun OmegaTextField(value: String, onChange: (String) -> Unit, label: String, mod
 }
 
 @Composable
-fun OmegaButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun OmegaButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Button(
         onClick = onClick, modifier = modifier.padding(vertical = 4.dp),
         shape = RoundedCornerShape(50),
