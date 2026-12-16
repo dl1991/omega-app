@@ -170,7 +170,7 @@ class TerminalEngine(
                     .redirectErrorStream(true)
                 if (alpine) {
                     val tmp = File(homeDir, "proot-tmp").apply { mkdirs() }
-                    pb.environment()["LD_LIBRARY_PATH"] = nativeDir
+                    pb.environment()["LD_LIBRARY_PATH"] = prepareNativeLibs()
                     pb.environment()["PROOT_LOADER"] = File(nativeDir, "libproot-loader.so").absolutePath
                     pb.environment()["PROOT_TMP_DIR"] = tmp.absolutePath
                     pb.environment()["TMPDIR"] = tmp.absolutePath
@@ -201,6 +201,18 @@ class TerminalEngine(
         }
     }
 
+    /** x86_64 proot 需要 libtalloc.so.2，APK 只打包 .so，运行时复制一份改名。 */
+    private fun prepareNativeLibs(): String {
+        val dir = File(homeDir, "native-lib").apply { mkdirs() }
+        listOf("libtalloc.so", "libandroid-shmem.so").forEach { name ->
+            val src = File(nativeDir, name)
+            if (src.exists()) {
+                src.copyTo(File(dir, name), overwrite = true)
+                if (name == "libtalloc.so") src.copyTo(File(dir, "libtalloc.so.2"), overwrite = true)
+            }
+        }
+        return dir.absolutePath + ":" + nativeDir
+    }
     private fun prootCommand(cmd: String): List<String> {
         val proot = File(nativeDir, "libproot.so").absolutePath
         return listOf(
