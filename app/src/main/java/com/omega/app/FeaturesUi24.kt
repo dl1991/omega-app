@@ -95,7 +95,7 @@ fun PluginHostScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             Triple("运行中", "${plugins.count { it.enabled }} 个", "启停正常"),
             Triple("已熔断", "${plugins.count { !it.enabled && it.failures > 0 }} 个", "风险已隔离")))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFDCEBFF), Color(0xFFEFF5FF), Color(0xFFFFF3DF))))
+            .background(Brush.linearGradient(listOf(Color(0xFFF1ECE3), Color(0xFFF7F3EC), Color(0xFFF7F3EC))))
             .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(24.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -144,8 +144,8 @@ fun PluginHostScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             OmegaTextField(args, { args = it }, "工具调用参数（{args} 会替换进去）")
             plugins.forEach { pl ->
                 val fused = !pl.enabled && pl.failures > 0
-                val plTint = listOf(OmegaTokens.Accent, OmegaTokens.Mint, Color(0xFFD98A1F),
-                    Color(0xFF7C5CFC), OmegaTokens.Pink)[pl.name.hashCode().mod(5)]
+                val plTint = listOf(OmegaTokens.Accent, OmegaTokens.Mint, Color(0xFFA87A3F),
+                    Color(0xFF6B6257), OmegaTokens.Pink)[pl.name.hashCode().mod(5)]
                 SectionCard("", "", null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconBadge(OmegaIconKind.Plugin, if (fused) OmegaTokens.Pink else plTint, 44)

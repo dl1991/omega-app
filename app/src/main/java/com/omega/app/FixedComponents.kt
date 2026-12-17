@@ -32,25 +32,25 @@ import androidx.compose.ui.unit.sp
  * 高密度卡片、精致彩色图标徽章。子页只填内容，不再各画一套。
  */
 object FixedAssets {
-    val Cream = Color(0xFFFFF3DF)
-    val CreamDeep = Color(0xFFFFE3B8)
-    val Sky = Color(0xFFDCEBFF)
-    val SkyDeep = Color(0xFFB9D6FF)
-    val CardRadius = 22.dp
+    val Cream = Color(0xFFF7F3EC)
+    val CreamDeep = Color(0xFFEDE6DA)
+    val Sky = Color(0xFFF1ECE3)
+    val SkyDeep = Color(0xFFE7E0D4)
+    val CardRadius = 18.dp
     val HeroBrush = Brush.linearGradient(
-        listOf(Color(0xFFCFE4FF), Color(0xFFEFF5FF), Color(0xFFFFF1DA))
+        listOf(Color(0xFFF1ECE3), Color(0xFFF7F3EC), Color(0xFFF7F3EC))
     )
-    val PrimaryBrush = Brush.horizontalGradient(listOf(Color(0xFF2E7CF6), Color(0xFF5AA2FF)))
+    val PrimaryBrush = Brush.horizontalGradient(listOf(Color(0xFF1A1714), Color(0xFF1A1714)))
     val FrostBrush = Brush.linearGradient(
-        listOf(Color(0xF7FFFFFF), Color(0xEAF2F8FF), Color(0xEAFFF3DF))
+        listOf(Color(0xF7FFFFFF), Color(0xF2FFFFFF), Color(0xF2FAF8F4))
     )
     /** 彩色图标徽章渐变：蓝 / 绿 / 橙 / 紫 / 粉。 */
     val BadgeBrushes = listOf(
-        Brush.linearGradient(listOf(Color(0xFF2E7CF6), Color(0xFF63A8FF))),
-        Brush.linearGradient(listOf(Color(0xFF0E9F7A), Color(0xFF35C79B))),
-        Brush.linearGradient(listOf(Color(0xFFF08A24), Color(0xFFFFB25E))),
-        Brush.linearGradient(listOf(Color(0xFF7C5CFC), Color(0xFFA58BFF))),
-        Brush.linearGradient(listOf(Color(0xFFE85D8A), Color(0xFFFF8FB3)))
+        Brush.linearGradient(listOf(Color(0xFFF1ECE3), Color(0xFFF1ECE3))),
+        Brush.linearGradient(listOf(Color(0xFFF1ECE3), Color(0xFFF1ECE3))),
+        Brush.linearGradient(listOf(Color(0xFFF1ECE3), Color(0xFFF1ECE3))),
+        Brush.linearGradient(listOf(Color(0xFFF1ECE3), Color(0xFFF1ECE3))),
+        Brush.linearGradient(listOf(Color(0xFFF1ECE3), Color(0xFFF1ECE3)))
     )
 }
 
@@ -71,11 +71,7 @@ fun BunAvatar(sizeDp: Int = 40, radiusDp: Int = 14) {
         painter = painterResource(R.drawable.bun_wave),
         contentDescription = "Omega 包子",
         contentScale = ContentScale.Crop,
-        modifier = Modifier.size(sizeDp.dp)
-            .shadow(4.dp, CircleShape, ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.18f),
-                spotColor = Color(0xFF2E7CF6).copy(alpha = 0.14f))
-            .clip(CircleShape)
-            .border(1.5.dp, Color.White.copy(alpha = 0.9f), CircleShape)
+        modifier = Modifier.size(sizeDp.dp).clip(CircleShape).border(1.dp, Color(0xFFE7E0D4), CircleShape)
             .semantics { contentDescription = "Omega 包子头像" }
     )
 }
@@ -87,78 +83,41 @@ fun BunHero(title: String, sizeDp: Int = 104) {
         painter = painterResource(bunAssetFor(title)),
         contentDescription = "Omega 包子",
         contentScale = ContentScale.Crop,
-        modifier = Modifier.size(sizeDp.dp)
-            .shadow(6.dp, RoundedCornerShape(24.dp),
-                ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.16f),
-                spotColor = Color(0xFF2E7CF6).copy(alpha = 0.12f))
-            .clip(RoundedCornerShape(24.dp))
-            .border(1.dp, Color.White.copy(alpha = 0.75f), RoundedCornerShape(24.dp))
+        modifier = Modifier.size(sizeDp.dp).clip(RoundedCornerShape(18.dp)).border(1.dp, Color(0xFFE7E0D4), RoundedCornerShape(18.dp))
             .semantics { contentDescription = "Omega 包子大图" }
     )
 }
 
 /** 商业级白卡：96% 白、大圆角、软阴影、细描边。 */
-fun Modifier.commercialCard(radius: Int = 22): Modifier = this
-    .shadow(9.dp, RoundedCornerShape(radius.dp),
-        ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.08f),
-        spotColor = Color(0xFF2E7CF6).copy(alpha = 0.10f))
+fun Modifier.commercialCard(radius: Int = 18): Modifier = this
+    .shadow(1.dp, RoundedCornerShape(radius.dp), ambientColor = Color(0xFF1A1714).copy(alpha = 0.05f), spotColor = Color(0xFF1A1714).copy(alpha = 0.04f))
     .clip(RoundedCornerShape(radius.dp))
+    .background(Color.White)
+    .border(1.dp, Color(0xFFE9E2D6), RoundedCornerShape(radius.dp))
     .background(Color.White.copy(alpha = 0.96f))
-    .border(1.dp, Color(0xFFE8EEF7), RoundedCornerShape(radius.dp))
+    .border(1.dp, Color(0xFFE9E2D6), RoundedCornerShape(radius.dp))
 
-/** 页头 Hero（设计稿式）：渐变 + 光晕圆，左大标题/副题/badge，右包子 3D 大图。 */
+/** 页头（B极简）：小包子 + 大标题 + 副题，白底留白，无渐变大卡。 */
 @Composable
 fun PageHero(title: String, sub: String, badge: String = "") {
-    Box(
-        Modifier.fillMaxWidth().height(56.dp)
-            .shadow(6.dp, RoundedCornerShape(18.dp),
-                ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.12f),
-                spotColor = Color(0xFF2E7CF6).copy(alpha = 0.10f))
-            .clip(RoundedCornerShape(18.dp)).background(FixedAssets.HeroBrush)
-            .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(18.dp))
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawCircle(Color.White.copy(alpha = 0.45f), size.width * 0.20f,
-                Offset(size.width * 0.86f, -size.height * 0.25f))
-            drawCircle(Color(0xFFB9D6FF).copy(alpha = 0.40f), size.width * 0.16f,
-                Offset(size.width * 0.55f, size.height * 1.05f))
-            drawCircle(Color(0xFFFFE3B8).copy(alpha = 0.45f), size.width * 0.13f,
-                Offset(size.width * 0.08f, -size.height * 0.30f))
-            drawCircle(Color.White.copy(alpha = 0.55f), 5f,
-                Offset(size.width * 0.62f, size.height * 0.28f))
-            drawCircle(Color.White.copy(alpha = 0.45f), 4f,
-                Offset(size.width * 0.40f, size.height * 0.72f))
-        }
-        Row(
-            Modifier.fillMaxSize().padding(start = 13.dp, end = 8.dp, top = 5.dp, bottom = 5.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        BunAvatar(44)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, color = OmegaTokens.Ink, fontSize = 22.sp,
+                    fontWeight = FontWeight.SemiBold, lineHeight = 28.sp, maxLines = 1)
                 if (badge.isNotEmpty()) {
-                    Row(
-                        Modifier.clip(RoundedCornerShape(50))
-                            .background(Color.White.copy(alpha = 0.82f))
-                            .border(1.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(50))
-                            .padding(horizontal = 8.dp, vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(Modifier.size(5.dp).clip(CircleShape).background(OmegaTokens.Accent))
-                        Spacer(Modifier.width(5.dp))
-                        Text(badge, color = OmegaTokens.Accent, fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold, lineHeight = 13.sp)
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFF1ECE3))
+                        .padding(horizontal = 8.dp, vertical = 2.dp)) {
+                        Text(badge, color = OmegaTokens.Muted, fontSize = 10.sp, lineHeight = 14.sp)
                     }
-                    Spacer(Modifier.height(2.dp))
-                }
-                Text(title, color = OmegaTokens.Ink, fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold, lineHeight = 21.sp, maxLines = 1)
-                if (sub.isNotEmpty()) {
-                    Spacer(Modifier.height(2.dp))
-                    Text(sub, color = OmegaTokens.Muted, fontSize = 11.sp,
-                        lineHeight = 14.sp, maxLines = 1)
                 }
             }
-            Spacer(Modifier.width(6.dp))
-            BunHero(title, 44)
+            if (sub.isNotEmpty()) Text(sub, color = OmegaTokens.Muted, fontSize = 12.sp,
+                lineHeight = 17.sp, maxLines = 1)
         }
     }
 }
@@ -167,23 +126,18 @@ fun PageHero(title: String, sub: String, badge: String = "") {
 @Composable
 fun StatRow(stats: List<Triple<String, String, String>>) {
     val kinds = listOf(OmegaIconKind.Check, OmegaIconKind.Clock, OmegaIconKind.Skill)
-    val tints = listOf(OmegaTokens.Accent, OmegaTokens.Mint, Color(0xFFD98A1F))
+    val tints = listOf(OmegaTokens.Accent, OmegaTokens.Mint, Color(0xFFA87A3F))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         stats.take(3).forEachIndexed { i, (label, value, sub) ->
             Column(
                 Modifier.weight(1f).commercialCard(18)
-                    .padding(horizontal = 9.dp, vertical = 7.dp),
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier.size(26.dp)
-                            .shadow(4.dp, RoundedCornerShape(9.dp),
-                                ambientColor = tints[i % 3].copy(alpha = 0.35f))
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(FixedAssets.BadgeBrushes[i % 3]),
+                    Box(Modifier.size(28.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFFF1ECE3)),
                         contentAlignment = Alignment.Center
-                    ) { OmegaIcon(kinds[i % 3], Color.White, 15) }
+                    ) { OmegaIcon(kinds[i % 3], OmegaTokens.Ink, 15) }
                     Spacer(Modifier.width(6.dp))
                     Text(label, color = OmegaTokens.Muted, fontSize = 11.sp,
                         lineHeight = 14.sp, maxLines = 1)
@@ -201,19 +155,15 @@ fun StatRow(stats: List<Triple<String, String, String>>) {
 @Composable
 fun FrostedModelBlock(provider: String, model: String, status: String, ok: Boolean?, onAction: (() -> Unit)? = null, actionLabel: String = "") {
     val stateColor = when (ok) {
-        true -> OmegaTokens.Mint; false -> Color(0xFFD64545); else -> Color(0xFFD98A1F)
+        true -> OmegaTokens.Mint; false -> Color(0xFFB03A2E); else -> Color(0xFFA87A3F)
     }
     Row(
-        Modifier.fillMaxWidth()
-            .shadow(8.dp, RoundedCornerShape(22.dp),
-                ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.10f),
-                spotColor = Color(0xFF2E7CF6).copy(alpha = 0.08f))
-            .clip(RoundedCornerShape(22.dp)).background(FixedAssets.FrostBrush)
-            .border(1.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(22.dp))
-            .padding(horizontal = 10.dp, vertical = 7.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(FixedAssets.FrostBrush)
+            .border(1.dp, Color(0xFFE7E0D4), RoundedCornerShape(18.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        BunAvatar(36)
+        BunAvatar(38)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -239,7 +189,7 @@ fun FrostedModelBlock(provider: String, model: String, status: String, ok: Boole
                         Box(
                             Modifier.clip(RoundedCornerShape(50))
                                 .background(Color.White.copy(alpha = 0.75f))
-                                .border(1.dp, Color(0xFFE3EAF5), RoundedCornerShape(50))
+                                .border(1.dp, Color(0xFFE7E0D4), RoundedCornerShape(50))
                                 .padding(horizontal = 7.dp, vertical = 1.dp)
                         ) {
                             Text(tag, color = OmegaTokens.Muted, fontSize = 10.sp,
@@ -251,10 +201,7 @@ fun FrostedModelBlock(provider: String, model: String, status: String, ok: Boole
         }
         if (onAction != null && actionLabel.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
-            Box(
-                Modifier.shadow(5.dp, RoundedCornerShape(50),
-                        ambientColor = OmegaTokens.Accent.copy(alpha = 0.35f))
-                    .clip(RoundedCornerShape(50)).background(FixedAssets.PrimaryBrush)
+            Box(Modifier.clip(RoundedCornerShape(50)).background(OmegaTokens.Ink)
                     .clickable { onAction() }.padding(horizontal = 11.dp, vertical = 6.dp)
                     .semantics { contentDescription = actionLabel }
             ) {
@@ -264,43 +211,33 @@ fun FrostedModelBlock(provider: String, model: String, status: String, ok: Boole
     }
 }
 
-/** 固定底部五页：对话/事项/文件/信息茧房/我的，紧凑精致，选中渐变胶囊。 */
+/** 固定底部五页（B极简）：白底发丝线，细线图标，选中米灰胶囊+黑点。 */
 @Composable
 fun FixedBottomNav(tab: Int, onTab: (Int) -> Unit) {
     val tabs = listOf(
         Triple("对话", OmegaIconKind.Chat, 0), Triple("事项", OmegaIconKind.Tasks, 1),
         Triple("文件", OmegaIconKind.Files, 2), Triple("信息茧房", OmegaIconKind.Cocoon, 3),
         Triple("我的", OmegaIconKind.Mine, 4))
-    Row(
-        Modifier.fillMaxWidth().navigationBarsPadding()
-            .shadow(12.dp, RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
-                ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.10f))
-            .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
-            .background(Color.White.copy(alpha = 0.97f))
-            .border(1.dp, Color(0xFFE8EEF7), RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
-            .padding(horizontal = 8.dp, vertical = 3.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly
-    ) {
-        tabs.forEach { (label, kind, idx) ->
-            val on = tab == idx
-            Column(
-                Modifier.weight(1f)
-                    .then(
-                        if (on) Modifier.shadow(5.dp, RoundedCornerShape(15.dp),
-                            ambientColor = OmegaTokens.Accent.copy(alpha = 0.35f))
-                        else Modifier
-                    )
-                    .clip(RoundedCornerShape(15.dp))
-                    .background(if (on) FixedAssets.PrimaryBrush
-                        else androidx.compose.ui.graphics.SolidColor(Color.Transparent))
-                    .clickable { onTab(idx) }.padding(vertical = 4.dp)
-                    .semantics { contentDescription = label + "页" },
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                OmegaIcon(kind, if (on) Color.White else OmegaTokens.Muted, 19)
-                Text(label, color = if (on) Color.White else OmegaTokens.Muted,
-                    fontSize = 10.sp, lineHeight = 13.sp,
-                    fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+    Column(Modifier.fillMaxWidth().background(Color.White).navigationBarsPadding()) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE7E0D4)))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly) {
+            tabs.forEach { (label, kind, idx) ->
+                val on = tab == idx
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
+                        .background(if (on) Color(0xFFF1ECE3) else Color.Transparent)
+                        .clickable { onTab(idx) }.padding(vertical = 5.dp)
+                        .semantics { contentDescription = label + "页" },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    OmegaIcon(kind, if (on) OmegaTokens.Ink else OmegaTokens.Muted, 21)
+                    Text(label, color = if (on) OmegaTokens.Ink else OmegaTokens.Muted,
+                        fontSize = 11.sp, lineHeight = 15.sp,
+                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
+                    Box(Modifier.size(4.dp).clip(CircleShape)
+                        .background(if (on) OmegaTokens.Ink else Color.Transparent))
+                }
             }
         }
     }

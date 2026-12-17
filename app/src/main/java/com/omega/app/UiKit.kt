@@ -48,8 +48,8 @@ import androidx.compose.ui.unit.sp
 fun FeaturePage(title: String, sub: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp)
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         content()
         Spacer(Modifier.height(6.dp))
@@ -64,8 +64,8 @@ fun SectionCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
-        Modifier.fillMaxWidth().commercialCard(18).padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        Modifier.fillMaxWidth().commercialCard(18).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         if (title.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -91,20 +91,11 @@ fun SectionCard(
  */
 @Composable
 fun IconBadge(kind: OmegaIconKind, tint: Color = OmegaTokens.Accent, sizeDp: Int = 38) {
-    val brush = if (tint != OmegaTokens.Accent) {
-        Brush.linearGradient(listOf(tint, tint.copy(alpha = 0.72f)))
-    } else {
-        val idx = (kind.name.hashCode() and Int.MAX_VALUE) % FixedAssets.BadgeBrushes.size
-        FixedAssets.BadgeBrushes[idx]
-    }
     val radius = (sizeDp * 0.34f).toInt().coerceAtLeast(8)
     Box(
-        Modifier.size(sizeDp.dp)
-            .shadow(4.dp, RoundedCornerShape(radius.dp),
-                ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.22f))
-            .clip(RoundedCornerShape(radius.dp)).background(brush),
+        Modifier.size(sizeDp.dp).clip(RoundedCornerShape(radius.dp)).background(Color(0xFFF1ECE3)),
         contentAlignment = Alignment.Center
-    ) { OmegaIcon(kind, Color.White, (sizeDp * 0.56f).toInt()) }
+    ) { OmegaIcon(kind, OmegaTokens.Ink, (sizeDp * 0.56f).toInt()) }
 }
 
 @Composable
@@ -150,11 +141,11 @@ fun ListRow(
     var m = Modifier.fillMaxWidth()
     if (onClick != null) m = m.clickable { onClick() }
     Row(
-        m.padding(horizontal = 10.dp, vertical = 7.dp)
+        m.padding(horizontal = 16.dp, vertical = 12.dp)
             .semantics { contentDescription = title },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconBadge(kind, tint, 32)
+        IconBadge(kind, tint, 36)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = OmegaTokens.Ink, fontSize = 14.sp,
@@ -183,7 +174,7 @@ fun EmptyState(
 ) {
     Column(
         Modifier.fillMaxWidth().commercialCard(22)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
@@ -200,32 +191,21 @@ fun EmptyState(
 @Composable
 fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     Box(
-        modifier.heightIn(min = 38.dp)
-            .shadow(if (enabled) 6.dp else 0.dp, RoundedCornerShape(16.dp),
-                ambientColor = OmegaTokens.Accent.copy(alpha = 0.35f))
-            .clip(RoundedCornerShape(16.dp))
-            .background(
-                if (enabled) FixedAssets.PrimaryBrush
-                else androidx.compose.ui.graphics.SolidColor(OmegaTokens.Muted.copy(alpha = 0.5f))
-            )
+        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50))
+            .background(if (enabled) OmegaTokens.Ink else OmegaTokens.Muted.copy(alpha = 0.5f))
             .clickable(enabled = enabled) { onClick() }
-            .padding(horizontal = 14.dp, vertical = 8.dp)
+            .padding(horizontal = 18.dp, vertical = 10.dp)
             .semantics { contentDescription = text },
         contentAlignment = Alignment.Center
-    ) { Text(text, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+    ) { Text(text, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
 }
 
 @Composable
 fun SecondaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        modifier.heightIn(min = 38.dp)
-            .shadow(3.dp, RoundedCornerShape(16.dp),
-                ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.08f))
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White.copy(alpha = 0.96f))
-            .border(1.dp, Color(0xFFDCE6F2), RoundedCornerShape(16.dp))
-            .clickable { onClick() }
-            .padding(horizontal = 14.dp, vertical = 8.dp)
+        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50)).background(Color.White)
+            .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(50))
+            .clickable { onClick() }.padding(horizontal = 18.dp, vertical = 10.dp)
             .semantics { contentDescription = text },
         contentAlignment = Alignment.Center
     ) { Text(text, color = OmegaTokens.Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
@@ -234,9 +214,9 @@ fun SecondaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> 
 @Composable
 fun DangerButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        modifier.heightIn(min = 38.dp).clip(RoundedCornerShape(16.dp))
+        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50))
             .background(OmegaTokens.Pink.copy(alpha = 0.10f))
-            .border(1.dp, OmegaTokens.Pink.copy(alpha = 0.18f), RoundedCornerShape(16.dp))
+            .border(1.dp, OmegaTokens.Pink.copy(alpha = 0.25f), RoundedCornerShape(50))
             .clickable { onClick() }
             .padding(horizontal = 14.dp, vertical = 8.dp)
             .semantics { contentDescription = text },
@@ -297,14 +277,14 @@ fun ProgressBar(progress: Float, modifier: Modifier = Modifier, color: Color = O
     val frac = progress.coerceIn(0f, 1f)
     Box(
         modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50))
-            .background(Color(0xFFE6EDF7))
+            .background(Color(0xFFEDE6DA))
             .semantics { contentDescription = "进度 ${(frac * 100).toInt()}%" }
     ) {
         if (frac > 0f) {
             Box(
                 Modifier.fillMaxWidth(frac).height(6.dp).clip(RoundedCornerShape(50))
                     .background(
-                        if (color == OmegaTokens.Accent) FixedAssets.PrimaryBrush
+                        if (color == OmegaTokens.Accent) Brush.horizontalGradient(listOf(OmegaTokens.Ink, OmegaTokens.Ink))
                         else Brush.horizontalGradient(listOf(color, color.copy(alpha = 0.65f)))
                     )
             )
@@ -326,16 +306,7 @@ fun OmegaSwitch(
     )
     Box(
         modifier.size(width = 46.dp, height = 27.dp)
-            .shadow(if (checked && enabled) 4.dp else 0.dp, RoundedCornerShape(50),
-                ambientColor = OmegaTokens.Accent.copy(alpha = 0.35f))
-            .clip(RoundedCornerShape(50))
-            .background(
-                when {
-                    !enabled -> androidx.compose.ui.graphics.SolidColor(Color(0xFFE1E7F0))
-                    checked -> FixedAssets.PrimaryBrush
-                    else -> androidx.compose.ui.graphics.SolidColor(Color(0xFFD8E1EE))
-                }
-            )
+            .clip(RoundedCornerShape(50)).background(when { !enabled -> Color(0xFFEDE6DA); checked -> OmegaTokens.Ink; else -> Color(0xFFE7E0D4) })
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
             .padding(2.5.dp)
             .semantics { contentDescription = if (checked) "开关，已开启" else "开关，已关闭" }

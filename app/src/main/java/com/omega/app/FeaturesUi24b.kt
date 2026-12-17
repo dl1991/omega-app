@@ -49,8 +49,8 @@ fun MarkdownText(md: String, baseSize: Int = 15) {
         Markdown.blocks(md).forEach { block ->
             when (block.type) {
                 "code" -> Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF101820)).padding(12.dp)) {
-                    Text(block.text, color = Color(0xFF7EE2B8), fontFamily = FontFamily.Monospace,
+                    .background(Color(0xFF211D19)).padding(12.dp)) {
+                    Text(block.text, color = Color(0xFFD8CDB8), fontFamily = FontFamily.Monospace,
                         fontSize = 13.sp, lineHeight = 18.sp)
                 }
                 "h1", "h2", "h3" -> Text(inlineAnnotated(block.text), color = OmegaTokens.Ink,

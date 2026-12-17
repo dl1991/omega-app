@@ -52,10 +52,10 @@ import java.util.Locale
  * 接口不返回上下文与价格，显示「—」不编造；调用次数用本地记账。
  */
 
-private val Cream = Color(0xFFFFF1DC)
-private val CreamStroke = Color(0xFFF3D9AE)
-private val Amber = Color(0xFFD98A1F)
-private val Navy = Color(0xFF1B2A4A)
+private val Cream = Color(0xFFF7F3EC)
+private val CreamStroke = Color(0xFFEDE6DA)
+private val Amber = Color(0xFFA87A3F)
+private val Navy = Color(0xFF1A1714)
 
 private fun groupLabel(g: String) = when (g) {
     "local" -> "本机"; "free" -> "免费"; "official" -> "官方"; else -> "自定义"
@@ -83,9 +83,9 @@ private fun MetaTag(text: String) {
 @Composable
 private fun ProviderAvatar(name: String, active: Boolean = false, sizeDp: Int = 46) {
     val tints = listOf(
-        Color(0xFFE8F1FF) to Color(0xFF2E7CF6), Color(0xFFFFEFE3) to Color(0xFFD98A1F),
-        Color(0xFFE6F6F0) to Color(0xFF0E9F7A), Color(0xFFF3E9FF) to Color(0xFF7C5CFC),
-        Color(0xFFFFEAF1) to Color(0xFFE85D8A), Color(0xFFFFF6EA) to Color(0xFFB07A2A))
+        Color(0xFFF7F3EC) to Color(0xFF1A1714), Color(0xFFF7F3EC) to Color(0xFFA87A3F),
+        Color(0xFFF1F3EC) to Color(0xFF5F7A5E), Color(0xFFF7F3EC) to Color(0xFF6B6257),
+        Color(0xFFF7F3EC) to Color(0xFFB4553F), Color(0xFFFAF8F4) to Color(0xFF8A6A3F))
     val (bg, fg) = tints[(name.hashCode().mod(tints.size))]
     Box(Modifier.size(sizeDp.dp).clip(RoundedCornerShape((sizeDp * 0.32f).dp))
         .background(if (active) Brush.linearGradient(listOf(Navy, OmegaTokens.Accent))
@@ -289,7 +289,7 @@ fun ModelScreen(vm: MainViewModel) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TagPill("当前使用", OmegaTokens.Accent, OmegaTokens.Glass.copy(alpha = 0.8f))
                         Spacer(Modifier.weight(1f))
-                        TagPill(when (gatewayOk) { true -> "已连通"; false -> "未连通"; else -> "检查中" }, if (gatewayOk == true) OmegaTokens.Mint else Color(0xFFD64545), OmegaTokens.Glass.copy(alpha = 0.8f))
+                        TagPill(when (gatewayOk) { true -> "已连通"; false -> "未连通"; else -> "检查中" }, if (gatewayOk == true) OmegaTokens.Mint else Color(0xFFB03A2E), OmegaTokens.Glass.copy(alpha = 0.8f))
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ProviderAvatar(vm.providerName, active = true, sizeDp = 42)
@@ -661,15 +661,15 @@ fun ModelScreen(vm: MainViewModel) {
             else -> {
                 // 智能路由奶油暖色卡
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                    .background(Brush.linearGradient(listOf(Cream, Color(0xFFFFE7C7))))
+                    .background(Brush.linearGradient(listOf(Cream, Color(0xFFF1ECE3))))
                     .border(1.dp, CreamStroke, RoundedCornerShape(20.dp)).padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(if (smartRouting) "智能路由已开启" else "智能路由已关闭",
-                            color = Color(0xFF4A3421), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            color = Color(0xFF1A1714), fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         Text(if (smartRouting) "按场景自动选择最优模型，节省成本与等待时间"
                             else "关闭后按当前模型调用，映射规则保留不删",
-                            color = Color(0xFF8A6A45), fontSize = 12.sp, lineHeight = 17.sp)
+                            color = Color(0xFF8A8378), fontSize = 12.sp, lineHeight = 17.sp)
                     }
                     Image(painterResource(R.drawable.bun_wave), contentDescription = "包子",
                         contentScale = ContentScale.Fit, modifier = Modifier.size(64.dp))
@@ -714,9 +714,9 @@ fun ModelScreen(vm: MainViewModel) {
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconBadge(sceneIcons[g] ?: OmegaIconKind.Group,
-                                when (g) { "smart" -> Amber; "code" -> Color(0xFF7C5CFC)
+                                when (g) { "smart" -> Amber; "code" -> Color(0xFF6B6257)
                                     "fast" -> OmegaTokens.Mint; "vision" -> OmegaTokens.Pink
-                                    "cheap" -> Color(0xFF0E9F7A); else -> OmegaTokens.Accent })
+                                    "cheap" -> Color(0xFF5F7A5E); else -> OmegaTokens.Accent })
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(scene + " · " + g, color = OmegaTokens.Ink, fontSize = 16.sp,

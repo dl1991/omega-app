@@ -132,62 +132,39 @@ class MainActivity : ComponentActivity() {
 
 // Omega 设计令牌：简洁深色、极光毛玻璃、细线图标、白色团子单色
 object OmegaTokens {
-    var Bg = Color(0xFFF5F7FB)
-    var Ink = Color(0xFF17202A)
-    var Muted = Color(0xFF7A8699)
-    var Accent = Color(0xFF2E7CF6)
-    var Pink = Color(0xFFE85D8A)
-    var Mint = Color(0xFF0E9F7A)
+    var Bg = Color(0xFFFAF8F4)
+    var Ink = Color(0xFF1A1714)
+    var Muted = Color(0xFF8A8378)
+    var Accent = Color(0xFF1A1714)
+    var Pink = Color(0xFFB4553F)
+    var Mint = Color(0xFF5F7A5E)
     var Glass = Color(0xD9FFFFFF)
-    var GlassStrong = Color(0xFFEEF4FF)
-    var Stroke = Color(0xFFE3E9F2)
+    var GlassStrong = Color(0xFFF1ECE3)
+    var Stroke = Color(0xFFE7E0D4)
     val Radius = 20.dp
     fun apply(a: com.omega.app.features.Appearance, systemDark: Boolean) {
         val dark = a.mode == "深色" || (a.mode == "跟随系统" && systemDark) || a.bg == "深夜"
         Accent = when (a.accent) {
-            "粉" -> Color(0xFFE85D8A); "绿" -> Color(0xFF0E9F7A)
-            "紫" -> Color(0xFF7C5CFC); "橙" -> Color(0xFFF08A24); else -> Color(0xFF2E7CF6) }
+            "粉" -> Color(0xFFB4553F); "绿" -> Color(0xFF5F7A5E)
+            "紫" -> Color(0xFF6B6257); "橙" -> Color(0xFFA87A3F); else -> Color(0xFF1A1714) }
+        if (!dark) Accent = Color(0xFF1A1714)
         if (dark) {
-            Bg = Color(0xFF10151D); Ink = Color(0xFFF2F5FA); Muted = Color(0xFF9AA7BA)
+            Bg = Color(0xFF10151D); Ink = Color(0xFFF7F3EC); Muted = Color(0xFF9AA7BA)
             Glass = Color(0xFF1B2330); GlassStrong = Color(0xFF232F42); Stroke = Color(0xFF2E3B4F)
         } else {
-            Ink = Color(0xFF17202A); Muted = Color(0xFF7A8699); Glass = Color(0xD9FFFFFF)
-            GlassStrong = Color(0xFFEEF4FF); Stroke = Color(0xFFE3E9F2)
-            Bg = when (a.bg) { "奶油" -> Color(0xFFFFF6EA); "纯白" -> Color.White; else -> Color(0xFFF5F7FB) }
+            Ink = Color(0xFF1A1714); Muted = Color(0xFF8A8378); Glass = Color(0xF2FFFFFF)
+            GlassStrong = Color(0xFFF1ECE3); Stroke = Color(0xFFE7E0D4)
+            Bg = when (a.bg) { "纯白" -> Color.White; else -> Color(0xFFFAF8F4) }
         }
     }
 }
 
 @Composable
 fun AuroraBackground(modifier: Modifier = Modifier) {
+    // B 极简白底：暖白纯底，无光晕无星点
     Box(modifier.fillMaxSize().background(
         androidx.compose.ui.graphics.Brush.verticalGradient(
-            listOf(Color(0xFFD6E8FF), Color(0xFFEFF5FF), Color(0xFFFFF3DF), OmegaTokens.Bg)))) {
-        Canvas(Modifier.fillMaxSize()) {
-            fun glow(color: Color, alpha: Float, r: Float, cx: Float, cy: Float) {
-                val center = Offset(size.width * cx, size.height * cy)
-                val radius = size.width * r
-                drawCircle(
-                    Brush.radialGradient(
-                        listOf(color.copy(alpha = alpha), color.copy(alpha = 0f)),
-                        center = center, radius = radius
-                    ), radius, center
-                )
-            }
-            glow(Color(0xFF9CC4FF), 0.55f, 0.62f, 0.95f, 0.02f)
-            glow(Color(0xFFFFDFA8), 0.50f, 0.55f, 0.02f, 0.28f)
-            glow(Color(0xFFFFC9DA), 0.38f, 0.45f, 0.98f, 0.52f)
-            glow(Color(0xFFB9D6FF), 0.42f, 0.50f, 0.10f, 0.78f)
-            glow(Color(0xFFFFE9C4), 0.40f, 0.42f, 0.88f, 0.94f)
-            glow(Color.White, 0.50f, 0.30f, 0.45f, 0.12f)
-            // 细碎星光点
-            listOf(0.18f to 0.10f, 0.72f to 0.20f, 0.30f to 0.44f,
-                0.84f to 0.66f, 0.14f to 0.62f, 0.58f to 0.86f).forEach { (x, y) ->
-                drawCircle(Color.White.copy(alpha = 0.55f), 3.5f,
-                    Offset(size.width * x, size.height * y))
-            }
-        }
-    }
+            listOf(Color(0xFFFCFAF7), OmegaTokens.Bg))))
 }
 
 @Composable
@@ -197,13 +174,13 @@ fun GlassCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, cont
     val scale by animateFloatAsState(if (pressed) 0.99f else 1f, spring(dampingRatio = 0.6f, stiffness = 420f), label = "press")
     var m = modifier.fillMaxWidth().scale(scale).commercialCard(20)
     if (onClick != null) m = m.clickable(interactionSource = interaction, indication = null) { onClick() }
-    Box(m) { Column(Modifier.padding(horizontal = 13.dp, vertical = 11.dp)) { content() } }
+    Box(m) { Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) { content() } }
 }
 
 @Composable
 fun PageTitle(title: String, sub: String = "") {
-    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 3.dp)) {
-        Text(title, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = OmegaTokens.Ink)
+    Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp)) {
+        Text(title, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold, color = OmegaTokens.Ink)
         if (sub.isNotEmpty()) Text(sub, color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 16.sp)
     }
 }
@@ -211,16 +188,13 @@ fun PageTitle(title: String, sub: String = "") {
 @Composable
 fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.shadow(if (selected) 4.dp else 2.dp, RoundedCornerShape(50),
-                ambientColor = OmegaTokens.Accent.copy(alpha = if (selected) 0.35f else 0.08f))
-            .clip(RoundedCornerShape(50))
-            .background(if (selected) FixedAssets.PrimaryBrush
-                else androidx.compose.ui.graphics.SolidColor(Color.White.copy(alpha = 0.96f)))
-            .border(1.dp, if (selected) Color.Transparent else Color(0xFFDCE6F2), RoundedCornerShape(50))
+        Modifier.clip(RoundedCornerShape(50))
+            .background(if (selected) OmegaTokens.Ink else Color.White)
+            .border(1.dp, if (selected) OmegaTokens.Ink else OmegaTokens.Stroke, RoundedCornerShape(50))
             .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(horizontal = 14.dp, vertical = 7.dp)
             .semantics { contentDescription = label }
-    ) { Text(label, color = if (selected) Color.White else OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium) }
+    ) { Text(label, color = if (selected) Color.White else OmegaTokens.Muted, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal) }
 }
 
 /** 固定包子形象：全页共用同一资产 */
@@ -312,7 +286,7 @@ fun ThinkingText() {
     Text(
         "思考中" + ".".repeat(phase.toInt() + 1),
         Modifier.padding(start = 14.dp, top = (8 + lift).dp, bottom = 8.dp),
-        color = OmegaTokens.Pink.copy(alpha = alpha),
+        color = OmegaTokens.Muted.copy(alpha = alpha),
         fontSize = 14.sp, fontWeight = FontWeight.Medium
     )
 }
@@ -325,12 +299,12 @@ fun OmegaTextField(value: String, onChange: (String) -> Unit, label: String, mod
             singleLine = minLines == 1,
             placeholder = { Text(label, color = OmegaTokens.Muted, fontSize = 13.sp) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = OmegaTokens.Ink, unfocusedTextColor = OmegaTokens.Ink,
-                focusedBorderColor = OmegaTokens.Accent, unfocusedBorderColor = Color.Transparent,
+                focusedBorderColor = OmegaTokens.Ink, unfocusedBorderColor = OmegaTokens.Stroke,
                 cursorColor = OmegaTokens.Accent,
-                focusedContainerColor = Color(0xFFF2F5FA), unfocusedContainerColor = Color(0xFFF2F5FA)
+                focusedContainerColor = Color.White, unfocusedContainerColor = Color.White
             )
         )
     }
@@ -343,7 +317,7 @@ fun OmegaButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
 
 @Composable
 fun EntryRow(kind: OmegaIconKind, label: String, sub: String = "", status: String = "", onClick: () -> Unit) {
-    Box(Modifier.padding(horizontal = 14.dp, vertical = 2.dp)) {
+    Box(Modifier.padding(horizontal = 20.dp, vertical = 3.dp)) {
         GroupCard { ListRow(kind, label, sub, status = status) { onClick() } }
     }
 }
@@ -364,37 +338,30 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
         Triple("信息茧房", OmegaIconKind.Cocoon, 3),
         Triple("我的", OmegaIconKind.Mine, 4),
     )
-    CompositionLocalProvider(LocalDensity provides Density(density.density * 0.88f, minOf(density.fontScale, 1f) * appearance.fontScale * 0.92f)) {
+    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, 1f) * appearance.fontScale)) {
     Box(Modifier.fillMaxSize().background(OmegaTokens.Bg)) {
         AuroraBackground()
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
                 Row(
-                    Modifier.fillMaxWidth().statusBarsPadding().padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 4.dp),
+                    Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    BlobAvatar(34)
-                    Spacer(Modifier.width(9.dp))
-                    Column { Text("Omega", color = OmegaTokens.Ink, fontSize = 16.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold); Text("包子白团子", color = OmegaTokens.Muted, fontSize = 10.sp, lineHeight = 13.sp) }
+                    BlobAvatar(40)
+                    Spacer(Modifier.width(11.dp))
+                    Column { Text("Omega", color = OmegaTokens.Ink, fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight.Normal, fontFamily = FontFamily.Serif); Text("包子白团子", color = OmegaTokens.Muted, fontSize = 11.sp, lineHeight = 14.sp) }
                     Spacer(Modifier.weight(1f))
-                    Row(
-                        Modifier.shadow(3.dp, RoundedCornerShape(50),
-                                ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.10f))
-                            .clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.85f))
-                            .border(1.dp, Color(0xFFE3EAF5), RoundedCornerShape(50))
-                            .padding(3.dp)
-                    ) {
+                    Row(Modifier.clip(RoundedCornerShape(50)).background(Color.White).border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(50)).padding(3.dp)) {
                         listOf("智能体" to 0, "信息茧房" to 3).forEach { (label, target) ->
                             val on = (target == 0 && tab != 3) || (target == 3 && tab == 3)
                             Box(
                                 Modifier.clip(RoundedCornerShape(50))
-                                    .background(if (on) FixedAssets.PrimaryBrush
-                                        else androidx.compose.ui.graphics.SolidColor(Color.Transparent))
+                                    .background(if (on) Color(0xFFF1ECE3) else Color.Transparent)
                                     .clickable { tab = target }
                                     .padding(horizontal = 11.dp, vertical = 4.dp)
                                     .semantics { contentDescription = label }
-                            ) { Text(label, color = if (on) Color.White else OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium) }
+                            ) { Text(label, color = if (on) OmegaTokens.Ink else OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal) }
                         }
                     }
                 }
@@ -453,13 +420,13 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
     }
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Chip("会话 ${sessions.size}", false) { showSessions = true }
             Spacer(Modifier.width(8.dp))
             Text(vm.currentTitle, color = OmegaTokens.Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
             Chip("新建", false) { vm.newSession() }
         }
-        Box(Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) {
+        Box(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
             FrostedModelBlock(vm.providerName, vm.model,
                 when { busy -> "思考中"; gatewayOk == true -> "已连通"; gatewayOk == false -> "未连通"; else -> "检查中" },
                 if (busy) null else gatewayOk,
@@ -470,29 +437,17 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
             items(messages) { m ->
                 val mine = m.who == "主人"
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
                     horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start,
                     verticalAlignment = Alignment.Top
                 ) {
-                    if (!mine) { BlobAvatar(28); Spacer(Modifier.width(7.dp)) }
-                    val bubbleShape = if (mine) RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp)
-                        else RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp)
+                    if (!mine) { BlobAvatar(32); Spacer(Modifier.width(9.dp)) }
+                    val bubbleShape = RoundedCornerShape(18.dp)
                     Box(
-                        Modifier.fillMaxWidth(0.82f)
-                            .shadow(5.dp, bubbleShape,
-                                ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.10f),
-                                spotColor = Color(0xFF2E7CF6).copy(alpha = 0.08f))
-                            .clip(bubbleShape)
-                            .background(
-                                if (mine) Brush.linearGradient(
-                                    listOf(Color(0xFFDCEBFF), Color(0xFFEFF5FF)))
-                                else androidx.compose.ui.graphics.SolidColor(
-                                    Color.White.copy(alpha = 0.97f))
-                            )
-                            .border(1.dp,
-                                if (mine) OmegaTokens.Accent.copy(alpha = 0.35f)
-                                else Color(0xFFE8EEF7), bubbleShape)
-                            .padding(horizontal = 11.dp, vertical = 8.dp)
+                        Modifier.fillMaxWidth(0.82f).clip(bubbleShape)
+                            .background(if (mine) Color(0xFFF1ECE3) else Color.White)
+                            .border(1.dp, if (mine) Color(0xFFF1ECE3) else Color(0xFFE9E2D6), bubbleShape)
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
                         val mono = m.text.contains("退出码") || m.text.contains("\n$")
                         if (mono) Text(m.text, color = OmegaTokens.Ink, fontSize = 14.sp, fontFamily = FontFamily.Monospace)
@@ -504,68 +459,44 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
         }
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp, vertical = 3.dp),
+                .padding(horizontal = 20.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             listOf("帮我写周报", "润色文案", "制定计划", "总结文件").forEachIndexed { i, label ->
-                Row(
-                    Modifier.shadow(3.dp, RoundedCornerShape(50),
-                            ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.10f))
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.96f))
-                        .border(1.dp, Color(0xFFDCE6F2), RoundedCornerShape(50))
-                        .clickable { input = label }
-                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                Row(Modifier.clip(RoundedCornerShape(50)).background(Color.White).border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(50)).clickable { input = label }.padding(horizontal = 13.dp, vertical = 7.dp)
                         .semantics { contentDescription = "快捷：" + label },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.size(6.dp).clip(CircleShape)
-                        .background(FixedAssets.BadgeBrushes[i % FixedAssets.BadgeBrushes.size]))
-                    Spacer(Modifier.width(6.dp))
                     Text(label, color = OmegaTokens.Ink, fontSize = 12.sp,
                         lineHeight = 16.sp, fontWeight = FontWeight.Medium)
                 }
             }
         }
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
                 value = input, onValueChange = { input = it },
-                placeholder = { Text("发消息或按住说话…", color = OmegaTokens.Muted) },
-                modifier = Modifier.weight(1f)
-                    .shadow(7.dp, RoundedCornerShape(50),
-                        ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.12f),
-                        spotColor = Color(0xFF2E7CF6).copy(alpha = 0.08f))
-                    .semantics { contentDescription = "输入框" },
+                placeholder = { Text("问问白团子…", color = OmegaTokens.Muted) },
+                modifier = Modifier.weight(1f).semantics { contentDescription = "输入框" },
                 shape = RoundedCornerShape(50),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = OmegaTokens.Ink, unfocusedTextColor = OmegaTokens.Ink,
-                    focusedBorderColor = OmegaTokens.Accent, unfocusedBorderColor = OmegaTokens.Stroke,
-                    cursorColor = OmegaTokens.Accent,
+                    focusedBorderColor = OmegaTokens.Ink, unfocusedBorderColor = OmegaTokens.Stroke,
+                    cursorColor = OmegaTokens.Ink,
                     focusedContainerColor = Color.White, unfocusedContainerColor = Color.White
                 )
             )
             Spacer(Modifier.width(8.dp))
-            Box(
-                Modifier.size(40.dp)
-                    .shadow(5.dp, CircleShape, ambientColor = Color(0xFF2E7CF6).copy(alpha = 0.12f))
-                    .clip(CircleShape).background(Color.White.copy(alpha = 0.97f))
-                    .border(1.dp, Color(0xFFDCE6F2), CircleShape)
+            Box(Modifier.size(44.dp).clip(CircleShape).background(Color.White).border(1.dp, OmegaTokens.Stroke, CircleShape)
                     .clickable { try { voiceLauncher.launch(voiceIntent()) } catch (e: Exception) {} }
                     .semantics { contentDescription = "语音输入" },
                 contentAlignment = Alignment.Center
-            ) { OmegaIcon(OmegaIconKind.Voice, OmegaTokens.Accent, 22) }
+            ) { OmegaIcon(OmegaIconKind.Voice, OmegaTokens.Ink, 22) }
             Spacer(Modifier.width(8.dp))
-            Box(
-                Modifier.size(40.dp)
-                    .shadow(6.dp, CircleShape,
-                        ambientColor = OmegaTokens.Accent.copy(alpha = 0.40f))
-                    .clip(CircleShape)
-                    .background(if (busy) androidx.compose.ui.graphics.SolidColor(OmegaTokens.Muted)
-                        else FixedAssets.PrimaryBrush)
+            Box(Modifier.size(44.dp).clip(CircleShape).background(if (busy) OmegaTokens.Muted else OmegaTokens.Ink)
                     .clickable(enabled = !busy) { vm.send(input); input = "" }
                     .semantics { contentDescription = "发送按钮" },
                 contentAlignment = Alignment.Center
@@ -602,7 +533,7 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
                         Column(
                             Modifier.fillMaxWidth().padding(vertical = 3.dp)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(if (on) OmegaTokens.GlassStrong else Color(0xFFF7F9FC))
+                                .background(if (on) OmegaTokens.GlassStrong else Color(0xFFFAF8F4))
                                 .clickable { vm.switchSession(sess.id); showSessions = false }
                                 .padding(horizontal = 12.dp, vertical = 10.dp)
                         ) {
@@ -732,8 +663,8 @@ fun FilesScreen(vm: MainViewModel) {
         Spacer(Modifier.height(10.dp))
         Box(Modifier.padding(horizontal = 16.dp)) {
             SectionCard("终端", "在沙箱目录运行命令", OmegaIconKind.Terminal) {
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF101820)).padding(14.dp)) {
-                    Text(terminal.ifBlank { "$ 待运行" }, color = Color(0xFF7EE2B8), fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 19.sp)
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF211D19)).padding(14.dp)) {
+                    Text(terminal.ifBlank { "$ 待运行" }, color = Color(0xFFD8CDB8), fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 19.sp)
                 }
                 OmegaTextField(cmd, { cmd = it }, "命令")
                 PrimaryButton("运行命令", Modifier.fillMaxWidth()) { vm.runSandbox(cmd) }
@@ -1043,11 +974,11 @@ fun SandboxScreen(vm: MainViewModel) {
             }
             Box(
                 Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFF101820)).padding(14.dp)
+                    .background(Color(0xFF211D19)).padding(14.dp)
             ) {
                 Text(
                     output.ifBlank { "$ 待运行" },
-                    color = Color(0xFFD7E3F4), fontFamily = FontFamily.Monospace,
+                    color = Color(0xFFE8DFCE), fontFamily = FontFamily.Monospace,
                     fontSize = 13.sp, lineHeight = 19.sp,
                     modifier = Modifier.fillMaxSize().verticalScroll(scroll)
                 )
@@ -1074,7 +1005,7 @@ fun SandboxScreen(vm: MainViewModel) {
                 } else {
                     history.reversed().take(20).forEach { h ->
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFFF0F3F8))
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFFF7F3EC))
                                 .clickable { cmd = h }.padding(horizontal = 12.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
