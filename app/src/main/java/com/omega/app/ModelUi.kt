@@ -281,11 +281,10 @@ fun ModelScreen(vm: MainViewModel) {
                     }
                 }
                 // 当前使用浅蓝渐变大卡
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
-                    .background(Brush.linearGradient(listOf(
-                        OmegaTokens.Accent.copy(alpha = 0.10f), OmegaTokens.Accent.copy(alpha = 0.24f))))
-                    .border(1.dp, OmegaTokens.Accent.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
-                    .padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .background(Color.White)
+                    .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(18.dp))
+                    .padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TagPill("当前使用", OmegaTokens.Accent, OmegaTokens.Glass.copy(alpha = 0.8f))
                         Spacer(Modifier.weight(1f))
