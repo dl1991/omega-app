@@ -8,6 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
 import com.omega.app.core.OmegaCore
+import com.omega.app.core.OmegaActivityFeed
+import com.omega.app.core.OmegaEngine
 import com.omega.app.data.Repository
 import com.omega.app.data.ChatSession
 import com.omega.app.data.ModelCatalog
@@ -334,6 +336,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val role = OmegaCore.pickRole(text)
         val tool = toolLabelFor(text)
         val startedAt = System.currentTimeMillis()
+        OmegaActivityFeed.clear()
+        OmegaActivityFeed.onEvent("main", tool, text)
+        OmegaEngine.update { it.copy(status = OmegaEngine.Status.RUNNING, running = true, task = text, doing = tool, runningSince = startedAt) }
         _taskState.value = TaskState(
             title = text, currentStep = "思考中…",
             steps = listOf(
@@ -482,6 +487,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val sec = ((System.currentTimeMillis() - startedAt) / 1000).coerceAtLeast(0)
                 val failed = result.contains("连不上") || result.contains("没跑通") ||
                     result.contains("打不开") || result.contains("没找到") || result.contains("未开启")
+                OmegaActivityFeed.onEvent("main", tool, text,
+                    if (failed) OmegaActivityFeed.Outcome.ERROR else OmegaActivityFeed.Outcome.OK)
+                OmegaEngine.update { it.copy(status = if (failed) OmegaEngine.Status.FAILED else OmegaEngine.Status.IDLE, running = false, todayActions = it.todayActions + 1) }
                 _taskState.value = _taskState.value.copy(
                     running = false, currentStep = if (failed) "没跑通，看回复" else "完成",
                     steps = if (failed) listOf(
