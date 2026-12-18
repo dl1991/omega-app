@@ -95,7 +95,7 @@ fun PluginHostScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             Triple("运行中", "${plugins.count { it.enabled }} 个", "启停正常"),
             Triple("已熔断", "${plugins.count { !it.enabled && it.failures > 0 }} 个", "风险已隔离")))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFF1ECE3), Color(0xFFF7F3EC), Color(0xFFF7F3EC))))
+            .background(Brush.linearGradient(listOf(Color(0xFFF3EEE4), Color(0xFFFFFFFF), Color(0xFFFFFFFF))))
             .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(24.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -113,8 +113,7 @@ fun PluginHostScreen(vm: MainViewModel, onGoChat: () -> Unit) {
                     SecondaryButton("选清单文件", Modifier.weight(1f)) { pluginFile.launch("*/*") }
                 }
             }
-            Image(painterResource(R.drawable.bun_plugin), contentDescription = "包子插件",
-                contentScale = ContentScale.Fit, modifier = Modifier.size(92.dp))
+            BunAvatar(64)
         }
         SectionCard("装载插件（装备包）", "JSON 清单或 key=value；工具 kind=http 真请求、script 沙箱真跑、echo 回显", OmegaIconKind.Plugin) {
             OmegaTextField(manifest, { manifest = it }, "插件清单 JSON", minLines = 4)

@@ -34,7 +34,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 
-data class Message(val who: String, val text: String)
+data class Message(val who: String, val text: String, val at: Long = System.currentTimeMillis())
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = Repository(app)

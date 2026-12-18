@@ -48,9 +48,10 @@ import androidx.compose.ui.unit.sp
 fun FeaturePage(title: String, sub: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(horizontal = DT.PagePad, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        PageHero(title, sub)
         content()
         Spacer(Modifier.height(6.dp))
     }
@@ -64,18 +65,18 @@ fun SectionCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
-        Modifier.fillMaxWidth().commercialCard(18).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        Modifier.fillMaxWidth().commercialCard().padding(DT.CardPad),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (title.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (icon != null) {
-                    IconBadge(icon, sizeDp = 30)
+                    IconBadge(icon, sizeDp = 36)
                     Spacer(Modifier.width(9.dp))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(title, color = OmegaTokens.Ink, fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold, lineHeight = 19.sp)
+                    Text(title, color = DT.Ink, fontSize = DT.CardTitle,
+                        fontWeight = FontWeight.Bold, lineHeight = DT.CardTitleLine)
                     if (sub.isNotEmpty()) Text(sub, color = OmegaTokens.Muted,
                         fontSize = 11.sp, lineHeight = 15.sp)
                 }
@@ -90,12 +91,12 @@ fun SectionCard(
  * 调用方显式传 tint（状态色）时用该色渐变。
  */
 @Composable
-fun IconBadge(kind: OmegaIconKind, tint: Color = OmegaTokens.Accent, sizeDp: Int = 38) {
-    val radius = (sizeDp * 0.34f).toInt().coerceAtLeast(8)
+fun IconBadge(kind: OmegaIconKind, tint: Color = OmegaTokens.Accent, sizeDp: Int = DT.BadgeSize) {
+    val radius = DT.BadgeRadius
     Box(
-        Modifier.size(sizeDp.dp).clip(RoundedCornerShape(radius.dp)).background(Color(0xFFF1ECE3)),
+        Modifier.size(sizeDp.dp).clip(RoundedCornerShape(radius.dp)).background(DT.FillSoft).border(1.dp, DT.Stroke, RoundedCornerShape(radius.dp)),
         contentAlignment = Alignment.Center
-    ) { OmegaIcon(kind, OmegaTokens.Ink, (sizeDp * 0.56f).toInt()) }
+    ) { OmegaIcon(kind, DT.Ink, if (sizeDp >= DT.BadgeSize) DT.BadgeIcon else (sizeDp * 0.56f).toInt()) }
 }
 
 @Composable
@@ -117,14 +118,14 @@ fun StatusPill(text: String, ok: Boolean = true) {
 @Composable
 fun GroupCard(content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().commercialCard(22)
+        Modifier.fillMaxWidth().commercialCard()
     ) { content() }
 }
 
 @Composable
 fun DividerLine() {
-    Box(Modifier.fillMaxWidth().padding(start = 58.dp).height(1.dp)
-        .background(OmegaTokens.Stroke.copy(alpha = 0.7f)))
+    Box(Modifier.fillMaxWidth().padding(start = DT.DividerInset).height(1.dp)
+        .background(DT.Divider))
 }
 
 @Composable
@@ -141,17 +142,17 @@ fun ListRow(
     var m = Modifier.fillMaxWidth()
     if (onClick != null) m = m.clickable { onClick() }
     Row(
-        m.padding(horizontal = 16.dp, vertical = 12.dp)
+        m.padding(horizontal = DT.RowPadH, vertical = DT.RowPadV)
             .semantics { contentDescription = title },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconBadge(kind, tint, 36)
-        Spacer(Modifier.width(10.dp))
+        IconBadge(kind, tint, DT.BadgeSize)
+        Spacer(Modifier.width(DT.IconGap))
         Column(Modifier.weight(1f)) {
-            Text(title, color = OmegaTokens.Ink, fontSize = 14.sp,
-                fontWeight = FontWeight.Medium, lineHeight = 18.sp)
-            if (sub.isNotEmpty()) Text(sub, color = OmegaTokens.Muted,
-                fontSize = 11.sp, lineHeight = 15.sp)
+            Text(title, color = DT.Ink, fontSize = DT.RowTitle,
+                fontWeight = FontWeight.Medium, lineHeight = DT.RowTitleLine)
+            if (sub.isNotEmpty()) Text(sub, color = DT.Secondary,
+                fontSize = DT.RowSub, lineHeight = DT.RowSubLine)
         }
         if (status.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
@@ -159,7 +160,7 @@ fun ListRow(
         }
         if (showChevron && onClick != null) {
             Spacer(Modifier.width(5.dp))
-            Text("›", color = OmegaTokens.Muted.copy(alpha = 0.7f), fontSize = 18.sp)
+            Text("›", color = DT.Tertiary, fontSize = 20.sp)
         }
     }
 }
@@ -173,16 +174,16 @@ fun EmptyState(
     onAction: (() -> Unit)? = null
 ) {
     Column(
-        Modifier.fillMaxWidth().commercialCard(22)
-            .padding(horizontal = 20.dp, vertical = 22.dp),
+        Modifier.fillMaxWidth().commercialCard().background(Color.White)
+            .padding(horizontal = 20.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(7.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        BunAvatar(48)
-        Text(title, color = OmegaTokens.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        Text(sub, color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
+        BunAvatar(36)
+        Text(title, color = DT.Ink, fontSize = DT.CardTitle, fontWeight = FontWeight.Bold, lineHeight = DT.CardTitleLine)
+        Text(sub, color = DT.Secondary, fontSize = 13.sp, lineHeight = 18.sp)
         if (actionLabel.isNotEmpty() && onAction != null) {
-            Spacer(Modifier.height(3.dp))
+            Spacer(Modifier.height(4.dp))
             PrimaryButton(actionLabel, Modifier.fillMaxWidth(0.7f)) { onAction() }
         }
     }
@@ -191,7 +192,7 @@ fun EmptyState(
 @Composable
 fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     Box(
-        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50))
+        modifier.heightIn(min = 42.dp).clip(RoundedCornerShape(50))
             .background(if (enabled) OmegaTokens.Ink else OmegaTokens.Muted.copy(alpha = 0.5f))
             .clickable(enabled = enabled) { onClick() }
             .padding(horizontal = 18.dp, vertical = 10.dp)
@@ -203,7 +204,7 @@ fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean 
 @Composable
 fun SecondaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50)).background(Color.White)
+        modifier.heightIn(min = 42.dp).clip(RoundedCornerShape(50)).background(Color.White)
             .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(50))
             .clickable { onClick() }.padding(horizontal = 18.dp, vertical = 10.dp)
             .semantics { contentDescription = text },
@@ -214,7 +215,7 @@ fun SecondaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> 
 @Composable
 fun DangerButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50))
+        modifier.heightIn(min = 42.dp).clip(RoundedCornerShape(50))
             .background(OmegaTokens.Pink.copy(alpha = 0.10f))
             .border(1.dp, OmegaTokens.Pink.copy(alpha = 0.25f), RoundedCornerShape(50))
             .clickable { onClick() }
@@ -266,8 +267,9 @@ fun LoadingRow(text: String) {
 @Composable
 fun GroupTitle(text: String) {
     Text(
-        text, color = OmegaTokens.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(start = 4.dp, top = 2.dp)
+        text, color = DT.Secondary, fontSize = DT.SectionLabel, lineHeight = DT.SectionLabelLine,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(start = 4.dp, top = 8.dp)
     )
 }
 
@@ -277,7 +279,7 @@ fun ProgressBar(progress: Float, modifier: Modifier = Modifier, color: Color = O
     val frac = progress.coerceIn(0f, 1f)
     Box(
         modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50))
-            .background(Color(0xFFEDE6DA))
+            .background(Color(0xFFEFE9DC))
             .semantics { contentDescription = "进度 ${(frac * 100).toInt()}%" }
     ) {
         if (frac > 0f) {
@@ -306,7 +308,7 @@ fun OmegaSwitch(
     )
     Box(
         modifier.size(width = 46.dp, height = 27.dp)
-            .clip(RoundedCornerShape(50)).background(when { !enabled -> Color(0xFFEDE6DA); checked -> OmegaTokens.Ink; else -> Color(0xFFE7E0D4) })
+            .clip(RoundedCornerShape(50)).background(when { !enabled -> Color(0xFFEFE9DC); checked -> OmegaTokens.Ink; else -> Color(0xFFE7DFCF) })
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
             .padding(2.5.dp)
             .semantics { contentDescription = if (checked) "开关，已开启" else "开关，已关闭" }

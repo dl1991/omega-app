@@ -228,7 +228,7 @@ fun ScheduleScreen(vm: MainViewModel) {
         val nextTask = tasks.filter { it.atMillis > System.currentTimeMillis() }
             .minByOrNull { it.atMillis }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFF7F3EC), Color(0xFFF1ECE3), Color(0xFFF1ECE3))))
+            .background(Brush.linearGradient(listOf(Color(0xFFFFFFFF), Color(0xFFF3EEE4), Color(0xFFF3EEE4))))
             .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(24.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -243,8 +243,7 @@ fun ScheduleScreen(vm: MainViewModel) {
                     ?: "还没有待提醒的闹钟，在下面新建一个",
                     color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
             }
-            Image(painterResource(R.drawable.bun_clock), contentDescription = "包子闹钟",
-                contentScale = ContentScale.Fit, modifier = Modifier.size(84.dp))
+            BunAvatar(64)
             if (nextTask != null) {
                 Spacer(Modifier.width(8.dp))
                 OmegaSwitch(true, onCheckedChange = { on ->
@@ -359,7 +358,7 @@ fun MailScreen(vm: MainViewModel) {
         GroupTitle("取码结果")
         // 验证码大字等宽卡（设计稿）：只显示真取到的码，没取到显示 —
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFF1ECE3), Color(0xFFF7F3EC), Color(0xFFF7F3EC))))
+            .background(Brush.linearGradient(listOf(Color(0xFFF3EEE4), Color(0xFFFFFFFF), Color(0xFFFFFFFF))))
             .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(24.dp))
             .padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -372,8 +371,7 @@ fun MailScreen(vm: MainViewModel) {
                         else "还没取到码，配好邮箱后点「保存并取码」",
                         color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
                 }
-                Image(painterResource(R.drawable.bun_mail), contentDescription = "包子邮箱",
-                    contentScale = ContentScale.Fit, modifier = Modifier.size(84.dp))
+                BunAvatar(64)
             }
             PrimaryButton("自动填回", Modifier.fillMaxWidth()) {
                 if (mailCode != null) {

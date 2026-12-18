@@ -44,7 +44,7 @@ import java.util.Locale
 /** 2.4.0 新功能页二：Feed 真内容、群聊编排、Soul、外观、远程、诊断、备份、引导、Markdown。 */
 
 @Composable
-fun MarkdownText(md: String, baseSize: Int = 15) {
+fun MarkdownText(md: String, baseSize: Int = 14) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Markdown.blocks(md).forEach { block ->
             when (block.type) {
@@ -54,7 +54,7 @@ fun MarkdownText(md: String, baseSize: Int = 15) {
                         fontSize = 13.sp, lineHeight = 18.sp)
                 }
                 "h1", "h2", "h3" -> Text(inlineAnnotated(block.text), color = OmegaTokens.Ink,
-                    fontSize = (if (block.type == "h1") 20 else if (block.type == "h2") 18 else 16).sp,
+                    fontSize = (if (block.type == "h1") 18 else if (block.type == "h2") 16 else 15).sp,
                     fontWeight = FontWeight.Bold, lineHeight = 24.sp)
                 "list" -> Row {
                     Text("• ", color = OmegaTokens.Accent, fontSize = baseSize.sp)
@@ -219,8 +219,7 @@ fun SoulScreen(vm: MainViewModel) {
             Triple("审美", if (taste.isBlank()) "—" else "已填", "TASTE")))
         SectionCard("人格编辑", "", OmegaIconKind.Agent) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.bun_wave), contentDescription = "包子",
-                    contentScale = ContentScale.Fit, modifier = Modifier.size(64.dp))
+                BunAvatar(48)
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(name.ifBlank { "Omega" }, color = OmegaTokens.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -483,8 +482,7 @@ fun OnboardingOverlay(vm: MainViewModel, onGoMine: () -> Unit) {
             .background(OmegaTokens.Glass).padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.bun_wave), contentDescription = "包子",
-                    contentScale = ContentScale.Fit, modifier = Modifier.size(72.dp))
+                BunAvatar(56)
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text("新手引导 ${step + 1} / 5", color = OmegaTokens.Muted, fontSize = 12.sp)
