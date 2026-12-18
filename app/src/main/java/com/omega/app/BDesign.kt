@@ -186,7 +186,7 @@ fun RingProgress(pct: Int, sizeDp: Int = 76) {
 }
 
 fun greetingWord(): String = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
-    in 5..10 -> "早上好"; in 11..13 -> "中午好"; in 14..18 -> "下午好"; else -> "晚上好"
+    in 5..10 -> "早上好"; in 11..13 -> "中午好"; in 14..18 -> "下午好"; in 19..23 -> "晚上好"; else -> "夜深了"
 }
 fun todayLabel(): String =
     SimpleDateFormat("M月d日 EEEE", Locale.CHINA).format(Date())
@@ -209,10 +209,12 @@ fun TasksScreenB(vm: MainViewModel) {
     val (planTask, planSteps) = remember(refresh) { vm.planStore.load() }
     val doneSteps = planSteps.count { it.done }
     val total = planSteps.size
-    val pct = if (total == 0) 0 else doneSteps * 100 / total
     val approvalEvents = events.filter { it.contains("等待批准") }
     val doing = events.count { it.contains("收到任务") } + (total - doneSteps)
     val done = events.count { it.contains("完成") || it.contains("已批准") } + doneSteps
+    // 进度卡与四格同源：分母=进行中+已完成，不再单独用规划步数
+    val totalAll = doing + done
+    val pct = if (totalAll == 0) 0 else done * 100 / totalAll
     val waiting = approvalEvents.size + if (pending != null) 1 else 0
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -233,10 +235,10 @@ fun TasksScreenB(vm: MainViewModel) {
                     Text("任务进度", color = DT.Ink, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
                     Text(weekLabel(), color = DT.Secondary, fontSize = 12.sp, lineHeight = 16.sp)
                     Spacer(Modifier.height(14.dp))
-                    ProgressBar(if (total == 0) 0f else doneSteps.toFloat() / total)
+                    ProgressBar(if (totalAll == 0) 0f else done.toFloat() / totalAll)
                     Spacer(Modifier.height(7.dp))
                     Row {
-                        Text("已完成 $doneSteps / $total 项", color = DT.Secondary, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                        Text("已完成 $done / $totalAll 项", color = DT.Secondary, fontSize = 12.sp, modifier = Modifier.weight(1f))
                         Text("保持节奏", color = Color(0xFF7A8BA8), fontSize = 12.sp)
                     }
                 }
