@@ -233,6 +233,14 @@ fun ModelScreen(vm: MainViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
         .padding(horizontal = 16.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // 设计图页头：大标题+副标题，模型/Key 只在本页，不进底部导航
+        Column {
+            Text(listOf("选择模型", "模型列表", "模型组映射")[tab], color = OmegaTokens.Ink,
+                fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
+            Text(listOf("为每次调用，选择最合适的 AI 能力", "搜索、筛选并快速切换模型",
+                "将模型组绑定到不同场景，自动路由")[tab],
+                color = OmegaTokens.Muted, fontSize = 13.sp, lineHeight = 18.sp)
+        }
         // 页内分段：模型/Key 只在这里，不进底部导航
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(OmegaTokens.GlassStrong)
             .padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -253,37 +261,10 @@ fun ModelScreen(vm: MainViewModel) {
 
         when (tab) {
             0 -> {
-                Row(verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(Modifier.weight(1f)) {
-                        OmegaTextField(modelQuery, { modelQuery = it }, "搜索模型名称 / ID")
-                    }
-                    Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp))
-                        .background(FixedAssets.PrimaryBrush)
-                        .clickable { tab = 1 }
-                        .semantics { contentDescription = "搜索模型" }, contentAlignment = Alignment.Center) {
-                        OmegaIcon(OmegaIconKind.FindMemory, Color.White, 22)
-                    }
-                }
-                Row(Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("全部", "推荐", "已接入", "免费", "官方", "自定义").forEach { f ->
-                        val on = providerFilter == f
-                        Box(Modifier.clip(RoundedCornerShape(50))
-                            .background(if (on) FixedAssets.PrimaryBrush
-                                else androidx.compose.ui.graphics.SolidColor(OmegaTokens.Glass))
-                            .border(1.dp, if (on) OmegaTokens.Accent else OmegaTokens.Stroke, RoundedCornerShape(50))
-                            .clickable { providerFilter = f }.padding(horizontal = 12.dp, vertical = 5.dp)
-                            .semantics { contentDescription = "筛选供应商 " + f }) {
-                            Text(f, color = if (on) Color.White else OmegaTokens.Muted,
-                                fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium)
-                        }
-                    }
-                }
                 // 当前使用浅蓝渐变大卡
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                    .background(DT.Card)
-                    .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(18.dp))
+                    .background(Brush.linearGradient(listOf(Color(0xFF232B4D), Color(0xFF1B2340), DT.Card)))
+                    .border(1.dp, Color(0xFF4A6FA5).copy(alpha = 0.55f), RoundedCornerShape(18.dp))
                     .padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TagPill("当前使用", OmegaTokens.Accent, OmegaTokens.Glass.copy(alpha = 0.8f))
