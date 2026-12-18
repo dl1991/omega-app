@@ -44,7 +44,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 2.15.0 模型供应商样板页（主人确认只读借 stringers 设计/动效规则翻译，不装不运行其代码）：
+ * 2.15.1 模型供应商样板页（主人确认只读借 stringers 设计/动效规则翻译，不装不运行其代码）：
  * 密度层级留白照真实 App：第一屏只做当前供应商与模型、是否连通、拉取/测试；
  * 供应商按本机/免费/官方/自定义分组，正在使用置顶，一行说清名称/分组/Key 状态/默认模型/调用次数，
  * 点开才进详情改地址/Key/协议；Magpie 只当聚合入口，模型按子供应商（来源前缀）分子组，
@@ -288,7 +288,8 @@ fun ModelScreen(vm: MainViewModel) {
                         true -> Text("已连通" + if (modelIds.isNotEmpty()) "，已拉到 ${modelIds.size} 个模型。" else "。",
                             color = OmegaTokens.Mint, fontSize = 13.sp, lineHeight = 18.sp,
                             fontWeight = FontWeight.SemiBold)
-                        false -> Text("未连通：" + gatewayNote.removePrefix("未连通：") +
+                        false -> Text("未连通：" + gatewayNote.removePrefix("未连通：")
+                            .replace("点去模型页换供应商或填 Key。", "") +
                             " 点拉取重试，或点开下面供应商改地址和 Key。",
                             color = DangerRed, fontSize = 13.sp, lineHeight = 18.sp,
                             fontWeight = FontWeight.Bold,
@@ -339,17 +340,12 @@ fun ModelScreen(vm: MainViewModel) {
                                         Spacer(Modifier.width(11.dp))
                                         Column(Modifier.weight(1f),
                                             verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Row(verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                                                Text(p.name, color = DT.Ink, fontSize = 15.sp,
-                                                    lineHeight = 19.sp, fontWeight = FontWeight.SemiBold,
-                                                    maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                                                Text(groupLabel(p.group), color = DT.Tertiary,
-                                                    fontSize = 11.sp, lineHeight = 14.sp)
-                                                if (p.id == "magpie") Text("聚合入口", color = Amber,
-                                                    fontSize = 11.sp, lineHeight = 14.sp)
-                                            }
-                                            Text("默认 " + p.defaultModel.ifBlank { "待拉取后选" } +
+                                            Text(p.name, color = DT.Ink, fontSize = 15.sp,
+                                                lineHeight = 19.sp, fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1)
+                                            Text(groupLabel(p.group) +
+                                                (if (p.id == "magpie") " · 聚合入口" else "") +
+                                                " · 默认 " + p.defaultModel.ifBlank { "待拉取后选" } +
                                                 " · 调用 " + ModelCatalog.formatCount(counts[p.name] ?: 0) + " 次",
                                                 color = DT.Secondary, fontSize = 12.sp, lineHeight = 16.sp,
                                                 maxLines = 1)
@@ -488,12 +484,12 @@ fun ModelScreen(vm: MainViewModel) {
                         Spacer(Modifier.width(10.dp))
                         Text(g.p.name, color = DT.Ink, fontSize = 15.sp, lineHeight = 19.sp,
                             fontWeight = FontWeight.SemiBold, maxLines = 1,
-                            modifier = Modifier.weight(1f, fill = false))
+                            modifier = Modifier.weight(1f))
                         Spacer(Modifier.width(7.dp))
                         Text(shown.size.toString() + " 个 · " + g.source +
-                            if (ModelCatalog.isAggregator(g.p)) " · 聚合入口" else "",
-                            color = DT.Tertiary, fontSize = 11.sp, lineHeight = 14.sp)
-                        Spacer(Modifier.weight(1f))
+                            (if (ModelCatalog.isAggregator(g.p)) " · 聚合入口" else ""),
+                            color = DT.Tertiary, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 1)
+                        Spacer(Modifier.width(7.dp))
                         Text(if (isCollapsed) "展开 ›" else "收起 ⌄",
                             color = OmegaTokens.Accent, fontSize = 12.sp)
                     }
@@ -773,7 +769,7 @@ private fun ModelListCard(p: Provider, models: List<String>, currentProvider: St
                         horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text(id, color = DT.Ink, fontSize = 14.sp, lineHeight = 18.sp,
                             fontWeight = FontWeight.SemiBold, maxLines = 1,
-                            modifier = Modifier.weight(1f, fill = false))
+                            modifier = Modifier.weight(1f))
                         if (selected) TagPill("当前", OmegaTokens.Accent,
                             OmegaTokens.Accent.copy(alpha = 0.12f))
                         else if (id == p.defaultModel) TagPill("默认", OmegaTokens.Accent,
