@@ -53,7 +53,7 @@ fun FeaturePage(title: String, sub: String, content: @Composable ColumnScope.() 
     ) {
         PageHero(title, sub)
         content()
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(32.dp))
     }
 }
 
