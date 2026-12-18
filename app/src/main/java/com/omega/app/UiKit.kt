@@ -125,7 +125,7 @@ fun GroupCard(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 fun DividerLine() {
     Box(Modifier.fillMaxWidth().padding(start = DT.DividerInset).height(1.dp)
-        .background(DT.Divider))
+        .background(DT.Divider.copy(alpha = 0.55f)))
 }
 
 @Composable
@@ -140,7 +140,7 @@ fun ListRow(
     onClick: (() -> Unit)? = null
 ) {
     var m = Modifier.fillMaxWidth()
-    if (onClick != null) m = m.clickable { onClick() }
+    if (onClick != null) m = m.pressScale { onClick() }
     Row(
         m.padding(horizontal = DT.RowPadH, vertical = DT.RowPadV)
             .semantics { contentDescription = title },

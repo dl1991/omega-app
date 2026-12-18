@@ -983,7 +983,7 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
         item {
             Spacer(Modifier.height(26.dp))
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Omega v2.14.0", color = DT.Secondary, fontSize = 12.sp)
+                Text("Omega v2.14.1", color = DT.Secondary, fontSize = 12.sp)
                 Text("让每一次对话更简单", color = DT.Tertiary, fontSize = 11.sp)
             }
             Spacer(Modifier.height(24.dp))

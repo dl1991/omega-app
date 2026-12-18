@@ -101,10 +101,9 @@ fun BunHero(title: String, sizeDp: Int = 72) {
 
 /** 商业级白卡：96% 白、大圆角、软阴影、细描边。 */
 fun Modifier.commercialCard(radius: Int = DT.CardRadius): Modifier = this
-    .shadow(DT.CardShadow, RoundedCornerShape(radius.dp), ambientColor = Color(0xFFB08A4F).copy(alpha = 0.10f), spotColor = Color(0xFFB08A4F).copy(alpha = 0.10f))
+    // 布局原则1 最弱分隔够用即止：信息块只靠底色差，不描边不投影；外框只给可操作对象
     .clip(RoundedCornerShape(radius.dp))
-    .background(DT.Card)
-    .border(1.dp, DT.Stroke, RoundedCornerShape(radius.dp))
+    .background(DT.Card.copy(alpha = 0.72f))
 
 /** 页头（B极简令牌版）：大标题 28 粗 + 副题，每页自有，不再全局小顶栏。 */
 @Composable

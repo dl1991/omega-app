@@ -220,6 +220,17 @@ fun ProcessCard(
             enter = expandVertically(FusionMotion.springSpec()) + fadeIn(tween(220)),
             exit = shrinkVertically(FusionMotion.springSpec()) + fadeOut(tween(160))) {
             Column {
+                if (steps.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    // 布局原则4 进度用进度条：完成步/总步，紫填充
+                    val frac = steps.count { it.done }.toFloat() / steps.size
+                    Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50))
+                        .background(Color(0xFF2A2739))
+                        .semantics { contentDescription = "进度 ${steps.count { it.done }}/${steps.size}" }) {
+                        Box(Modifier.fillMaxWidth(frac.coerceIn(0.04f, 1f)).height(5.dp)
+                            .clip(RoundedCornerShape(50)).background(FusionMotion.Violet))
+                    }
+                }
                 Spacer(Modifier.height(10.dp))
                 Text("当前任务", color = FusionMotion.DarkMuted, fontSize = 12.sp)
                 Text(title, color = FusionMotion.DarkText, fontSize = 18.sp, lineHeight = 23.sp,
