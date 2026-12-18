@@ -201,7 +201,8 @@ fun ProcessCard(
             Box(Modifier.size(9.dp).clip(CircleShape)
                 .background(if (running) FusionMotion.Violet else FusionMotion.DoneGreen))
             Spacer(Modifier.width(9.dp))
-            Text(if (running) "Omega 正在" else "Omega 已完成", color = FusionMotion.DarkMuted, fontSize = 14.sp)
+            Text(when { running -> "Omega 正在"; currentStep.contains("没跑通") || currentStep.contains("已停止") -> "Omega 已停下"; else -> "Omega 已完成" },
+                color = FusionMotion.DarkMuted, fontSize = 14.sp)
             Spacer(Modifier.width(7.dp))
             Text(currentStep, color = FusionMotion.DarkText, fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f))

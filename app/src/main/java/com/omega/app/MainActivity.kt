@@ -419,8 +419,8 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
         val txt = r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         if (!txt.isNullOrBlank()) { vm.send(txt) } else note = "没听清，再点麦克风说一次，或直接打字。"
     }
-    LaunchedEffect(messages.size, busy) {
-        val n = messages.size + if (busy) 1 else 0
+    LaunchedEffect(messages.size, busy, taskState.title) {
+        val n = messages.size + if (taskState.title.isNotBlank()) 1 else 0
         if (n > 0) listState.animateScrollToItem(n - 1)
     }
     val nowLabel = remember { java.text.SimpleDateFormat("今天 HH:mm", java.util.Locale.CHINA).format(java.util.Date()) }
