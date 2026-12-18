@@ -200,9 +200,10 @@ fun ProcessCard(
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .semantics { contentDescription = "任务过程卡：" + title + "，" + currentStep }
     ) {
+        val failed = !running && (currentStep.contains("没跑通") || currentStep.contains("已停止") || currentStep.contains("失败"))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(9.dp).clip(CircleShape)
-                .background(if (running) FusionMotion.Violet else FusionMotion.DoneGreen))
+                .background(when { running -> FusionMotion.Violet; failed -> Color(0xFFFF3B30); else -> FusionMotion.DoneGreen }))
             Spacer(Modifier.width(9.dp))
             Text(when { running -> "Omega 正在"; currentStep.contains("没跑通") || currentStep.contains("已停止") -> "Omega 已停下"; else -> "Omega 已完成" },
                 color = FusionMotion.DarkMuted, fontSize = 14.sp)
@@ -228,7 +229,7 @@ fun ProcessCard(
                         .background(Color(0xFF2A2739))
                         .semantics { contentDescription = "进度 ${steps.count { it.done }}/${steps.size}" }) {
                         Box(Modifier.fillMaxWidth(frac.coerceIn(0.04f, 1f)).height(5.dp)
-                            .clip(RoundedCornerShape(50)).background(FusionMotion.Violet))
+                            .clip(RoundedCornerShape(50)).background(if (failed) Color(0xFFFF3B30) else FusionMotion.Violet))
                     }
                 }
                 Spacer(Modifier.height(10.dp))
@@ -246,11 +247,11 @@ fun ProcessCard(
                         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(8.dp).clip(CircleShape)
-                                .background(if (s.done) FusionMotion.DoneGreen else FusionMotion.Violet))
+                                .background(when { s.done -> FusionMotion.DoneGreen; failed -> Color(0xFFFF3B30); else -> FusionMotion.Violet }))
                             Spacer(Modifier.width(11.dp))
                             Text(s.label, color = FusionMotion.DarkText, fontSize = 14.sp,
                                 lineHeight = 19.sp, maxLines = 1, modifier = Modifier.weight(1f))
-                            Text(if (s.done) s.seconds else "进行中",
+                            Text(if (s.done) s.seconds else if (failed) "未完成" else "进行中",
                                 color = FusionMotion.DarkMuted, fontSize = 12.sp)
                         }
                     }
@@ -258,7 +259,7 @@ fun ProcessCard(
                 if (toolLabel.isNotBlank()) {
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ToolCapsule(toolLabel, done = !running, seconds = if (running) "" else elapsed)
+                        ToolCapsule(toolLabel, done = !running && !failed, seconds = if (running) "" else elapsed)
                     }
                 }
                 if (running) {
