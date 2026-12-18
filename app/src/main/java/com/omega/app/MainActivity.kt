@@ -359,7 +359,7 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
                     targetState = tab, label = "page",
                     transitionSpec = {
                         (androidx.compose.animation.fadeIn(tween(240)) +
-                            androidx.compose.animation.slideInVertically(FusionMotion.springSpec()) { it / 24 })
+                            androidx.compose.animation.slideInVertically(FusionMotion.pageSpring()) { it / 24 })
                             .togetherWith(androidx.compose.animation.fadeOut(tween(140)))
                     }
                 ) { t ->

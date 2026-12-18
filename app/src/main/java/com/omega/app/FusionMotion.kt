@@ -67,7 +67,10 @@ import kotlinx.coroutines.delay
 object FusionMotion {
     // Hermes 全局弹簧：response 约 0.4、damping 约 0.8，换 Compose 参数
     fun <T> springSpec() = spring<T>(dampingRatio = 0.8f, stiffness = 260f)
-    val PressSpring = spring<Float>(dampingRatio = 0.55f, stiffness = 480f)
+    // Hermes 反编译实摘：页面级柔和弹簧 spring(0.86, 104)（defpackage/udb.java）
+    fun <T> pageSpring() = spring<T>(dampingRatio = 0.86f, stiffness = 104f)
+    // 旧 omega OmegaMotionKt 实摘：pressable spring(0.5, 400)
+    val PressSpring = spring<Float>(dampingRatio = 0.5f, stiffness = 400f)
     // 旧 omega 过程卡深色
     val CardDark = Color(0xFF1D1B26)
     val CardDarkStroke = Color(0xFF34304A)
@@ -85,7 +88,7 @@ object FusionMotion {
 fun Modifier.pressScale(onClick: () -> Unit): Modifier {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, FusionMotion.PressSpring, label = "pressScale")
+    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, FusionMotion.PressSpring, label = "pressScale")
     return this.scale(scale).clickable(interactionSource = interaction, indication = null) { onClick() }
 }
 
