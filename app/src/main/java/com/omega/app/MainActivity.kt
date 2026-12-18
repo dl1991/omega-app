@@ -324,8 +324,8 @@ fun OmegaButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
 }
 
 @Composable
-fun EntryRow(kind: OmegaIconKind, label: String, sub: String = "", status: String = "", onClick: () -> Unit) {
-    ListRow(kind, label, sub, status = status) { onClick() }
+fun EntryRow(kind: OmegaIconKind, label: String, sub: String = "", status: String = "", statusOk: Boolean = true, onClick: () -> Unit) {
+    ListRow(kind, label, sub, status = status, statusOk = statusOk) { onClick() }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -946,7 +946,7 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             ))
             Spacer(Modifier.height(16.dp))
             GroupCard {
-                EntryRow(OmegaIconKind.Model, "模型", "当前使用 ${vm.model} · ${vm.providerName}", status = when (gatewayOk) { false -> "未连通"; true -> "已连通"; else -> "检查中" }) { section = "模型与供应商" }
+                EntryRow(OmegaIconKind.Model, "模型", "当前使用 ${vm.model} · ${vm.providerName}", status = when (gatewayOk) { false -> "未连通"; true -> "已连通"; else -> "检查中" }, statusOk = gatewayOk == true) { section = "模型与供应商" }
                 EntryRow(OmegaIconKind.Sandbox, "沙箱", "隔离运行 · Alpine 终端") { section = "沙箱终端" }
                 EntryRow(OmegaIconKind.Plugin, "插件", "已安装 $pluginCount 个") { section = "插件宿主与技能" }
                 EntryRow(OmegaIconKind.Skill, "技能", "已启用 $skillCount 个") { section = "技能与进化" }
