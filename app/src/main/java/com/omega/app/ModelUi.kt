@@ -640,15 +640,15 @@ fun ModelScreen(vm: MainViewModel) {
             else -> {
                 // 智能路由奶油暖色卡
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                    .background(Brush.linearGradient(listOf(Cream, DT.Fill)))
+                    .background(Brush.linearGradient(listOf(Color(0xFF2E2A1E), DT.Card)))
                     .border(1.dp, CreamStroke, RoundedCornerShape(20.dp)).padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(if (smartRouting) "智能路由已开启" else "智能路由已关闭",
-                            color = Color(0xFF1A1714), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            color = OmegaTokens.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         Text(if (smartRouting) "按场景自动选择最优模型，节省成本与等待时间"
                             else "关闭后按当前模型调用，映射规则保留不删",
-                            color = Color(0xFF8A8378), fontSize = 12.sp, lineHeight = 17.sp)
+                            color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
                     }
                     BunAvatar(48)
                     Spacer(Modifier.width(8.dp))
