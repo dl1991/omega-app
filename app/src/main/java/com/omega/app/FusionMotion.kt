@@ -234,11 +234,11 @@ fun ProcessCard(
                 }
                 Spacer(Modifier.height(10.dp))
                 Text("当前任务", color = FusionMotion.DarkMuted, fontSize = 12.sp)
-                Text(title, color = FusionMotion.DarkText, fontSize = 18.sp, lineHeight = 23.sp,
+                Text(title, color = FusionMotion.DarkText, fontSize = 17.sp, lineHeight = 21.sp,
                     fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(8.dp))
                 Text("当前步骤", color = FusionMotion.DarkMuted, fontSize = 12.sp)
-                Text(currentStep, color = FusionMotion.DarkText, fontSize = 16.sp, lineHeight = 22.sp)
+                Text(currentStep, color = FusionMotion.DarkText, fontSize = 15.sp, lineHeight = 20.sp)
                 if (steps.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
                     Text("最近步骤", color = FusionMotion.DarkMuted, fontSize = 12.sp)
