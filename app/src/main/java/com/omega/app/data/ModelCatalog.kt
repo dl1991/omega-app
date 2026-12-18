@@ -155,10 +155,12 @@ object ModelCatalog {
     fun isOldModel(id: String): Boolean {
         val s = id.lowercase()
         val old = listOf("gpt-3.5", "gpt-35", "text-davinci", "davinci", "babbage", "curie",
-            "claude-2", "claude-instant", "claude-1", "llama-2", "llama2", "qwen1", "qwen-1",
-            "deepseek-v1", "deepseek-v2", "deepseek-llm", "glm-3", "chatglm", "ernie-3",
+            "claude-2", "claude-instant", "claude-1", "claude-3", "llama-2", "llama2",
+            "llama-3.1", "llama3.1", "qwen1", "qwen-1", "qwen2", "qwen-2",
+            "deepseek-v1", "deepseek-v2", "deepseek-v4.1", "ds-v4.1", "deepseek-llm",
+            "glm-3", "chatglm", "ernie-3", "gpt-4-turbo",
             "vicuna", "alpaca", "baichuan2", "yi-6b", "yi-34b", "-0613", "-0314", "-0301",
-            "2023-", "2022-", "gpt-4-0314", "gpt-4-0613", "gpt-4-32k", "codex", "text-embedding-ada")
+            "2024-", "2023-", "2022-", "gpt-4-0314", "gpt-4-0613", "gpt-4-32k", "codex", "text-embedding-ada")
         if (old.any { s.contains(it) }) return true
         // 裸 gpt-4（非 4o/4.1/4.5）算旧
         if (Regex("gpt-4(?![o.\\d])").containsMatchIn(s)) return true

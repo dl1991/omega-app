@@ -247,6 +247,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun hasKey(provider: String): Boolean = repo.apiKey(provider).isNotBlank()
     fun maskedKeyFor(provider: String) = ModelCatalog.maskKey(repo.apiKey(provider))
     fun setApiKey(key: String) = repo.setApiKey(repo.providerName, key)
+    fun setApiKeyFor(provider: String, key: String) = repo.setApiKey(provider, key)
     private val _modelIds = MutableStateFlow<List<String>>(emptyList())
     val modelIds: StateFlow<List<String>> = _modelIds
     private val _modelNote = MutableStateFlow("")

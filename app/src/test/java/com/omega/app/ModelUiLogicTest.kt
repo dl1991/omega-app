@@ -28,6 +28,13 @@ class ModelUiLogicTest {
     }
     @Test fun oldSourceRankAggregator() {
         assertTrue(ModelCatalog.isOldModel("deepseek-v2-lite"))
+        // 主人点名的旧版号默认折叠（如 ds v4.1 一类）
+        assertTrue(ModelCatalog.isOldModel("deepseek-v4.1"))
+        assertTrue(ModelCatalog.isOldModel("ds-v4.1"))
+        assertFalse(ModelCatalog.isOldModel("deepseek-chat"))
+        // 聚合入口按来源前缀分子供应商
+        assertEquals("openai", ModelCatalog.sourceOf("openai/gpt-oss-120b"))
+        assertEquals("自动选模", ModelCatalog.sourceOf("auto"))
         assertTrue(ModelCatalog.isOldModel("gpt-3.5-turbo"))
         assertTrue(ModelCatalog.isOldModel("gpt-4"))
         assertFalse(ModelCatalog.isOldModel("gpt-4o"))
