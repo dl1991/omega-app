@@ -129,7 +129,7 @@ fun TextChips(labels: List<String>, selected: Int, onPick: (Int) -> Unit) {
             val on = i == selected
             Box(
                 Modifier.clip(RoundedCornerShape(50))
-                    .background(if (on) DT.Ink else Color.Transparent)
+                    .background(if (on) Color(0xFF8B7CF6) else Color.Transparent)
                     .clickable { onPick(i) }
                     .padding(horizontal = if (on) 16.dp else 2.dp, vertical = 6.dp)
                     .semantics { contentDescription = l }
@@ -663,7 +663,7 @@ fun CocoonScreenB(vm: MainViewModel, onGoChat: () -> Unit) {
                     color = DT.Secondary, fontSize = 12.sp, modifier = Modifier.weight(1f)
                 )
                 Box(
-                    Modifier.clip(RoundedCornerShape(50)).background(DT.Ink)
+                    Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF8B7CF6))
                         .clickable { vm.send("简报"); onGoChat() }
                         .padding(horizontal = 14.dp, vertical = 7.dp)
                         .semantics { contentDescription = "查看小报" }

@@ -173,7 +173,7 @@ fun FrostedModelBlock(provider: String, model: String, status: String, ok: Boole
         Text("$provider · $status", color = DT.Secondary, fontSize = DT.Caption,
             lineHeight = DT.CaptionLine, maxLines = 1, modifier = Modifier.weight(1f))
         if (onAction != null && actionLabel.isNotEmpty()) {
-            Box(Modifier.clip(RoundedCornerShape(50)).background(DT.Ink)
+            Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF8B7CF6))
                     .clickable { onAction() }.padding(horizontal = 12.dp, vertical = 6.dp)
                     .semantics { contentDescription = actionLabel }
             ) {
