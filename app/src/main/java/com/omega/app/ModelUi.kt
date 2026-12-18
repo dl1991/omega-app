@@ -44,7 +44,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 2.15.2 模型供应商样板页（主人确认只读借 stringers 设计/动效规则翻译，不装不运行其代码）：
+ * 2.15.3 模型供应商样板页（主人确认只读借 stringers 设计/动效规则翻译，不装不运行其代码）：
  * 密度层级留白照真实 App：第一屏只做当前供应商与模型、是否连通、拉取/测试；
  * 供应商按本机/免费/官方/自定义分组，正在使用置顶，一行说清名称/分组/Key 状态/默认模型/调用次数，
  * 点开才进详情改地址/Key/协议；Magpie 只当聚合入口，模型按子供应商（来源前缀）分子组，
@@ -229,7 +229,7 @@ fun ModelScreen(vm: MainViewModel) {
         Column(Modifier.padding(top = 6.dp)) {
             Text(listOf("模型与供应商", "模型列表", "模型组映射")[tab], color = DT.Ink,
                 fontSize = DT.PageTitle, lineHeight = DT.PageTitleLine, fontWeight = FontWeight.Bold)
-            Text(listOf("当前用谁、通不通，一眼看清", "收藏、当前、常用、新版在前，旧模型折叠",
+            Text(listOf("当前用谁、通不通，一眼看清", "收藏、当前、常用、新版在前",
                 "自动、快速、聪明、编程、看图、省钱，主备顺序清楚")[tab],
                 color = DT.Secondary, fontSize = 13.sp, lineHeight = 18.sp)
         }
@@ -486,8 +486,9 @@ fun ModelScreen(vm: MainViewModel) {
                             fontWeight = FontWeight.SemiBold, maxLines = 1,
                             modifier = Modifier.weight(1f))
                         Spacer(Modifier.width(7.dp))
-                        Text(shown.size.toString() + " 个 · " + g.source +
-                            (if (ModelCatalog.isAggregator(g.p)) " · 聚合入口" else ""),
+                        Text(shown.size.toString() + " 个" +
+                            (if (ModelCatalog.isAggregator(g.p)) " · 聚合" else "") +
+                            (if (g.source == "接口拉取") " · 已拉取" else ""),
                             color = DT.Tertiary, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 1)
                         Spacer(Modifier.width(7.dp))
                         Text(if (isCollapsed) "展开 ›" else "收起 ⌄",
