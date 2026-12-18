@@ -197,7 +197,7 @@ fun ProcessCard(
                 spotColor = FusionMotion.Violet.copy(alpha = 0.25f))
             .clip(RoundedCornerShape(24.dp)).background(FusionMotion.CardDark)
             .border(1.dp, FusionMotion.CardDarkStroke, RoundedCornerShape(24.dp))
-            .padding(horizontal = 18.dp, vertical = 16.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
             .semantics { contentDescription = "任务过程卡：" + title + "，" + currentStep }
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -220,15 +220,15 @@ fun ProcessCard(
             enter = expandVertically(FusionMotion.springSpec()) + fadeIn(tween(220)),
             exit = shrinkVertically(FusionMotion.springSpec()) + fadeOut(tween(160))) {
             Column {
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(10.dp))
                 Text("当前任务", color = FusionMotion.DarkMuted, fontSize = 12.sp)
-                Text(title, color = FusionMotion.DarkText, fontSize = 19.sp, lineHeight = 25.sp,
+                Text(title, color = FusionMotion.DarkText, fontSize = 18.sp, lineHeight = 23.sp,
                     fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
                 Text("当前步骤", color = FusionMotion.DarkMuted, fontSize = 12.sp)
                 Text(currentStep, color = FusionMotion.DarkText, fontSize = 16.sp, lineHeight = 22.sp)
                 if (steps.isNotEmpty()) {
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text("最近步骤", color = FusionMotion.DarkMuted, fontSize = 12.sp)
                     Spacer(Modifier.height(6.dp))
                     steps.takeLast(4).forEach { s ->
@@ -274,7 +274,7 @@ fun SlideToast(text: String, show: Boolean) {
             contentAlignment = Alignment.Center) {
             Row(
                 Modifier.shadow(10.dp, RoundedCornerShape(50))
-                    .clip(RoundedCornerShape(50)).background(Color(0xFFDFF3E2))
+                    .clip(RoundedCornerShape(50)).background(Color(0xFF1E3A2A)).border(1.dp, Color(0xFF2DBA5A).copy(alpha=0.5f), RoundedCornerShape(50))
                     .padding(horizontal = 16.dp, vertical = 10.dp)
                     .semantics { contentDescription = "提示：" + text },
                 verticalAlignment = Alignment.CenterVertically
@@ -290,7 +290,7 @@ fun SlideToast(text: String, show: Boolean) {
                     }
                 }
                 Spacer(Modifier.width(9.dp))
-                Text(text, color = Color(0xFF173D24), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(text, color = Color(0xFFB9F5CB), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

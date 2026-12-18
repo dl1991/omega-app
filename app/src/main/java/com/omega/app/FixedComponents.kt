@@ -40,13 +40,13 @@ import androidx.compose.ui.unit.sp
  * 高密度卡片、精致彩色图标徽章。子页只填内容，不再各画一套。
  */
 object FixedAssets {
-    val Cream = Color(0xFFFFFFFF)
-    val CreamDeep = Color(0xFFF3EEE4)
-    val Sky = Color(0xFFF3EEE4)
+    val Cream = DT.Card
+    val CreamDeep = DT.Fill
+    val Sky = DT.Fill
     val SkyDeep = Color(0xFFEAE2D4)
     val CardRadius = 18.dp
     val HeroBrush = Brush.linearGradient(
-        listOf(Color.White, Color.White, Color.White)
+        listOf(DT.Card, DT.Card, DT.Card)
     )
     val PrimaryBrush = Brush.horizontalGradient(listOf(Color(0xFF111111), Color(0xFF111111)))
     val FrostBrush = Brush.linearGradient(
@@ -54,11 +54,11 @@ object FixedAssets {
     )
     /** 彩色图标徽章渐变：蓝 / 绿 / 橙 / 紫 / 粉。 */
     val BadgeBrushes = listOf(
-        Brush.linearGradient(listOf(Color(0xFFF3EEE4), Color(0xFFF3EEE4))),
-        Brush.linearGradient(listOf(Color(0xFFF3EEE4), Color(0xFFF3EEE4))),
-        Brush.linearGradient(listOf(Color(0xFFF3EEE4), Color(0xFFF3EEE4))),
-        Brush.linearGradient(listOf(Color(0xFFF3EEE4), Color(0xFFF3EEE4))),
-        Brush.linearGradient(listOf(Color(0xFFF3EEE4), Color(0xFFF3EEE4)))
+        Brush.linearGradient(listOf(DT.Fill, DT.Fill)),
+        Brush.linearGradient(listOf(DT.Fill, DT.Fill)),
+        Brush.linearGradient(listOf(DT.Fill, DT.Fill)),
+        Brush.linearGradient(listOf(DT.Fill, DT.Fill)),
+        Brush.linearGradient(listOf(DT.Fill, DT.Fill))
     )
 }
 
@@ -76,8 +76,8 @@ fun bunAssetFor(title: String): Int = when {
 fun BunAvatar(sizeDp: Int = 40, radiusDp: Int = 14) {
     Box(
         Modifier.size(sizeDp.dp).clip(CircleShape)
-            .background(Brush.radialGradient(listOf(Color(0xFFFFF6E8), Color(0xFFF3E7D3))))
-            .border(1.dp, Color(0xFFF0E4CF), CircleShape)
+            .background(Brush.radialGradient(listOf(Color(0xFF3A3358), Color(0xFF232033))))
+            .border(1.dp, Color(0xFF8B7CF6), CircleShape)
             .semantics { contentDescription = "Omega 包子头像" },
         contentAlignment = Alignment.Center
     ) {
@@ -93,7 +93,7 @@ fun BunAvatar(sizeDp: Int = 40, radiusDp: Int = 14) {
 @Composable
 fun BunHero(title: String, sizeDp: Int = 72) {
     Box(Modifier.size(sizeDp.dp).clip(CircleShape)
-        .background(Brush.radialGradient(listOf(Color(0xFFFFF6E8), Color(0xFFF3E7D3))))
+        .background(Brush.radialGradient(listOf(Color(0xFF3A3358), Color(0xFF232033))))
         .semantics { contentDescription = "Omega 包子大图" }, contentAlignment = Alignment.Center) {
         BunAvatar(sizeDp)
     }
@@ -103,7 +103,7 @@ fun BunHero(title: String, sizeDp: Int = 72) {
 fun Modifier.commercialCard(radius: Int = DT.CardRadius): Modifier = this
     .shadow(DT.CardShadow, RoundedCornerShape(radius.dp), ambientColor = Color(0xFFB08A4F).copy(alpha = 0.10f), spotColor = Color(0xFFB08A4F).copy(alpha = 0.10f))
     .clip(RoundedCornerShape(radius.dp))
-    .background(Color.White)
+    .background(DT.Card)
     .border(1.dp, DT.Stroke, RoundedCornerShape(radius.dp))
 
 /** 页头（B极简令牌版）：大标题 28 粗 + 副题，每页自有，不再全局小顶栏。 */
@@ -139,7 +139,7 @@ fun StatRow(stats: List<Triple<String, String, String>>) {
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(28.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFFF3EEE4)),
+                    Box(Modifier.size(28.dp).clip(RoundedCornerShape(9.dp)).background(DT.Fill),
                         contentAlignment = Alignment.Center
                     ) { OmegaIcon(kinds[i % 3], OmegaTokens.Ink, 15) }
                     Spacer(Modifier.width(6.dp))
@@ -162,7 +162,7 @@ fun FrostedModelBlock(provider: String, model: String, status: String, ok: Boole
         true -> DT.Success; false -> DT.Danger; else -> Color(0xFFA87A3F)
     }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.72f)).border(1.dp, DT.Stroke, RoundedCornerShape(50))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(DT.Card.copy(alpha = 0.72f)).border(1.dp, DT.Stroke, RoundedCornerShape(50))
             .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -184,39 +184,44 @@ fun FrostedModelBlock(provider: String, model: String, status: String, ok: Boole
     }
 }
 
-/** 固定底部五页（B极简）：白底发丝线，细线图标，选中米灰胶囊+黑点。 */
+/** 固定底部四页（旧 omega 照旧）：深色胶囊底栏，对话/任务/设备/我的，选中紫胶囊发光。 */
 @Composable
 fun FixedBottomNav(tab: Int, onTab: (Int) -> Unit) {
     val tabs = listOf(
-        Triple("对话", OmegaIconKind.Chat, 0), Triple("事项", OmegaIconKind.Tasks, 1),
-        Triple("文件", OmegaIconKind.Files, 2), Triple("信息茧房", OmegaIconKind.Cocoon, 3),
-        Triple("我的", OmegaIconKind.Mine, 4))
-    Column(Modifier.fillMaxWidth().background(Color(0xFFFCF9F3)).navigationBarsPadding()) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(DT.Divider))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+        Triple("对话", OmegaIconKind.Chat, 0), Triple("任务", OmegaIconKind.Tasks, 1),
+        Triple("设备", OmegaIconKind.Device, 2), Triple("我的", OmegaIconKind.Mine, 3))
+    Column(Modifier.fillMaxWidth().background(DT.Bg).navigationBarsPadding()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
+            .shadow(12.dp, RoundedCornerShape(50), ambientColor = Color(0xFF8B7CF6).copy(alpha = 0.35f),
+                spotColor = Color(0xFF8B7CF6).copy(alpha = 0.35f))
+            .clip(RoundedCornerShape(50)).background(Color(0xFF171526))
+            .border(1.dp, DT.Stroke, RoundedCornerShape(50))
+            .padding(horizontal = 6.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceEvenly) {
             tabs.forEach { (label, kind, idx) ->
                 val on = tab == idx
-                // Hermes 选中弹簧：胶囊色渐变加图标轻弹
-                val pill by animateColorAsState(if (on) DT.Selected else Color.Transparent,
+                // Hermes 选中发光：紫胶囊渐变 + 图标弹簧轻弹 + 外发光
+                val pill by animateColorAsState(if (on) Color(0xFF3A3358) else Color.Transparent,
                     FusionMotion.springSpec(), label = "navPill")
-                val iconScale by animateFloatAsState(if (on) 1.12f else 1f,
+                val iconScale by animateFloatAsState(if (on) 1.14f else 1f,
                     FusionMotion.PressSpring, label = "navIcon")
                 Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
-                        .background(pill)
-                        .clickable { onTab(idx) }.padding(vertical = 4.dp)
+                    Modifier.weight(1f)
+                        .shadow(if (on) 10.dp else 0.dp, RoundedCornerShape(50),
+                            ambientColor = Color(0xFF8B7CF6).copy(alpha = 0.55f),
+                            spotColor = Color(0xFF8B7CF6).copy(alpha = 0.55f))
+                        .clip(RoundedCornerShape(50)).background(pill)
+                        .border(1.dp, if (on) Color(0xFF8B7CF6).copy(alpha = 0.6f) else Color.Transparent, RoundedCornerShape(50))
+                        .pressScale { onTab(idx) }.padding(vertical = 6.dp)
                         .semantics { contentDescription = label + "页" },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(Modifier.scale(iconScale)) {
-                        OmegaIcon(kind, if (on) DT.Ink else DT.Secondary, DT.NavIcon)
+                        OmegaIcon(kind, if (on) Color.White else DT.Secondary, DT.NavIcon)
                     }
-                    Text(label, color = if (on) DT.Ink else DT.Secondary,
+                    Text(label, color = if (on) Color.White else DT.Secondary,
                         fontSize = DT.NavLabel, lineHeight = DT.NavLabelLine,
                         fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
-                    Box(Modifier.size(3.dp).clip(CircleShape)
-                        .background(if (on) OmegaTokens.Ink else Color.Transparent))
                 }
             }
         }

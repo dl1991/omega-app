@@ -174,7 +174,7 @@ fun EmptyState(
     onAction: (() -> Unit)? = null
 ) {
     Column(
-        Modifier.fillMaxWidth().commercialCard().background(Color.White)
+        Modifier.fillMaxWidth().commercialCard().background(DT.Card)
             .padding(horizontal = 20.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -193,7 +193,7 @@ fun EmptyState(
 fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     Box(
         modifier.heightIn(min = 42.dp).clip(RoundedCornerShape(50))
-            .background(if (enabled) OmegaTokens.Ink else OmegaTokens.Muted.copy(alpha = 0.5f))
+            .background(if (enabled) Color(0xFF8B7CF6) else OmegaTokens.Muted.copy(alpha = 0.5f))
             .clickable(enabled = enabled) { onClick() }
             .padding(horizontal = 18.dp, vertical = 10.dp)
             .semantics { contentDescription = text },
@@ -204,7 +204,7 @@ fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean 
 @Composable
 fun SecondaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        modifier.heightIn(min = 42.dp).clip(RoundedCornerShape(50)).background(Color.White)
+        modifier.heightIn(min = 42.dp).clip(RoundedCornerShape(50)).background(DT.Card)
             .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(50))
             .clickable { onClick() }.padding(horizontal = 18.dp, vertical = 10.dp)
             .semantics { contentDescription = text },
@@ -316,7 +316,7 @@ fun OmegaSwitch(
         Box(
             Modifier.offset(x = knobX).size(22.dp)
                 .shadow(3.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.18f))
-                .clip(CircleShape).background(Color.White)
+                .clip(CircleShape).background(DT.Card)
         )
     }
 }

@@ -49,7 +49,7 @@ import java.util.Locale
 @Composable
 fun CircleIconBtn(kind: OmegaIconKind, desc: String, dot: Boolean = false, onClick: () -> Unit) {
     Box(
-        Modifier.size(38.dp).clip(CircleShape).background(Color.White)
+        Modifier.size(38.dp).clip(CircleShape).background(DT.Card)
             .border(1.dp, DT.Stroke, CircleShape).clickable { onClick() }
             .semantics { contentDescription = desc },
         contentAlignment = Alignment.Center
@@ -305,7 +305,7 @@ fun TasksScreenB(vm: MainViewModel) {
                         ) {
                             Box(
                                 Modifier.size(22.dp).clip(CircleShape)
-                                    .background(if (step.done) DT.Ink else Color.White)
+                                    .background(if (step.done) Color(0xFF8B7CF6) else DT.Card)
                                     .border(1.5.dp, if (step.done) DT.Ink else DT.Tertiary, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) { if (step.done) OmegaIcon(OmegaIconKind.Check, Color.White, 13) }
@@ -611,7 +611,7 @@ fun CocoonScreenB(vm: MainViewModel, onGoChat: () -> Unit) {
                 .padding(DT.CardPad)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.clip(RoundedCornerShape(6.dp)).background(Color.White)
+                Box(Modifier.clip(RoundedCornerShape(6.dp)).background(DT.Card)
                     .padding(horizontal = 7.dp, vertical = 2.dp)) {
                     Text("☀ 晨间小报", color = DT.Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }

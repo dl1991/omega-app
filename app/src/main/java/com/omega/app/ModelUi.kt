@@ -52,7 +52,7 @@ import java.util.Locale
  * 接口不返回上下文与价格，显示「—」不编造；调用次数用本地记账。
  */
 
-private val Cream = Color(0xFFFFFFFF)
+private val Cream = DT.Card
 private val CreamStroke = Color(0xFFEAE2D4)
 private val Amber = Color(0xFFA87A3F)
 private val Navy = Color(0xFF111111)
@@ -83,13 +83,13 @@ private fun MetaTag(text: String) {
 @Composable
 private fun ProviderAvatar(name: String, active: Boolean = false, sizeDp: Int = 46) {
     val tints = listOf(
-        Color(0xFFFFFFFF) to Color(0xFF1A1714), Color(0xFFFFFFFF) to Color(0xFFA87A3F),
-        Color(0xFFF1F3EC) to Color(0xFF5F7A5E), Color(0xFFFFFFFF) to Color(0xFF6B6257),
-        Color(0xFFFFFFFF) to Color(0xFFB4553F), Color(0xFFFBF8F2) to Color(0xFF8A6A3F))
+        DT.Card to Color(0xFF1A1714), DT.Card to Color(0xFFA87A3F),
+        Color(0xFFF1F3EC) to Color(0xFF5F7A5E), DT.Card to Color(0xFF6B6257),
+        DT.Card to Color(0xFFB4553F), Color(0xFFFBF8F2) to Color(0xFF8A6A3F))
     val (bg, fg) = tints[(name.hashCode().mod(tints.size))]
     Box(Modifier.size(sizeDp.dp).clip(RoundedCornerShape((sizeDp * 0.32f).dp))
         .background(if (active) Brush.linearGradient(listOf(Navy, OmegaTokens.Accent))
-            else Brush.linearGradient(listOf(bg, Color.White)))
+            else Brush.linearGradient(listOf(bg, DT.Card)))
         .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape((sizeDp * 0.32f).dp)),
         contentAlignment = Alignment.Center) {
         Text(ModelCatalog.initials(name), color = if (active) Color.White else fg,
@@ -282,7 +282,7 @@ fun ModelScreen(vm: MainViewModel) {
                 }
                 // 当前使用浅蓝渐变大卡
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                    .background(Color.White)
+                    .background(DT.Card)
                     .border(1.dp, OmegaTokens.Stroke, RoundedCornerShape(18.dp))
                     .padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -659,7 +659,7 @@ fun ModelScreen(vm: MainViewModel) {
             else -> {
                 // 智能路由奶油暖色卡
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                    .background(Brush.linearGradient(listOf(Cream, Color(0xFFF3EEE4))))
+                    .background(Brush.linearGradient(listOf(Cream, DT.Fill)))
                     .border(1.dp, CreamStroke, RoundedCornerShape(20.dp)).padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {

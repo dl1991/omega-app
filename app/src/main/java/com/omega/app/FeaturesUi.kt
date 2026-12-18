@@ -228,7 +228,7 @@ fun ScheduleScreen(vm: MainViewModel) {
         val nextTask = tasks.filter { it.atMillis > System.currentTimeMillis() }
             .minByOrNull { it.atMillis }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFFFFFFF), Color(0xFFF3EEE4), Color(0xFFF3EEE4))))
+            .background(Brush.linearGradient(listOf(DT.Card, DT.Fill, DT.Fill)))
             .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(24.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -358,7 +358,7 @@ fun MailScreen(vm: MainViewModel) {
         GroupTitle("取码结果")
         // 验证码大字等宽卡（设计稿）：只显示真取到的码，没取到显示 —
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFF3EEE4), Color(0xFFFFFFFF), Color(0xFFFFFFFF))))
+            .background(Brush.linearGradient(listOf(DT.Fill, DT.Card, DT.Card)))
             .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(24.dp))
             .padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

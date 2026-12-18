@@ -95,12 +95,12 @@ fun PluginHostScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             Triple("运行中", "${plugins.count { it.enabled }} 个", "启停正常"),
             Triple("已熔断", "${plugins.count { !it.enabled && it.failures > 0 }} 个", "风险已隔离")))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFF3EEE4), Color(0xFFFFFFFF), Color(0xFFFFFFFF))))
+            .background(Brush.linearGradient(listOf(DT.Fill, DT.Card, DT.Card)))
             .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(24.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.75f))
+                Box(Modifier.clip(RoundedCornerShape(50)).background(DT.Card.copy(alpha = 0.75f))
                     .padding(horizontal = 9.dp, vertical = 3.dp)) {
                     Text("热门装备包", color = OmegaTokens.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }

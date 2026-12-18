@@ -6,26 +6,26 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * 设计令牌单一来源（2.12.0 暖调：照设计稿暖奶油象牙底）。
+ * 设计令牌单一来源（2.12.0 旧 omega 深色星空紫调）。
  * 背景暖象牙、卡片纯白、描边暖灰、选中米灰、主按钮黑、金棕只点缀。
  * 全 App 颜色/字阶/间距/圆角只从这里取。
  */
 object DT {
-    val Bg = Color(0xFFFAF7F1)
-    val Card = Color(0xFFFFFFFF)
-    val Ink = Color(0xFF211D17)
-    val Secondary = Color(0xFF9A9184)
-    val Tertiary = Color(0xFFC9BFA9)
-    val Fill = Color(0xFFF3EEE4)
-    val FillSoft = Color(0xFFF6F1E7)
-    val Selected = Color(0xFFEFE9DE)
-    val UserBubble = Color(0xFFF1EBDF)
-    val Stroke = Color(0xFFEAE2D4)
-    val Divider = Color(0xFFF0E9DB)
-    val Gold = Color(0xFFB08A4F)
-    val Danger = Color(0xFFB4553F)
-    val Success = Color(0xFF5F7A5E)
-    val Serif = FontFamily.Serif
+    val Bg = Color(0xFF0B0D1A)
+    val Card = Color(0xFF1E1C2E)
+    val Ink = Color(0xFFF2F0FA)
+    val Secondary = Color(0xFFA49EC4)
+    val Tertiary = Color(0xFF7A739E)
+    val Fill = Color(0xFF2A2739)
+    val FillSoft = Color(0xFF232033)
+    val Selected = Color(0xFF3A3358)
+    val UserBubble = Color(0xFF8B7CF6)
+    val Stroke = Color(0xFF34304A)
+    val Divider = Color(0xFF2A2739)
+    val Gold = Color(0xFFB9AEFF)
+    val Danger = Color(0xFFFF6B5E)
+    val Success = Color(0xFF4ADE80)
+    val Serif = FontFamily.SansSerif
 
     val PageTitle = 26.sp; val PageTitleLine = 32.sp
     val ProfileName = 21.sp; val ProfileNameLine = 26.sp
