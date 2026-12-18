@@ -483,7 +483,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     result.contains("打不开") || result.contains("没找到") || result.contains("未开启")
                 _taskState.value = _taskState.value.copy(
                     running = false, currentStep = if (failed) "没跑通，看回复" else "完成",
-                    steps = listOf(
+                    steps = if (failed) listOf(
+                        TaskStepState("收到任务", true, "0 秒"),
+                        TaskStepState(tool, false, ""),
+                        TaskStepState("回复主人", false, ""),
+                    ) else listOf(
                         TaskStepState("收到任务", true, "0 秒"),
                         TaskStepState(tool, true, "$sec 秒"),
                         TaskStepState("回复主人", true, "$sec 秒"),
@@ -495,8 +499,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val sec = ((System.currentTimeMillis() - startedAt) / 1000).coerceAtLeast(0)
                 _taskState.value = _taskState.value.copy(
                     running = false, currentStep = "没跑通",
-                    steps = _taskState.value.steps.map {
-                        if (it.done) it else it.copy(done = true, seconds = "$sec 秒") },
+                    steps = _taskState.value.steps, // 失败步保持未完成，进度不造假
                     finishedNote = "")
                 say(role, "没跑通：${e.message ?: e.javaClass.simpleName}")
             } finally {
