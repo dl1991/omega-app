@@ -441,10 +441,10 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(
                         when { busy -> DT.Gold; gatewayOk == true -> DT.Success; gatewayOk == false -> DT.Danger; else -> DT.Tertiary }))
                     Spacer(Modifier.width(6.dp))
-                    Text(vm.model + " ⌄", color = DT.Secondary, fontSize = 13.sp, maxLines = 1,
+                    Text(vm.providerName + " · " + vm.model + when (gatewayOk) { false -> " · 未连通"; true -> " · 已连通"; else -> "" } + " ⌄",
+                        color = if (gatewayOk == false) DT.Danger else DT.Secondary, fontSize = 12.sp, maxLines = 1,
                         modifier = Modifier.clickable { onGoModel() }.semantics { contentDescription = "去模型页" })
                 }
-                Text(vm.providerName + " · " + vm.model, color = DT.Tertiary, fontSize = 11.sp, maxLines = 1)
             }
             BreathingBun(34, active = busy)
             Box(Modifier.size(42.dp).pressScale { showPlus = !showPlus }
@@ -455,10 +455,6 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
             }
         }
         SlideToast(toastText, toastText.isNotBlank())
-        if (gatewayOk == false && !busy)
-            Text("未连通 · 去模型页 ›", color = DT.Danger, fontSize = 12.sp,
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp)
-                    .clickable { onGoModel() }.semantics { contentDescription = "去模型页" })
         LazyColumn(state = listState, modifier = Modifier.weight(1f), contentPadding = PaddingValues(top = 6.dp, bottom = 6.dp)) {
             items(messages) { m ->
                 val mine = m.who == "主人"
@@ -553,23 +549,23 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
             }
         }
         // 快捷胶囊带小图标（设计稿）
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+        Row(Modifier.fillMaxWidth()
             .padding(horizontal = DT.PagePad, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             listOf(
                 Triple(OmegaIconKind.Spark, "今日日程") { vm.send("简报") },
-                Triple(OmegaIconKind.Lesson, "帮我写周报") { input = "帮我写周报" },
-                Triple(OmegaIconKind.Clock, "稍后提醒我") { input = "提醒我 " },
+                Triple(OmegaIconKind.Lesson, "写周报") { input = "帮我写周报" },
+                Triple(OmegaIconKind.Clock, "提醒我") { input = "提醒我 " },
                 Triple(OmegaIconKind.Files, "总结文件") { input = "总结文件：" }
             ).forEach { (kind, label, act) ->
                 Row(Modifier.clip(RoundedCornerShape(50)).background(DT.Card)
                     .border(1.dp, DT.Stroke, RoundedCornerShape(50))
-                    .pressScale { act() }.padding(horizontal = 13.dp, vertical = 8.dp)
+                    .pressScale { act() }.padding(horizontal = 10.dp, vertical = 8.dp)
                     .semantics { contentDescription = "快捷：" + label },
                     verticalAlignment = Alignment.CenterVertically) {
                     OmegaIcon(kind, DT.Ink, 16)
                     Spacer(Modifier.width(6.dp))
-                    Text(label, color = DT.Ink, fontSize = 13.sp, lineHeight = 17.sp)
+                    Text(label, color = DT.Ink, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1)
                 }
             }
         }
@@ -584,7 +580,7 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
                 contentAlignment = Alignment.Center) { OmegaIcon(OmegaIconKind.Plus, DT.Ink, 20) }
             Spacer(Modifier.width(10.dp))
             Box(Modifier.weight(1f)) {
-                if (input.isEmpty()) Text("长按回复的任意位置，可全选并复制", color = DT.Tertiary, fontSize = 14.sp, maxLines = 1)
+                if (input.isEmpty()) Text("发消息…", color = DT.Tertiary, fontSize = 14.sp, maxLines = 1)
                 BasicTextField(value = input, onValueChange = { input = it }, singleLine = false,
                     textStyle = TextStyle(color = DT.Ink, fontSize = 15.sp, lineHeight = 20.sp),
                     modifier = Modifier.fillMaxWidth().heightIn(max = 96.dp).semantics { contentDescription = "输入框" })
@@ -601,11 +597,6 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
                 if (busy) Box(Modifier.size(16.dp).clip(RoundedCornerShape(3.dp)).background(Color.White))
                 else OmegaIcon(OmegaIconKind.ArrowUp, Color.White, 21)
             }
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = DT.PagePad, vertical = 2.dp)) {
-            Text("Omega AI · 内容由白团子生成", color = DT.Tertiary, fontSize = 11.sp, modifier = Modifier.weight(1f))
-            Text("会话 ${sessions.size}", color = DT.Tertiary, fontSize = 11.sp,
-                modifier = Modifier.clickable { showSessions = true }.semantics { contentDescription = "会话列表" })
         }
         Spacer(Modifier.height(6.dp))
     }
@@ -839,7 +830,7 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OmegaIcon(OmegaIconKind.Back, OmegaTokens.Ink, 18)
                         Spacer(Modifier.width(4.dp))
-                        Text("我的", color = OmegaTokens.Ink, fontSize = 14.sp)
+                        Text(if (section == "手脚操控") "设备" else "我的", color = OmegaTokens.Ink, fontSize = 14.sp)
                     }
                 }
                 Spacer(Modifier.width(10.dp))
@@ -923,6 +914,8 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
         ),
     )
     val sessions by vm.sessions.collectAsState()
+    val gatewayOk by vm.gatewayOk.collectAsState()
+    LaunchedEffect(Unit) { vm.checkGateway() }
     val pluginCount = remember { vm.pluginStore.list().size }
     val skillCount = remember { vm.skillStore.list().count { it.enabled } }
     // B 稿我的页：大标题+齿轮 / 大头像资料头 / 统计三格 / 模型沙箱插件技能卡 / 系统卡 / 其余分组 / 版本页脚
@@ -940,7 +933,7 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text("白团子", color = DT.Ink, fontSize = DT.ProfileName,
                         lineHeight = DT.ProfileNameLine, fontWeight = FontWeight.SemiBold)
-                    Text("当前模型 ${vm.model}", color = DT.Secondary, fontSize = 12.sp, lineHeight = 17.sp, maxLines = 1)
+                    Text("当前模型 ${vm.model}" + when (gatewayOk) { false -> " · 未连通"; true -> " · 已连通"; else -> " · 检查中" }, color = if (gatewayOk == false) DT.Danger else DT.Secondary, fontSize = 12.sp, lineHeight = 17.sp, maxLines = 1)
                     Text("一只小包子，慢慢变强中。", color = DT.Secondary, fontSize = 13.sp, lineHeight = 18.sp)
                 }
                 Text("›", color = DT.Tertiary, fontSize = 20.sp)
@@ -953,7 +946,7 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             ))
             Spacer(Modifier.height(16.dp))
             GroupCard {
-                EntryRow(OmegaIconKind.Model, "模型", "当前使用 ${vm.model} · ${vm.providerName}") { section = "模型与供应商" }
+                EntryRow(OmegaIconKind.Model, "模型", "当前使用 ${vm.model} · ${vm.providerName}", status = when (gatewayOk) { false -> "未连通"; true -> "已连通"; else -> "检查中" }) { section = "模型与供应商" }
                 EntryRow(OmegaIconKind.Sandbox, "沙箱", "隔离运行 · Alpine 终端") { section = "沙箱终端" }
                 EntryRow(OmegaIconKind.Plugin, "插件", "已安装 $pluginCount 个") { section = "插件宿主与技能" }
                 EntryRow(OmegaIconKind.Skill, "技能", "已启用 $skillCount 个") { section = "技能与进化" }
@@ -983,7 +976,7 @@ fun MineScreen(vm: MainViewModel, onGoChat: () -> Unit) {
         item {
             Spacer(Modifier.height(26.dp))
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Omega v2.14.2", color = DT.Secondary, fontSize = 12.sp)
+                Text("Omega v2.14.3", color = DT.Secondary, fontSize = 12.sp)
                 Text("让每一次对话更简单", color = DT.Tertiary, fontSize = 11.sp)
             }
             Spacer(Modifier.height(24.dp))
@@ -1016,7 +1009,7 @@ fun HandsScreen(vm: MainViewModel, onGoChat: () -> Unit) {
         if (target.isBlank()) { note = "先在上面填要$action 的文字、应用名或网址。"; return false }
         return true
     }
-    FeaturePage("手脚", "先在系统无障碍里打开 Omega 手脚，才能读屏点按") {
+    FeaturePage("读屏点按", "先在系统无障碍里打开 Omega 手脚，才能读屏点按") {
         SectionCard("目标", "点击、输入、打开应用、网页抓取共用", OmegaIconKind.Click) {
             OmegaTextField(target, { target = it }, "文字、应用名或网址")
             NoteBar(note, isError = note.isNotEmpty())
