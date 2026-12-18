@@ -498,7 +498,7 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
                         modifier = Modifier.padding(start = if (mine) 0.dp else 41.dp, top = 4.dp))
                 }
             }
-            if (busy && taskState.title.isNotBlank()) item {
+            if (taskState.title.isNotBlank()) item {
                 ProcessCard(
                     title = taskState.title,
                     currentStep = taskState.currentStep,

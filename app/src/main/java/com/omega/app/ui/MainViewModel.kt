@@ -479,14 +479,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 say(role, result)
                 repo.event("task", "完成：$text")
                 val sec = ((System.currentTimeMillis() - startedAt) / 1000).coerceAtLeast(0)
+                val failed = result.contains("连不上") || result.contains("没跑通") ||
+                    result.contains("打不开") || result.contains("没找到") || result.contains("未开启")
                 _taskState.value = _taskState.value.copy(
-                    running = false, currentStep = "完成",
+                    running = false, currentStep = if (failed) "没跑通，看回复" else "完成",
                     steps = listOf(
                         TaskStepState("收到任务", true, "0 秒"),
                         TaskStepState(tool, true, "$sec 秒"),
                         TaskStepState("回复主人", true, "$sec 秒"),
                     ),
-                    finishedNote = "完成 · 用时 $sec 秒")
+                    finishedNote = if (failed) "" else "完成 · 用时 $sec 秒")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

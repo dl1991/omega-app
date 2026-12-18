@@ -182,7 +182,9 @@ fun ProcessCard(
     var expanded by remember { mutableStateOf(true) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(running, startedAt) {
-        while (running) { now = System.currentTimeMillis(); delay(500) }
+        now = System.currentTimeMillis()
+        while (running) { delay(500); now = System.currentTimeMillis() }
+        now = System.currentTimeMillis()
     }
     val elapsedSec = ((now - startedAt).coerceAtLeast(0) / 1000)
     val elapsed = if (elapsedSec >= 60) "${elapsedSec / 60} 分 ${elapsedSec % 60} 秒" else "$elapsedSec 秒"
