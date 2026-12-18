@@ -44,7 +44,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 2.15.1 模型供应商样板页（主人确认只读借 stringers 设计/动效规则翻译，不装不运行其代码）：
+ * 2.15.2 模型供应商样板页（主人确认只读借 stringers 设计/动效规则翻译，不装不运行其代码）：
  * 密度层级留白照真实 App：第一屏只做当前供应商与模型、是否连通、拉取/测试；
  * 供应商按本机/免费/官方/自定义分组，正在使用置顶，一行说清名称/分组/Key 状态/默认模型/调用次数，
  * 点开才进详情改地址/Key/协议；Magpie 只当聚合入口，模型按子供应商（来源前缀）分子组，
@@ -348,15 +348,15 @@ fun ModelScreen(vm: MainViewModel) {
                                                 " · 默认 " + p.defaultModel.ifBlank { "待拉取后选" } +
                                                 " · 调用 " + ModelCatalog.formatCount(counts[p.name] ?: 0) + " 次",
                                                 color = DT.Secondary, fontSize = 12.sp, lineHeight = 16.sp,
-                                                maxLines = 1)
+                                                maxLines = 2)
                                         }
                                         Spacer(Modifier.width(8.dp))
                                         when {
-                                            p.auth == "none" -> TagPill("免 Key", OmegaTokens.Mint,
+                                            p.auth == "none" -> TagPill("免Key", OmegaTokens.Mint,
                                                 OmegaTokens.Mint.copy(alpha = 0.10f))
-                                            vm.hasKey(p.name) -> TagPill("Key 已填", OmegaTokens.Mint,
+                                            vm.hasKey(p.name) -> TagPill("已填", OmegaTokens.Mint,
                                                 OmegaTokens.Mint.copy(alpha = 0.10f))
-                                            else -> TagPill("Key 未填", Amber, Amber.copy(alpha = 0.12f))
+                                            else -> TagPill("未填", Amber, Amber.copy(alpha = 0.12f))
                                         }
                                         Spacer(Modifier.width(4.dp))
                                         Text(if (expanded) "⌄" else "›", color = DT.Tertiary, fontSize = 18.sp)
