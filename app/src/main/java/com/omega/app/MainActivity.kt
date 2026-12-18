@@ -441,7 +441,7 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(
                         when { busy -> DT.Gold; gatewayOk == true -> DT.Success; gatewayOk == false -> DT.Danger; else -> DT.Tertiary }))
                     Spacer(Modifier.width(6.dp))
-                    Text(vm.providerName + " · " + vm.model + when (gatewayOk) { false -> " · 未连通"; true -> " · 已连通"; else -> "" } + " ⌄",
+                    Text(vm.providerName.substringBefore(" ") + " · " + vm.model + when (gatewayOk) { false -> " · 未连通"; true -> " · 已连通"; else -> "" } + " ⌄",
                         color = if (gatewayOk == false) DT.Danger else DT.Secondary, fontSize = 12.sp, maxLines = 1,
                         modifier = Modifier.clickable { onGoModel() }.semantics { contentDescription = "去模型页" })
                 }
@@ -553,10 +553,10 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
             .padding(horizontal = DT.PagePad, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             listOf(
-                Triple(OmegaIconKind.Spark, "今日日程") { vm.send("简报") },
-                Triple(OmegaIconKind.Lesson, "写周报") { input = "帮我写周报" },
-                Triple(OmegaIconKind.Clock, "提醒我") { input = "提醒我 " },
-                Triple(OmegaIconKind.Files, "总结文件") { input = "总结文件：" }
+                Triple(OmegaIconKind.Spark, "今日") { vm.send("简报") },
+                Triple(OmegaIconKind.Lesson, "周报") { input = "帮我写周报" },
+                Triple(OmegaIconKind.Clock, "提醒") { input = "提醒我 " },
+                Triple(OmegaIconKind.Files, "总结") { input = "总结文件：" }
             ).forEach { (kind, label, act) ->
                 Row(Modifier.clip(RoundedCornerShape(50)).background(DT.Card)
                     .border(1.dp, DT.Stroke, RoundedCornerShape(50))
