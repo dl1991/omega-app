@@ -353,12 +353,22 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
             bottomBar = { FixedBottomNav(tab) { if (it == 4) vm.pendingSection = "菜单"; tab = it } }
         ) { padding ->
             Column(Modifier.padding(padding).fillMaxSize()) {
-                when (tab) {
-                    0 -> ChatScreen(vm) { vm.pendingSection = "模型与供应商"; tab = 4 }
-                    1 -> TasksScreenB(vm)
-                    2 -> FilesScreenB(vm)
-                    3 -> CocoonScreenB(vm) { tab = 0 }
-                    else -> MineScreen(vm) { tab = 0 }
+                // Hermes 切页：淡入上移弹簧，不硬切
+                androidx.compose.animation.AnimatedContent(
+                    targetState = tab, label = "page",
+                    transitionSpec = {
+                        (androidx.compose.animation.fadeIn(tween(240)) +
+                            androidx.compose.animation.slideInVertically(FusionMotion.springSpec()) { it / 24 })
+                            .togetherWith(androidx.compose.animation.fadeOut(tween(140)))
+                    }
+                ) { t ->
+                    when (t) {
+                        0 -> ChatScreen(vm) { vm.pendingSection = "模型与供应商"; tab = 4 }
+                        1 -> TasksScreenB(vm)
+                        2 -> FilesScreenB(vm)
+                        3 -> CocoonScreenB(vm) { tab = 0 }
+                        else -> MineScreen(vm) { tab = 0 }
+                    }
                 }
             }
         }
@@ -382,6 +392,15 @@ fun OmegaApp(vm: MainViewModel = viewModel()) {
 fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
     val messages by vm.messages.collectAsState()
     val busy by vm.busy.collectAsState()
+    val taskState by vm.taskState.collectAsState()
+    var toastText by remember { mutableStateOf("") }
+    LaunchedEffect(taskState.finishedNote, taskState.startedAt) {
+        if (taskState.finishedNote.isNotBlank()) {
+            toastText = taskState.finishedNote
+            kotlinx.coroutines.delay(2400)
+            toastText = ""
+        }
+    }
     val gatewayOk by vm.gatewayOk.collectAsState()
     LaunchedEffect(Unit) { vm.checkGateway() }
     var input by remember { mutableStateOf("") }
@@ -420,8 +439,9 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
             CircleIconBtn(OmegaIconKind.More, "更多") { showPlus = !showPlus }
         }
         // 身份行：奶油包子大头像 + 白团子 + Omega 小标签 + 在线副题 + 新会话
-        Row(Modifier.padding(start = DT.PagePad, end = DT.PagePad, top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            BunAvatar(64)
+        SlideToast(toastText, toastText.isNotBlank())
+        Row(Modifier.padding(start = DT.PagePad, end = DT.PagePad, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            BreathingBun(56, active = busy)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -477,7 +497,16 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
                         modifier = Modifier.padding(start = if (mine) 0.dp else 41.dp, top = 4.dp))
                 }
             }
-            if (busy) item { ThinkingText() }
+            if (busy && taskState.title.isNotBlank()) item {
+                ProcessCard(
+                    title = taskState.title,
+                    currentStep = taskState.currentStep,
+                    steps = taskState.steps.map { ProcessStep(it.label, it.done, it.seconds) },
+                    toolLabel = taskState.toolLabel,
+                    startedAt = taskState.startedAt,
+                    running = taskState.running,
+                    onStop = { vm.stopTask() })
+            } else if (busy) item { ThinkingText() }
             // 空状态填满编排：今日概览真实计数 + 编号建议（不造假数据）
             if (messages.size <= 2 && !busy) item {
                 val planSteps = vm.planStore.load().second

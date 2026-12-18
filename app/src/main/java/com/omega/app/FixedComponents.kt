@@ -9,10 +9,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -193,14 +197,21 @@ fun FixedBottomNav(tab: Int, onTab: (Int) -> Unit) {
             horizontalArrangement = Arrangement.SpaceEvenly) {
             tabs.forEach { (label, kind, idx) ->
                 val on = tab == idx
+                // Hermes 选中弹簧：胶囊色渐变加图标轻弹
+                val pill by animateColorAsState(if (on) DT.Selected else Color.Transparent,
+                    FusionMotion.springSpec(), label = "navPill")
+                val iconScale by animateFloatAsState(if (on) 1.12f else 1f,
+                    FusionMotion.PressSpring, label = "navIcon")
                 Column(
                     Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
-                        .background(if (on) DT.Selected else Color.Transparent)
+                        .background(pill)
                         .clickable { onTab(idx) }.padding(vertical = 4.dp)
                         .semantics { contentDescription = label + "页" },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    OmegaIcon(kind, if (on) DT.Ink else DT.Secondary, DT.NavIcon)
+                    Box(Modifier.scale(iconScale)) {
+                        OmegaIcon(kind, if (on) DT.Ink else DT.Secondary, DT.NavIcon)
+                    }
                     Text(label, color = if (on) DT.Ink else DT.Secondary,
                         fontSize = DT.NavLabel, lineHeight = DT.NavLabelLine,
                         fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)

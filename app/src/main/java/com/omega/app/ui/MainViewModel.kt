@@ -26,6 +26,8 @@ import android.content.Intent
 import android.net.Uri
 import java.net.URL
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +37,18 @@ import java.text.SimpleDateFormat
 import java.util.Date
 
 data class Message(val who: String, val text: String, val at: Long = System.currentTimeMillis())
+
+/** 过程卡真状态（旧 omega 过程卡 × Hermes 动效）：步骤是真执行分支，用时真计时 */
+data class TaskStepState(val label: String, val done: Boolean, val seconds: String = "")
+data class TaskState(
+    val title: String = "",
+    val currentStep: String = "",
+    val steps: List<TaskStepState> = emptyList(),
+    val toolLabel: String = "",
+    val startedAt: Long = 0L,
+    val running: Boolean = false,
+    val finishedNote: String = "",
+)
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = Repository(app)
@@ -148,6 +162,46 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy
+
+    private val _taskState = MutableStateFlow(TaskState())
+    val taskState: StateFlow<TaskState> = _taskState
+    private var runJob: Job? = null
+
+    /** 停止真取消当前任务协程 */
+    fun stopTask() {
+        val job = runJob ?: return
+        runJob = null
+        job.cancel()
+        val st = _taskState.value
+        _taskState.value = st.copy(running = false, currentStep = "已停止",
+            steps = st.steps.map { if (it.done) it else it.copy(done = true, seconds = "已停") },
+            finishedNote = "")
+        _busy.value = false
+        say("状态卡", "已停止：${st.title}")
+        repo.event("task", "已停止：${st.title}")
+    }
+
+    private fun toolLabelFor(text: String): String = when {
+        text.startsWith("记住") -> "写入记忆"
+        text.contains("几点") || text.contains("时间") -> "读取时间"
+        text.startsWith("运行") -> "沙箱终端"
+        text.startsWith("教训") || text.contains("回滚") -> "进化沉淀"
+        text.startsWith("账号") -> "账号台账"
+        text.startsWith("沉淀技能") || text.contains("技能") -> "技能库"
+        text.startsWith("提醒") -> "定时提醒"
+        text.contains("简报") || text.contains("今天") -> "今日简报"
+        text.startsWith("找记忆") || text.startsWith("搜记忆") -> "搜索记忆"
+        text.contains("读屏") || text.contains("屏幕") || text.startsWith("点击") ||
+            text == "返回" || text == "主页" || text == "桌面" || text.startsWith("输入") -> "手机手脚"
+        text.startsWith("打开网页") || text.startsWith("网页") -> "抓取网页"
+        text.startsWith("打开") -> "打开应用"
+        text.contains("文件") -> "沙箱文件"
+        text.startsWith("算") -> "沙箱计算"
+        text.startsWith("规划") -> "制定规划"
+        text.startsWith("插件") -> "插件调用"
+        text.contains("设备") -> "设备信息"
+        else -> "模型对话 · $model"
+    }
 
     private val _terminal = MutableStateFlow("")
     val terminal: StateFlow<String> = _terminal
@@ -277,7 +331,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun run(text: String) {
         val role = OmegaCore.pickRole(text)
-        viewModelScope.launch {
+        val tool = toolLabelFor(text)
+        val startedAt = System.currentTimeMillis()
+        _taskState.value = TaskState(
+            title = text, currentStep = "思考中…",
+            steps = listOf(
+                TaskStepState("收到任务", true, "0 秒"),
+                TaskStepState(tool, false),
+            ),
+            toolLabel = tool, startedAt = startedAt, running = true, finishedNote = "")
+        runJob = viewModelScope.launch {
             _busy.value = true
             try {
                 val result = when {
@@ -415,8 +478,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 say(role, result)
                 repo.event("task", "完成：$text")
+                val sec = ((System.currentTimeMillis() - startedAt) / 1000).coerceAtLeast(0)
+                _taskState.value = _taskState.value.copy(
+                    running = false, currentStep = "完成",
+                    steps = listOf(
+                        TaskStepState("收到任务", true, "0 秒"),
+                        TaskStepState(tool, true, "$sec 秒"),
+                        TaskStepState("回复主人", true, "$sec 秒"),
+                    ),
+                    finishedNote = "完成 · 用时 $sec 秒")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val sec = ((System.currentTimeMillis() - startedAt) / 1000).coerceAtLeast(0)
+                _taskState.value = _taskState.value.copy(
+                    running = false, currentStep = "没跑通",
+                    steps = _taskState.value.steps.map {
+                        if (it.done) it else it.copy(done = true, seconds = "$sec 秒") },
+                    finishedNote = "")
+                say(role, "没跑通：${e.message ?: e.javaClass.simpleName}")
             } finally {
                 _busy.value = false
+                if (runJob === coroutineContext[Job]) runJob = null
             }
         }
     }
