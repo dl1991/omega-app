@@ -276,7 +276,7 @@ fun ModelScreen(vm: MainViewModel) {
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(vm.model, color = OmegaTokens.Ink, fontSize = 16.sp, maxLines = 1, fontWeight = FontWeight.Bold)
-                            Text(vm.providerName + " · " + groupLabel(current?.group ?: "custom") +
+                            Text(vm.providerName.substringBefore(" ") + " · " + groupLabel(current?.group ?: "custom") +
                                 " · " + (current?.protocol ?: "openai"),
                                 color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
                         }
