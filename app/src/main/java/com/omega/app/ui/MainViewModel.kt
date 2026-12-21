@@ -343,7 +343,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
 
     // ===== 四件修复：操控闭环 / 跟进换路 / 完成验证 / 虚拟屏三态 =====
-    data class PhoneOutcome(val result: String, val criteria: List<String>, val evidence: String)
+    data class PhoneOutcome(val result: String, val criteria: List<String>, val evidence: String, val ok: Boolean = true)
     private fun addProgressStep(label: String, done: Boolean = true) {
         val st = _taskState.value
         _taskState.value = st.copy(currentStep = label,
@@ -416,14 +416,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             return PhoneOutcome(
                 if (ocr.contains(target)) "屏幕上有「$target」（OCR 读到），但无障碍节点点不到，不乱点坐标。换路已试：${strategies.joinToString("、")}。"
                 else "没点到：$target。已换路试过：${strategies.joinToString("、")}，屏幕和 OCR 都没找到，未完成。",
-                listOf(target), "OCR：${ocr.take(400)} 读屏：${snap?.text?.take(300) ?: ""}")
+                listOf(target), "OCR：${ocr.take(400)} 读屏：${snap?.text?.take(300) ?: ""}", ok = false)
         }
         captureFrame()
         val snap = r.snapshot
         val evidence = snap?.let { "当前 App：${it.appName}，页面：${it.pageTitle}，${r.message}" } ?: r.message
         updateDisplay(snap, if (r.ok) "已点击$target" else "点击未完成", evidence)
         return PhoneOutcome(r.message + if (strategies.isNotEmpty()) "（换路：${strategies.joinToString("、")}）" else "",
-            listOf(target), evidence + " " + (snap?.text?.take(300) ?: ""))
+            listOf(target), evidence + " " + (snap?.text?.take(300) ?: ""), ok = r.ok)
     }
     private suspend fun phoneRead(): PhoneOutcome {
         val svc = OmegaAccessibilityService.instance
@@ -636,7 +636,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val verify = phoneOutcome?.let {
                     val v = TaskVerifier.verify(it.criteria, it.evidence + " " + result)
                     // 结果明说没点到/未完成时不许因证据里出现目标名（可能在自家输入框）误判通过
-                    if (result.contains("没点到") || result.contains("未完成") || result.contains("不乱点"))
+                    if (!it.ok || result.contains("没点到") || result.contains("未完成") || result.contains("不乱点"))
                         v.copy(passed = false, summary = "未完成：目标未达成，不以目标名出现冒充验证通过")
                     else v
                 }
