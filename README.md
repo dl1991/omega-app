@@ -19,6 +19,11 @@
   Google OAuth client secret（GOCSPX- 开头）已在入库版本中替换为
   `REDACTED-GOOGLE-OAUTH-CLIENT-SECRET`，其余文件未改动。
 
+## 许可
+
+本分支自有源码以 MIT 许可证开源，见根目录 `LICENSE`（Copyright (c) 2026 dl1991）。
+resources 中的第三方资源（字体、模型、.so 等）仍归各自权利方，按其原许可使用。
+
 ## 分支关系
 
 - `main` 分支是新核 Omega 2.16.0（包子框架），与本分支是两条线，不要混。
