@@ -121,6 +121,7 @@ data class ScreenNodeInfo(
     val right: Int = 0,
     val bottom: Int = 0,
     val parentLabel: String = "",
+    val editable: Boolean = false,
 )
 
 data class ScreenSnapshot(
@@ -165,7 +166,7 @@ object PhoneControlLogic {
     fun candidates(nodes: List<ScreenNodeInfo>, query: String): List<ScreenNodeInfo> {
         val q = query.trim()
         if (q.isEmpty()) return emptyList()
-        return nodes.mapNotNull { n -> tier(n, q)?.let { n to it } }
+        return nodes.filter { !it.editable }.mapNotNull { n -> tier(n, q)?.let { n to it } }
             .sortedWith(
                 compareBy<Pair<ScreenNodeInfo, Int>> { it.second }
                     .thenByDescending { it.first.clickable }

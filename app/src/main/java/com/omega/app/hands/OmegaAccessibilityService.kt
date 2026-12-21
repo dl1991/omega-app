@@ -134,7 +134,8 @@ class OmegaAccessibilityService : AccessibilityService() {
                     top = bounds.top,
                     right = bounds.right,
                     bottom = bounds.bottom,
-                    parentLabel = parentLabel
+                    parentLabel = parentLabel,
+                    editable = node.isEditable
                 )
                 nodeMap[id] = node
             }

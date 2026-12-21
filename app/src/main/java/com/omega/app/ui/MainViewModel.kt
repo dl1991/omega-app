@@ -633,7 +633,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     else -> repo.chat(text + webContext(text), _messages.value.dropLast(1).map { it.who to it.text }, extraSystem())
                 }
-                val verify = phoneOutcome?.let { TaskVerifier.verify(it.criteria, it.evidence + " " + result) }
+                val verify = phoneOutcome?.let {
+                    val v = TaskVerifier.verify(it.criteria, it.evidence + " " + result)
+                    // 结果明说没点到/未完成时不许因证据里出现目标名（可能在自家输入框）误判通过
+                    if (result.contains("没点到") || result.contains("未完成") || result.contains("不乱点"))
+                        v.copy(passed = false, summary = "未完成：目标未达成，不以目标名出现冒充验证通过")
+                    else v
+                }
                 val finalResult = if (verify != null) result + "\n验证：" + verify.summary +
                     "；证据：" + verify.evidence.take(220) else result
                 say(role, finalResult)
