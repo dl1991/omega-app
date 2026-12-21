@@ -433,10 +433,12 @@ fun VirtualFloatScreen(vm: MainViewModel, onGoChat: () -> Unit) {
     val displays = remember(refresh) {
         runCatching { ctx.getSystemService(android.hardware.display.DisplayManager::class.java)
             ?.displays?.size ?: 1 }.getOrDefault(1) }
-    FeaturePage("虚拟屏与悬浮窗", "能做的真做，硬门槛明说：普通应用建不了真虚拟屏") {
+    val prefs = remember { ctx.getSharedPreferences("omega", Context.MODE_PRIVATE) }
+    var autoShrink by remember { mutableStateOf(prefs.getBoolean("auto_shrink", false)) }
+    FeaturePage("虚拟屏与悬浮窗", "三态已落地：过程卡、展开画面、顶部胶囊；真虚拟屏未接通，硬门槛明说") {
         StatRow(listOf(
             Triple("无障碍", if (accessOk) "已开启" else "未开启", "操控主路径"),
-            Triple("悬浮窗", if (overlayOk) "已开启" else "未开启", "包子球"),
+            Triple("悬浮窗", if (overlayOk) "已开启" else "未开启", "顶部胶囊"),
             Triple("显示器", "$displays 个", "系统实查")))
         SectionCard("能力自检", "实查状态，改完回来刷新", OmegaIconKind.Device) {
             GroupCard {
@@ -444,7 +446,7 @@ fun VirtualFloatScreen(vm: MainViewModel, onGoChat: () -> Unit) {
                     status = if (accessOk) "已开启" else "去开启", statusOk = accessOk) {
                     ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
                 DividerLine()
-                ListRow(OmegaIconKind.Device, "悬浮窗权限", "悬浮包子球需要",
+                ListRow(OmegaIconKind.Device, "悬浮窗权限", "顶部流云体胶囊（悬浮模拟）需要",
                     status = if (overlayOk) "已开启" else "去开启", statusOk = overlayOk) {
                     try { ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                         Uri.parse("package:" + ctx.packageName))) }
@@ -461,12 +463,34 @@ fun VirtualFloatScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             SecondaryButton("刷新自检", Modifier.fillMaxWidth()) { refresh++ }
             NoteBar(note, errNote(note))
         }
-        SectionCard("悬浮包子球", "拖动移动，点开快捷：回对话、读屏、截图存沙箱", OmegaIconKind.Agent) {
-            ButtonRow("开启悬浮球", "关闭悬浮球",
+        SectionCard("流云体胶囊（悬浮模拟）",
+            "顶部胶囊显示当前 App 和步数，点按回过程卡，长按暂停、展开、停止、回对话；可拖动，位置会记住",
+            OmegaIconKind.Agent) {
+            ButtonRow("开启悬浮胶囊", "关闭悬浮胶囊",
                 onPrimary = {
                     if (!overlayOk) note = "悬浮窗权限未开启，先点上面去开启。"
-                    else { FloatingBallService.start(ctx); note = "悬浮球已开，退到桌面能看到包子球。"; refresh++ } },
-                onSecondary = { FloatingBallService.stop(ctx); note = "悬浮球已关。"; refresh++ })
+                    else { FloatingBallService.start(ctx); note = "悬浮胶囊已开，退到桌面能看到顶部胶囊。"; refresh++ } },
+                onSecondary = { FloatingBallService.stop(ctx); note = "悬浮胶囊已关。"; refresh++ })
+            Text("这是悬浮窗在顶部模拟灵动岛和流云体的形态，不是真流体云：真流体云要 OPPO 白名单和推送服务，普通应用拿不到入口，胶囊不进系统流体云队列。真机上和系统胶囊共存效果未验，重叠时把胶囊拖开，位置会记住。",
+                color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
+        }
+        SectionCard("虚拟屏三态", "过程卡、展开、胶囊看的是同一份状态", OmegaIconKind.Device) {
+            Text("手机操控任务一开始，对话里出现过程卡，卡里有预览帧和纯文字三件：当前 App、当前步、验证结果。点预览或展开画面进大画面，观看中点画面任意处接管，交还后 Omega 先确认页面再继续。点收缩到胶囊，卡收成顶部胶囊，任务继续跑，点胶囊回过程卡看最新帧。敏感页面（付款、密码、验证码）自动遮黑画面并暂停，等你点确认继续。",
+                color = OmegaTokens.Muted, fontSize = 13.sp, lineHeight = 19.sp)
+            Text("阶段一画面来源明说：真虚拟屏还没接通（Shizuku 只检测未接 API），现在预览帧是无障碍截的主屏画面，卡上标主屏预览，不冒充虚拟屏。Shizuku 接通后换虚拟屏帧流，三态不变。",
+                color = OmegaTokens.Muted, fontSize = 13.sp, lineHeight = 19.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("30 秒无操作自动收缩到胶囊", color = OmegaTokens.Ink, fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                OmegaSwitch(autoShrink, onCheckedChange = { on ->
+                    autoShrink = on
+                    prefs.edit().putBoolean("auto_shrink", on).apply()
+                    note = if (on) "自动收缩已开：过程卡 30 秒无操作收成胶囊。"
+                        else "自动收缩已关：不点收缩，过程卡一直留着。"
+                })
+            }
+            Text("默认关：靠读屏时卡被自动收走等于状态被藏起来，你不开就不自动收。",
+                color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
         }
         SectionCard("操控路径", "", OmegaIconKind.ReadScreen) {
             GroupCard {
@@ -478,7 +502,7 @@ fun VirtualFloatScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             }
         }
         SectionCard("硬门槛明说", "", OmegaIconKind.Approval) {
-            Text("真虚拟屏（把别的 App 放进后台虚拟屏运行）普通应用做不到：安卓只给系统签名应用和已授权的伴侣角色。Shizuku 能补一部分提权操控，但要主人装 Shizuku 并配对授权，本版只做检测与引导，未接 Shizuku API。当前可用的是无障碍操控加悬浮球，这条是真的。",
+            Text("真虚拟屏（把别的 App 放进后台虚拟屏运行）普通应用做不到：安卓只给系统签名应用和已授权的伴侣角色。Shizuku 能补一部分提权操控，但要装 Shizuku 并配对授权，本版只做检测与引导，未接 Shizuku API，所以真虚拟屏未接通、不宣称已实现。已落地的是三态壳：过程卡嵌预览可点展开、收缩到顶部胶囊（悬浮模拟，非真流云体），阶段一预览是主屏截图帧并如实标注。当前操控主路径是无障碍，这条是真的。",
                 color = OmegaTokens.Muted, fontSize = 13.sp, lineHeight = 20.sp)
         }
     }

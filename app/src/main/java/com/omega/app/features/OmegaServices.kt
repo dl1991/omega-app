@@ -21,8 +21,15 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import com.omega.app.MainActivity
+import com.omega.app.core.DisplayEvent
+import com.omega.app.core.DisplayRunState
+import com.omega.app.core.DisplaySessionState
+import com.omega.app.core.DisplaySessionStore
 import com.omega.app.hands.OmegaAccessibilityService
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.HttpURLConnection
@@ -134,10 +141,22 @@ class OmegaForegroundService : Service() {
     }
 }
 
-/** 悬浮包子球：可拖动，点开快捷（对话/读屏/截图），需 SYSTEM_ALERT_WINDOW。 */
+/**
+ * 顶部流云体胶囊（悬浮模拟，非真流体云）：虚拟屏三态的收缩态。
+ * 订阅 DisplaySessionStore 单一状态源更新文字；点胶囊回过程卡（dispatch
+ * CAPSULE_TAP 并打开 MainActivity），长按菜单：暂停/继续、展开画面、停止、
+ * 回对话，旧包子球的读屏/截图保留为菜单子集。可拖动，松手近顶部吸附顶部行，
+ * 位置用 SharedPreferences 记住。需 SYSTEM_ALERT_WINDOW。
+ * 窗口参数不用 FLAG_NOT_FOCUSABLE（旧球读屏焦点进不去），改
+ * FLAG_NOT_TOUCH_MODAL 让读屏能聚焦胶囊；是否抢输入法焦点真机未验，
+ * 若真机抢焦点，退回通知栏常驻通知兜底。
+ */
 class FloatingBallService : Service() {
     private var wm: WindowManager? = null
     private var root: View? = null
+    private val job = Job()
+    private val scope = CoroutineScope(Dispatchers.Main + job)
+    @Volatile private var latest: DisplaySessionState? = null
     override fun onBind(intent: Intent?): IBinder? = null
     override fun onCreate() {
         super.onCreate()
@@ -145,6 +164,10 @@ class FloatingBallService : Service() {
         wm = getSystemService(WindowManager::class.java)
         val density = resources.displayMetrics.density
         fun dp(v: Int) = (v * density).toInt()
+        val prefs = getSharedPreferences("omega_capsule", Context.MODE_PRIVATE)
+        fun openApp() {
+            startActivity(Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
         val menu = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; visibility = View.GONE
             setPadding(dp(6), dp(6), dp(6), dp(6))
@@ -153,53 +176,127 @@ class FloatingBallService : Service() {
         fun menuBtn(label: String, action: () -> Unit) = TextView(this).apply {
             text = label; textSize = 15f; setTextColor(Color.rgb(23, 32, 42))
             setPadding(dp(16), dp(10), dp(16), dp(10)); contentDescription = label
+            isFocusable = true
             setOnClickListener { menu.visibility = View.GONE; action() }
         }
-        menu.addView(menuBtn("回对话") {
-            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) })
+        val pauseBtn = menuBtn("暂停") {
+            when (latest?.runState) {
+                DisplayRunState.PAUSED -> DisplaySessionStore.dispatch(DisplayEvent.RESUME)
+                DisplayRunState.SENSITIVE_PAUSED -> DisplaySessionStore.dispatch(DisplayEvent.CONFIRM_SENSITIVE)
+                else -> DisplaySessionStore.dispatch(DisplayEvent.PAUSE)
+            } }
+        menu.addView(pauseBtn)
+        menu.addView(menuBtn("展开画面") {
+            DisplaySessionStore.dispatch(DisplayEvent.EXPAND); openApp() })
+        menu.addView(menuBtn("停止任务") { DisplaySessionStore.dispatch(DisplayEvent.STOP) })
+        menu.addView(menuBtn("回对话") { openApp() })
         menu.addView(menuBtn("读屏") {
             val s = OmegaAccessibilityService.instance?.readScreen()
             Toast.makeText(this, s?.take(300) ?: "手脚未开：去无障碍打开 Omega 手脚", Toast.LENGTH_LONG).show() })
         menu.addView(menuBtn("截图存沙箱") {
             val ok = OmegaAccessibilityService.instance?.screenshotToSandbox() ?: false
             Toast.makeText(this, if (ok) "截图已存数据家 sandbox" else "截图失败：手脚未开或系统不支持", Toast.LENGTH_LONG).show() })
-        menu.addView(menuBtn("关闭悬浮球") { stopSelf() })
-        val ball = TextView(this).apply {
-            text = "Ω"; textSize = 24f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
-            contentDescription = "Omega 悬浮球，点开快捷"
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.rgb(23, 32, 42)) }
-            layoutParams = LinearLayout.LayoutParams(dp(56), dp(56))
+        menu.addView(menuBtn("关闭胶囊") { stopSelf() })
+        val statusText = TextView(this).apply {
+            text = "Omega"; textSize = 14f; setTextColor(Color.WHITE)
+            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+            maxWidth = dp(250)
+        }
+        val capsule = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(9), dp(16), dp(9))
+            isFocusable = true
+            contentDescription = "Omega 虚拟屏胶囊，点按展开过程卡，长按更多操作"
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(29, 27, 38)); cornerRadius = dp(50).toFloat()
+                setStroke(dp(1), Color.rgb(52, 48, 74)) }
+            addView(TextView(this@FloatingBallService).apply {
+                text = "Ω"; textSize = 16f; setTextColor(Color.rgb(185, 174, 255))
+                setPadding(0, 0, dp(8), 0) })
+            addView(statusText)
         }
         val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.END
-            addView(menu); addView(ball)
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+            addView(capsule); addView(menu)
         }
+        // 不用 FLAG_NOT_FOCUSABLE：胶囊要能被读屏聚焦；FLAG_NOT_TOUCH_MODAL
+        // 让胶囊外触摸落到下层应用。真机是否抢输入法焦点未验，见类注释。
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.TOP or Gravity.END; x = dp(8); y = dp(160) }
-        var downX = 0f; var downY = 0f; var startX = 0; var startY = 0; var moved = false
-        ball.setOnTouchListener { _, ev ->
+            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            x = prefs.getInt("capsule_x", 0); y = prefs.getInt("capsule_y", dp(48))
+        }
+        var downX = 0f; var downY = 0f; var startX = 0; var startY = 0
+        var moved = false; var longPressed = false
+        val longPress = Runnable {
+            longPressed = true
+            menu.visibility = if (menu.visibility == View.VISIBLE) View.GONE else View.VISIBLE }
+        capsule.setOnTouchListener { _, ev ->
             when (ev.action) {
-                MotionEvent.ACTION_DOWN -> { downX = ev.rawX; downY = ev.rawY; startX = params.x; startY = params.y; moved = false; true }
+                MotionEvent.ACTION_DOWN -> {
+                    downX = ev.rawX; downY = ev.rawY; startX = params.x; startY = params.y
+                    moved = false; longPressed = false
+                    capsule.postDelayed(longPress, 500); true }
                 MotionEvent.ACTION_MOVE -> {
-                    val dx = (downX - ev.rawX).toInt(); val dy = (ev.rawY - downY).toInt()
-                    if (kotlin.math.abs(dx) + kotlin.math.abs(dy) > dp(8)) moved = true
-                    params.x = startX + dx; params.y = startY + dy
+                    val dx = (ev.rawX - downX).toInt(); val dy = (ev.rawY - downY).toInt()
+                    if (kotlin.math.abs(dx) + kotlin.math.abs(dy) > dp(8)) {
+                        moved = true; capsule.removeCallbacks(longPress) }
+                    params.x = startX + dx; params.y = (startY + dy).coerceAtLeast(0)
                     try { wm?.updateViewLayout(container, params) } catch (e: Exception) {}
                     true }
-                MotionEvent.ACTION_UP -> {
-                    if (!moved) menu.visibility = if (menu.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    capsule.removeCallbacks(longPress)
+                    if (moved) {
+                        // 近顶部松手吸附顶部行；拖远了就停在主人放的位置，避系统胶囊
+                        if (params.y < dp(110)) params.y = dp(48)
+                        try { wm?.updateViewLayout(container, params) } catch (e: Exception) {}
+                        prefs.edit().putInt("capsule_x", params.x)
+                            .putInt("capsule_y", params.y).apply()
+                    } else if (!longPressed && ev.action == MotionEvent.ACTION_UP) {
+                        DisplaySessionStore.dispatch(DisplayEvent.CAPSULE_TAP); openApp() }
                     true }
                 else -> false
             }
         }
         root = container
-        try { wm?.addView(container, params) } catch (e: Exception) { stopSelf() }
+        try { wm?.addView(container, params) } catch (e: Exception) { stopSelf(); return }
+        // 单一状态源：胶囊文字随 DisplaySession 更新，敏感时只报已暂停
+        scope.launch {
+            DisplaySessionStore.state.collect { st ->
+                latest = st
+                val progress = if (st.progressTotal > 0)
+                    "第 ${st.progressDone}/${st.progressTotal} 步" else "第 ${st.progressDone} 步"
+                val runText = when (st.runState) {
+                    DisplayRunState.IDLE -> "待命"; DisplayRunState.RUNNING -> "运行中"
+                    DisplayRunState.PAUSED -> "已暂停"; DisplayRunState.TAKEOVER -> "接管中"
+                    DisplayRunState.SENSITIVE_PAUSED -> "敏感页面已暂停"
+                    DisplayRunState.DONE -> "已完成"; DisplayRunState.FAILED -> "已失败" }
+                val label = when {
+                    st.sensitive || st.runState == DisplayRunState.SENSITIVE_PAUSED -> "敏感页面已暂停"
+                    st.appName.isBlank() && st.stepText.isBlank() -> "Omega · 点按回对话"
+                    else -> st.appName.ifBlank { "Omega" } + " · " + progress +
+                        if (st.stepText.isNotBlank()) " " + st.stepText else "" }
+                statusText.text = label
+                capsule.contentDescription =
+                    "Omega 虚拟屏胶囊，" + label + "，" + runText + "。点按展开过程卡，长按更多操作"
+                pauseBtn.text = when (st.runState) {
+                    DisplayRunState.SENSITIVE_PAUSED -> "确认继续"
+                    DisplayRunState.PAUSED -> "继续"
+                    else -> "暂停" }
+                pauseBtn.contentDescription = pauseBtn.text
+            }
+        }
     }
-    override fun onDestroy() { try { root?.let { wm?.removeView(it) } } catch (e: Exception) {}; super.onDestroy() }
+    override fun onDestroy() {
+        job.cancel()
+        try { root?.let { wm?.removeView(it) } } catch (e: Exception) {}
+        running = false
+        super.onDestroy()
+    }
     companion object {
         @Volatile var running = false
         fun start(ctx: Context) { try { ctx.startService(Intent(ctx, FloatingBallService::class.java)); running = true } catch (e: Exception) {} }

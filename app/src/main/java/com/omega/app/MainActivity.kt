@@ -91,6 +91,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.omega.app.core.OmegaCore
+import com.omega.app.core.DisplayMode
+import com.omega.app.core.DisplaySessionStore
+import com.omega.app.hands.PreviewFrameStore
 import com.omega.app.ui.MainViewModel
 import kotlin.math.sin
 
@@ -393,6 +396,8 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
     val messages by vm.messages.collectAsState()
     val busy by vm.busy.collectAsState()
     val taskState by vm.taskState.collectAsState()
+    val displayState by DisplaySessionStore.state.collectAsState()
+    val previewFrame by PreviewFrameStore.frame.collectAsState()
     var toastText by remember { mutableStateOf("") }
     LaunchedEffect(taskState.finishedNote, taskState.startedAt) {
         if (taskState.finishedNote.isNotBlank()) {
@@ -455,6 +460,10 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
             }
         }
         SlideToast(toastText, toastText.isNotBlank())
+        if (displayState.mode == DisplayMode.CAPSULE && displayState.taskTitle.isNotBlank()) {
+            DisplayCapsule(display = displayState, onTap = { vm.displayCapsuleTap() },
+                onPauseResume = { vm.displayPauseResume() }, onStop = { vm.stopTask() })
+        }
         LazyColumn(state = listState, modifier = Modifier.weight(1f), contentPadding = PaddingValues(top = 6.dp, bottom = 6.dp)) {
             items(messages) { m ->
                 val mine = m.who == "主人"
@@ -479,7 +488,7 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
                         modifier = Modifier.padding(start = if (mine) 0.dp else 41.dp, top = 4.dp))
                 }
             }
-            if (taskState.title.isNotBlank()) item {
+            if (taskState.title.isNotBlank() && displayState.mode != DisplayMode.CAPSULE) item {
                 ProcessCard(
                     title = taskState.title,
                     currentStep = taskState.currentStep,
@@ -487,7 +496,15 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
                     toolLabel = taskState.toolLabel,
                     startedAt = taskState.startedAt,
                     running = taskState.running,
-                    onStop = { vm.stopTask() })
+                    onStop = { vm.stopTask() },
+                    display = displayState,
+                    preview = previewFrame,
+                    onExpand = { vm.displayExpand() },
+                    onShrink = { vm.displayShrink() },
+                    onPauseResume = { vm.displayPauseResume() },
+                    onTakeover = { vm.displayTakeover() },
+                    onHandBack = { vm.displayHandBack() },
+                    onConfirmSensitive = { vm.displayConfirmSensitive() })
             } else if (busy) item { ThinkingText() }
             // 空状态填满编排：今日概览真实计数 + 编号建议（不造假数据）
             if (messages.size <= 2 && !busy) item {
@@ -599,6 +616,13 @@ fun ChatScreen(vm: MainViewModel, onGoModel: () -> Unit = {}) {
             }
         }
         Spacer(Modifier.height(6.dp))
+    }
+    if (displayState.mode == DisplayMode.EXPANDED) {
+        VirtualDisplayExpanded(display = displayState, preview = previewFrame,
+            onCollapse = { vm.displayCollapse() }, onShrink = { vm.displayShrink() },
+            onPauseResume = { vm.displayPauseResume() }, onTakeover = { vm.displayTakeover() },
+            onHandBack = { vm.displayHandBack() }, onStop = { vm.stopTask() },
+            onTapNormalized = { x, y -> vm.displayTapNormalized(x, y) })
     }
     if (showSessions) {
         Box(Modifier.fillMaxSize().background(Color(0x66000000)).clickable { showSessions = false })

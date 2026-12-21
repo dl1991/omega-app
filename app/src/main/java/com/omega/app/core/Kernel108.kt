@@ -17,6 +17,7 @@ object OmegaActivityFeed {
     data class Step(
         val id: Long, val sessionId: String, val tool: String, val title: String,
         val startedAt: Long, val endedAt: Long? = null, val state: State = State.RUNNING,
+        val appName: String = "", val verify: String = "",
     ) {
         val seconds: Long get() = (((endedAt ?: System.currentTimeMillis()) - startedAt) / 1000).coerceAtLeast(0)
     }
@@ -26,24 +27,41 @@ object OmegaActivityFeed {
     private val _steps = MutableStateFlow<List<Step>>(emptyList())
     val steps: StateFlow<List<Step>> = _steps.asStateFlow()
 
-    /** outcome=null 表示开始；同工具同会话运行中重复事件去重（1.0.8 语义）。 */
+    /**
+     * outcome=null 表示开始；同工具同会话运行中重复事件去重（1.0.8 语义）。
+     * appName/verify 可选：过程卡文字三件用，旧调用不传保持兼容；
+     * 结束事件带了就写入，重复开始事件带了就补进正在跑的那步。
+     */
     @Synchronized
-    fun onEvent(sid: String, tool: String, title: String, outcome: Outcome? = null) {
+    fun onEvent(
+        sid: String, tool: String, title: String, outcome: Outcome? = null,
+        appName: String = "", verify: String = "",
+    ) {
         val now = System.currentTimeMillis()
         _steps.update { list ->
             if (outcome == null) {
                 val last = list.lastOrNull()
                 if (last != null && last.state == State.RUNNING && last.tool == tool &&
-                    last.sessionId == sid && last.title == title) list
-                else (list + Step(++seq, sid, tool, title, now)).takeLast(MAX)
+                    last.sessionId == sid && last.title == title) {
+                    if (appName.isBlank() && verify.isBlank()) list
+                    else list.dropLast(1) + last.copy(
+                        appName = appName.ifBlank { last.appName },
+                        verify = verify.ifBlank { last.verify },
+                    )
+                } else (list + Step(++seq, sid, tool, title, now, appName = appName, verify = verify)).takeLast(MAX)
             } else {
                 val idx = list.indexOfLast { it.state == State.RUNNING && it.tool == tool }
                 if (idx < 0) list else list.mapIndexed { i, s ->
-                    if (i != idx) s else s.copy(endedAt = now, state = when (outcome) {
-                        Outcome.OK -> State.OK
-                        Outcome.ERROR, Outcome.TIMEOUT -> State.FAILED
-                        Outcome.CANCELLED -> State.CANCELLED
-                    })
+                    if (i != idx) s else s.copy(
+                        endedAt = now,
+                        appName = appName.ifBlank { s.appName },
+                        verify = verify.ifBlank { s.verify },
+                        state = when (outcome) {
+                            Outcome.OK -> State.OK
+                            Outcome.ERROR, Outcome.TIMEOUT -> State.FAILED
+                            Outcome.CANCELLED -> State.CANCELLED
+                        },
+                    )
                 }
             }
         }

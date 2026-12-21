@@ -10,6 +10,8 @@ import androidx.lifecycle.viewModelScope
 import com.omega.app.core.OmegaCore
 import com.omega.app.core.OmegaActivityFeed
 import com.omega.app.core.OmegaEngine
+import com.omega.app.core.*
+import com.omega.app.hands.PreviewFrameStore
 import com.omega.app.data.Repository
 import com.omega.app.data.ChatSession
 import com.omega.app.data.ModelCatalog
@@ -30,6 +32,8 @@ import java.net.URL
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,6 +54,8 @@ data class TaskState(
     val startedAt: Long = 0L,
     val running: Boolean = false,
     val finishedNote: String = "",
+    val intentLabel: String = "",
+    val verifyText: String = "",
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -171,6 +177,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** 停止真取消当前任务协程 */
     fun stopTask() {
+        DisplaySessionStore.dispatch(DisplayEvent.STOP)
         val job = runJob ?: return
         runJob = null
         job.cancel()
@@ -310,13 +317,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (t.isEmpty() || _busy.value) return
         say("主人", t)
         repo.event("task", "收到任务：$t")
-        if (OmegaCore.isHighRisk(t)) {
+        val decision = IntentGate.classify(t, _busy.value)
+        if (decision.kind == IntentKind.STOP) { stopTask(); say("状态卡", "已叫停。"); return }
+        if (decision.kind == IntentKind.ACT && OmegaCore.isHighRisk(t)) {
             _pendingApproval.value = t
             say("状态卡", "含高风险动作，已停在审批闸门。批准才执行。")
             repo.event("approval", "等待批准：$t")
             return
         }
-        run(t)
+        run(t, decision)
     }
 
     fun approve(ok: Boolean) {
@@ -329,15 +338,163 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         repo.event("approval", "已批准：$t")
-        run(t)
+        run(t, IntentGate.classify(t))
     }
 
-    private fun run(text: String) {
-        val role = OmegaCore.pickRole(text)
+
+    // ===== 四件修复：操控闭环 / 跟进换路 / 完成验证 / 虚拟屏三态 =====
+    data class PhoneOutcome(val result: String, val criteria: List<String>, val evidence: String)
+    private fun addProgressStep(label: String, done: Boolean = true) {
+        val st = _taskState.value
+        _taskState.value = st.copy(currentStep = label,
+            steps = (st.steps.map { if (it.done) it else it.copy(done = true, seconds = "") } +
+                TaskStepState(label, done)).takeLast(6))
+        DisplaySessionStore.update { it.copy(stepText = label,
+            progressDone = (it.progressDone + 1).coerceAtMost(it.progressTotal.coerceAtLeast(3))) }
+    }
+    private fun updateDisplay(snap: ScreenSnapshot?, step: String, verify: String) {
+        if (snap != null) DisplaySessionStore.update { it.copy(appName = snap.appName,
+            pageTitle = snap.pageTitle, snapshotId = snap.id, stepText = step, verifyText = verify,
+            sensitive = snap.sensitive) }
+        else DisplaySessionStore.update { it.copy(stepText = step, verifyText = verify) }
+        _taskState.value = _taskState.value.copy(verifyText = verify)
+    }
+    private suspend fun captureFrame() {
+        try { OmegaAccessibilityService.instance?.capturePreviewFrame() } catch (e: Exception) {}
+    }
+    private suspend fun phoneOpen(name: String): PhoneOutcome {
+        val pm = getApplication<Application>().packageManager
+        val apps = pm.getInstalledApplications(0)
+        val exact = apps.filter { pm.getApplicationLabel(it).toString() == name }
+        val hits = if (exact.isNotEmpty()) exact else apps.filter { pm.getApplicationLabel(it).toString().contains(name) }
+        if (hits.isEmpty()) return PhoneOutcome("没找到应用：$name（已查已装应用 ${apps.size} 个）",
+            listOf(name), "已装应用里无「$name」")
+        if (hits.size > 1 && exact.isEmpty()) {
+            val names = hits.take(6).joinToString("、") { pm.getApplicationLabel(it).toString() }
+            return PhoneOutcome("有多个相近应用，不乱开：$names。请说全名。", listOf(name), "候选：$names")
+        }
+        val hit = hits.first(); val label = pm.getApplicationLabel(hit).toString()
+        val intent = pm.getLaunchIntentForPackage(hit.packageName)
+            ?: return PhoneOutcome("这个应用打不开：$label", listOf(label), "无启动入口")
+        if (!ToolGate.canModelAct(DisplaySessionStore.state.value.runState, ToolActionKind.OPEN))
+            return PhoneOutcome("已暂停或接管中，不打开应用。先点继续或交还。", listOf(label), "工具闸门拦截")
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        getApplication<Application>().startActivity(intent)
+        addProgressStep("打开$label，等页面稳定")
+        val snap = withContext(Dispatchers.IO) { OmegaAccessibilityService.instance?.waitForStable(4000) }
+        captureFrame()
+        val evidence = snap?.let { "当前 App：${it.appName}，页面：${it.pageTitle}，读到 ${it.nodes.size} 个元素" }
+            ?: "手脚未开，无法读屏验证"
+        updateDisplay(snap, "已打开$label", evidence)
+        return PhoneOutcome("已打开：$label", listOf(label), evidence + " " + (snap?.text?.take(300) ?: ""))
+    }
+    private suspend fun phoneClick(target: String): PhoneOutcome {
+        val svc = OmegaAccessibilityService.instance
+            ?: return PhoneOutcome("手脚未开启：去系统设置无障碍里打开 Omega 手脚。", listOf(target), "无障碍未开")
+        addProgressStep("找「$target」并点击")
+        var r = withContext(Dispatchers.IO) { svc.clickByTextSafe(target) }
+        val strategies = mutableListOf<String>()
+        if (!r.ok && r.code == "not_found") {
+            val st = FollowUpPolicy.strategyFor(1) ?: "换路"
+            strategies.add(st); addProgressStep("没找到，换路：$st")
+            r = withContext(Dispatchers.IO) { svc.scrollFind(target) }
+            if (r.ok && r.code == "found") {
+                r = withContext(Dispatchers.IO) { svc.clickByTextSafe(target) }
+            }
+        }
+        if (!r.ok && r.code == "not_found") {
+            val st = FollowUpPolicy.strategyFor(3) ?: "OCR兜底"
+            strategies.add(st); addProgressStep("仍没找到，换路：$st")
+            val ocr = try { svc.ocrCurrentScreen() } catch (e: Exception) { "" }
+            captureFrame()
+            val snap = r.snapshot
+            updateDisplay(snap, "没点到$target", "OCR 读到：${ocr.take(120)}")
+            return PhoneOutcome(
+                if (ocr.contains(target)) "屏幕上有「$target」（OCR 读到），但无障碍节点点不到，不乱点坐标。换路已试：${strategies.joinToString("、")}。"
+                else "没点到：$target。已换路试过：${strategies.joinToString("、")}，屏幕和 OCR 都没找到，未完成。",
+                listOf(target), "OCR：${ocr.take(400)} 读屏：${snap?.text?.take(300) ?: ""}")
+        }
+        captureFrame()
+        val snap = r.snapshot
+        val evidence = snap?.let { "当前 App：${it.appName}，页面：${it.pageTitle}，${r.message}" } ?: r.message
+        updateDisplay(snap, if (r.ok) "已点击$target" else "点击未完成", evidence)
+        return PhoneOutcome(r.message + if (strategies.isNotEmpty()) "（换路：${strategies.joinToString("、")}）" else "",
+            listOf(target), evidence + " " + (snap?.text?.take(300) ?: ""))
+    }
+    private suspend fun phoneRead(): PhoneOutcome {
+        val svc = OmegaAccessibilityService.instance
+            ?: return PhoneOutcome("手脚未开启：去系统设置无障碍里打开 Omega 手脚，再回来读屏。", listOf("读屏"), "无障碍未开")
+        val snap = withContext(Dispatchers.IO) { svc.snapshot() }
+        captureFrame()
+        if (snap == null) return PhoneOutcome("读不到屏幕：无活动窗口。", listOf("读屏"), "无活动窗口")
+        val evidence = "当前 App：${snap.appName}，页面：${snap.pageTitle}，快照 ${snap.id}，${snap.nodes.size} 个元素"
+        updateDisplay(snap, "读屏", evidence)
+        return PhoneOutcome("读屏（${snap.appName} · ${snap.pageTitle} · 快照${snap.id}）：\n" + snap.text.take(3000),
+            listOf(snap.appName), evidence + " " + snap.text.take(300))
+    }
+    private suspend fun phoneOcr(): PhoneOutcome {
+        val svc = OmegaAccessibilityService.instance
+            ?: return PhoneOutcome("手脚未开启，OCR 读不了屏幕。", listOf("OCR"), "无障碍未开")
+        addProgressStep("截图并 OCR 识别屏幕文字")
+        val text = try { svc.ocrCurrentScreen() } catch (e: Exception) { "OCR 失败：${e.message}" }
+        captureFrame()
+        val snap = withContext(Dispatchers.IO) { svc.snapshot(guardSensitive = false) }
+        updateDisplay(snap, "OCR 读屏", "OCR 读到 ${text.length} 字")
+        return PhoneOutcome("OCR 屏幕文字：\n" + text.take(3000), listOf("OCR"), text.take(400))
+    }
+    private suspend fun phoneSimple(label: String, action: () -> Boolean): PhoneOutcome {
+        val ok = withContext(Dispatchers.IO) { action() }
+        val snap = withContext(Dispatchers.IO) { OmegaAccessibilityService.instance?.waitForStable(2500) }
+        captureFrame()
+        val evidence = snap?.let { "当前 App：${it.appName}，页面：${it.pageTitle}" } ?: "无法读屏验证"
+        updateDisplay(snap, label, evidence)
+        return PhoneOutcome(if (ok) "已$label。" else "没做到：$label（手脚未开或被暂停闸门拦住）。",
+            listOf(label), evidence + " " + (snap?.text?.take(200) ?: ""))
+    }
+    // 三态操作（过程卡/展开/胶囊共用 DisplaySessionStore）
+    fun displayExpand() { DisplaySessionStore.dispatch(DisplayEvent.EXPAND)
+        viewModelScope.launch { captureFrame() } }
+    fun displayCollapse() { DisplaySessionStore.dispatch(DisplayEvent.COLLAPSE_TO_CARD) }
+    fun displayShrink() {
+        DisplaySessionStore.dispatch(DisplayEvent.SHRINK_TO_CAPSULE)
+        try { if (android.provider.Settings.canDrawOverlays(getApplication()))
+            FloatingBallService.start(getApplication()) } catch (e: Exception) {}
+        say("状态卡", "已收缩到流云体胶囊（悬浮模拟），任务后台继续。点胶囊回过程卡。")
+    }
+    fun displayCapsuleTap() { DisplaySessionStore.dispatch(DisplayEvent.CAPSULE_TAP)
+        viewModelScope.launch { captureFrame() } }
+    fun displayPauseResume() {
+        val st = DisplaySessionStore.state.value.runState
+        if (st == DisplayRunState.SENSITIVE_PAUSED) { displayConfirmSensitive(); return }
+        if (st == DisplayRunState.PAUSED) { DisplaySessionStore.dispatch(DisplayEvent.RESUME)
+            say("状态卡", "已继续，先读屏确认当前页面再动作。")
+            viewModelScope.launch { withContext(Dispatchers.IO) { OmegaAccessibilityService.instance?.snapshot() }; captureFrame() }
+        } else { DisplaySessionStore.dispatch(DisplayEvent.PAUSE)
+            say("状态卡", "已暂停，工具层已停手。点继续恢复。") }
+    }
+    fun displayTakeover() { DisplaySessionStore.dispatch(DisplayEvent.TAKEOVER)
+        say("状态卡", "已接管，Omega 已暂停。你点画面就是在当前屏幕点。") }
+    fun displayHandBack() { DisplaySessionStore.dispatch(DisplayEvent.HAND_BACK)
+        say("状态卡", "已交还，先读屏确认当前页面再继续。")
+        viewModelScope.launch { withContext(Dispatchers.IO) { OmegaAccessibilityService.instance?.snapshot() }; captureFrame() } }
+    fun displayConfirmSensitive() { DisplaySessionStore.dispatch(DisplayEvent.CONFIRM_SENSITIVE)
+        say("状态卡", "敏感页面已确认，恢复显示和运行。") }
+    fun displayTapNormalized(x: Float, y: Float) {
+        if (DisplaySessionStore.state.value.runState != DisplayRunState.TAKEOVER) displayTakeover()
+        viewModelScope.launch { withContext(Dispatchers.IO) {
+            OmegaAccessibilityService.instance?.tapAtNormalized(x, y, actorIsModel = false)
+            OmegaAccessibilityService.instance?.waitForStable(2000) }; captureFrame() }
+    }
+
+    private fun run(text: String, decision: IntentDecision = IntentGate.classify(text)) {
+        val role = if (decision.phoneTask) "手机操控" else OmegaCore.pickRole(text)
         val tool = toolLabelFor(text)
         val startedAt = System.currentTimeMillis()
         OmegaActivityFeed.clear()
         OmegaActivityFeed.onEvent("main", tool, text)
+        DisplaySessionStore.reset(text, decision.label + " · " + decision.reason)
+        DisplaySessionStore.update { it.copy(runState = DisplayRunState.RUNNING, stepText = tool,
+            progressDone = 0, progressTotal = 3, frameSourceLabel = "主屏预览") }
         OmegaEngine.update { it.copy(status = OmegaEngine.Status.RUNNING, running = true, task = text, doing = tool, runningSince = startedAt) }
         _taskState.value = TaskState(
             title = text, currentStep = "思考中…",
@@ -345,10 +502,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 TaskStepState("收到任务", true, "0 秒"),
                 TaskStepState(tool, false),
             ),
-            toolLabel = tool, startedAt = startedAt, running = true, finishedNote = "")
+            toolLabel = tool, startedAt = startedAt, running = true, finishedNote = "",
+            intentLabel = decision.label + " · " + decision.reason)
         runJob = viewModelScope.launch {
             _busy.value = true
             try {
+                var phoneOutcome: PhoneOutcome? = null
                 val result = when {
                     text.startsWith("记住") -> {
                         val memo = text.removePrefix("记住").trim()
@@ -363,13 +522,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     text.contains("设备") ->
                         "设备：${Build.MANUFACTURER} ${Build.MODEL}，安卓 ${Build.VERSION.RELEASE}"
+                    text.contains("OCR") || text.contains("识别屏幕") ->
+                        phoneOcr().also { phoneOutcome = it }.result
                     text.contains("读屏") || text.contains("屏幕") ->
-                        OmegaAccessibilityService.instance?.readScreen()
-                            ?: "手脚未开启：去系统设置无障碍里打开 Omega 手脚，再回来读屏。"
+                        phoneRead().also { phoneOutcome = it }.result
                     text.startsWith("点击") -> {
                         val target = text.removePrefix("点击").trim()
-                        val ok = OmegaAccessibilityService.instance?.clickByText(target) ?: false
-                        if (ok) "已点击：$target" else "没点到：$target（手脚未开或屏幕上没有）"
+                        phoneClick(target).also { phoneOutcome = it }.result
                     }
                     text.startsWith("运行") -> {
                         val cmd = text.removePrefix("运行").trim()
@@ -418,13 +577,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         if (hits.isEmpty()) "记忆里没找到：$q" else "找到：\n" + hits.joinToString("\n")
                     }
                     text.contains("语音") -> toggleVoice()
-                    text == "返回" -> if (OmegaAccessibilityService.instance?.back() == true) "已返回。" else "手脚未开。"
+                    text == "返回" -> phoneSimple("返回") { OmegaAccessibilityService.instance?.back() == true }
+                        .also { phoneOutcome = it }.result
                     text == "主页" || text == "桌面" ->
-                        if (OmegaAccessibilityService.instance?.home() == true) "已回桌面。" else "手脚未开。"
+                        phoneSimple("回桌面") { OmegaAccessibilityService.instance?.home() == true }
+                            .also { phoneOutcome = it }.result
                     text.startsWith("输入") -> {
                         val s = text.removePrefix("输入").trim()
-                        val ok = OmegaAccessibilityService.instance?.inputText(s) ?: false
-                        if (ok) "已输入：$s" else "没输进去：先点进输入框，手脚要开着。"
+                        phoneSimple("输入") { OmegaAccessibilityService.instance?.inputText(s) == true }
+                            .also { phoneOutcome = it }.result
                     }
                     text.startsWith("打开网页") || text.startsWith("网页") -> {
                         val url = text.substringAfter("网页").trim()
@@ -438,22 +599,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         } catch (e: Exception) { "网页打不开：${e.message}" }
                     }
                     text.startsWith("打开") -> {
-                        val name = text.removePrefix("打开").trim()
-                        val pm = getApplication<Application>().packageManager
-                        val apps = pm.getInstalledApplications(0)
-                        val hit = apps.firstOrNull {
-                            pm.getApplicationLabel(it).toString().contains(name)
-                        }
-                        if (hit == null) "没找到应用：$name"
-                        else {
-                            val intent = pm.getLaunchIntentForPackage(hit.packageName)
-                            if (intent == null) "这个应用打不开：$name"
-                            else {
-                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                getApplication<Application>().startActivity(intent)
-                                "已打开：${pm.getApplicationLabel(hit)}"
-                            }
-                        }
+                        val name = text.removePrefix("打开").trim().removeSuffix("应用").trim()
+                        phoneOpen(name).also { phoneOutcome = it }.result
                     }
                     text.contains("文件") ->
                         "数据家文件：\n" + (repo.homeDir().walkTopDown().take(40)
@@ -482,17 +629,27 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     else -> repo.chat(text + webContext(text), _messages.value.dropLast(1).map { it.who to it.text }, extraSystem())
                 }
-                say(role, result)
-                repo.event("task", "完成：$text")
+                val verify = phoneOutcome?.let { TaskVerifier.verify(it.criteria, it.evidence + " " + result) }
+                val finalResult = if (verify != null) result + "\n验证：" + verify.summary +
+                    "；证据：" + verify.evidence.take(220) else result
+                say(role, finalResult)
+                repo.event("task", if (verify?.passed == false) "未完成：$text" else "完成：$text")
                 val sec = ((System.currentTimeMillis() - startedAt) / 1000).coerceAtLeast(0)
-                val failed = result.contains("连不上") || result.contains("没跑通") ||
-                    result.contains("打不开") || result.contains("没找到") || result.contains("未开启")
+                val failed = verify?.passed == false || result.contains("连不上") || result.contains("没跑通") ||
+                    result.contains("打不开") || result.contains("没找到") || result.contains("未开启") ||
+                    result.contains("未完成") || result.contains("没点到") || result.contains("不乱")
                 OmegaActivityFeed.onEvent("main", tool, text,
                     if (failed) OmegaActivityFeed.Outcome.ERROR else OmegaActivityFeed.Outcome.OK)
                 OmegaEngine.update { it.copy(status = if (failed) OmegaEngine.Status.FAILED else OmegaEngine.Status.IDLE, running = false, todayActions = it.todayActions + 1) }
+                DisplaySessionStore.dispatch(if (failed) DisplayEvent.FAILED else DisplayEvent.DONE)
+                if (verify != null) DisplaySessionStore.update { it.copy(verifyText = verify.summary,
+                    progressDone = it.progressTotal) }
                 _taskState.value = _taskState.value.copy(
-                    running = false, currentStep = if (failed) "没跑通，看回复" else "完成",
-                    steps = if (failed) listOf(
+                    running = false, currentStep = if (failed) "未完成，看回复" else "完成",
+                    verifyText = verify?.summary ?: _taskState.value.verifyText,
+                    steps = if (phoneOutcome != null) _taskState.value.steps +
+                        TaskStepState(if (failed) "验证未通过" else "验证通过", !failed, "$sec 秒")
+                    else if (failed) listOf(
                         TaskStepState("收到任务", true, "0 秒"),
                         TaskStepState(tool, false, ""),
                         TaskStepState("回复主人", false, ""),
@@ -545,6 +702,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var pairCode: String get() = prefs2.getString("pair_code", "") ?: ""
         set(v) = prefs2.edit().putString("pair_code", v).apply()
     fun extraSystem(): String = soulStore.prompt() + " " + skillStore.enabledPrompt() +
+        " 意图偏向行动：主人短句默认是让你做或查，不要把指令当讨论推脱；只有明确问看法原理才讨论。卡住先换路再问，报完成必须带证据，没验过就说未完成。任务主体是你自己处理问题并交付结果，主人是受益人不是操作者：不要辅导主人操作、不要给主人列步骤、红线内不要问主人选渠道。" +
         (if (deepOn) " 深度思考：先拆解问题、列关键依据再给结论。" else "") +
         (if (webOn) " 联网已开：优先用随问题附带的联网摘录，无摘录时明说未联网核实。" else "")
     suspend fun webContext(q: String): String {
