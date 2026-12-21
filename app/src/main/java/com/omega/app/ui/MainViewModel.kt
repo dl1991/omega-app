@@ -355,7 +355,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun updateDisplay(snap: ScreenSnapshot?, step: String, verify: String) {
         if (snap != null) DisplaySessionStore.update { it.copy(appName = snap.appName,
             pageTitle = snap.pageTitle, snapshotId = snap.id, stepText = step, verifyText = verify,
-            verifyStatus = VerifyStatus.VERIFIED,
+            verifyStatus = it.verifyStatus,
             sensitive = snap.sensitive) }
         else DisplaySessionStore.update { it.copy(stepText = step, verifyText = verify) }
         _taskState.value = _taskState.value.copy(verifyText = verify)
