@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bg_service_sessions">
+        <item quantity="one">%d sesi</item>
+        <item quantity="other">%d sesi</item>
+    </plurals>
+    <plurals name="chat_delete_from_here_dialog_body">
+        <item quantity="one">Pesan ini beserta semua pesan setelahnya akan dihapus. Totalnya %d pesan. Tindakan ini tidak dapat dibatalkan.</item>
+        <item quantity="other">Pesan ini beserta semua pesan setelahnya akan dihapus. Totalnya %d pesan. Tindakan ini tidak dapat dibatalkan.</item>
+    </plurals>
+    <plurals name="model_picker_models_count">
+        <item quantity="one">%d model</item>
+        <item quantity="other">%d model</item>
+    </plurals>
+    <plurals name="model_picker_show_models">
+        <item quantity="one">Tampilkan %d model</item>
+        <item quantity="other">Tampilkan %d model</item>
+    </plurals>
+</resources>

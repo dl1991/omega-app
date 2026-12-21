@@ -1,0 +1,927 @@
+[
+ {
+  "kind": "app",
+  "name": "android-settings",
+  "display": "Android 设置",
+  "description": "安卓系统设置,管理网络、显示、权限、账号和系统信息",
+  "packages": [
+   "com.android.settings"
+  ],
+  "aliases": [
+   "系统设置",
+   "手机设置",
+   "Android Settings",
+   "Settings",
+   "设置"
+  ],
+  "open": "设置"
+ },
+ {
+  "kind": "app",
+  "name": "baijiahao",
+  "display": "百家号",
+  "description": "百度的内容创作者 App,发布图文和视频、管理作品、看数据和收益",
+  "packages": [
+   "com.baidu.baijia"
+  ],
+  "aliases": [
+   "百家号",
+   "Baijiahao",
+   "baijiahao",
+   "百度百家号"
+  ],
+  "open": "百家号"
+ },
+ {
+  "kind": "app",
+  "name": "bilibili",
+  "display": "哔哩哔哩",
+  "description": "视频社区 App,看视频、评论和实测内容",
+  "packages": [
+   "tv.danmaku.bili"
+  ],
+  "aliases": [
+   "B站",
+   "哔哩哔哩",
+   "bilibili",
+   "b站"
+  ],
+  "sites": [
+   "bilibili.com"
+  ],
+  "open": "哔哩哔哩"
+ },
+ {
+  "kind": "app",
+  "name": "boss-zhipin",
+  "display": "BOSS直聘",
+  "description": "招聘求职 App",
+  "packages": [
+   "com.hpbr.bosszhipin"
+  ],
+  "aliases": [
+   "BOSS直聘",
+   "Boss直聘",
+   "boss直聘",
+   "BOSS",
+   "直聘",
+   "bosszhipin"
+  ],
+  "sites": [
+   "zhipin.com"
+  ],
+  "open": "BOSS直聘",
+  "pace": "careful"
+ },
+ {
+  "kind": "app",
+  "name": "chrome",
+  "display": "Chrome",
+  "description": "手机上的网页浏览器",
+  "packages": [
+   "com.android.chrome"
+  ],
+  "aliases": [
+   "Chrome",
+   "谷歌浏览器",
+   "chrome"
+  ],
+  "open": "Chrome"
+ },
+ {
+  "kind": "app",
+  "name": "dedao",
+  "display": "得到",
+  "description": "知识课程、听书、电子书和学习社区",
+  "packages": [
+   "com.luojilab.player"
+  ],
+  "aliases": [
+   "得到",
+   "Dedao",
+   "dedao",
+   "得到App"
+  ],
+  "open": "得到"
+ },
+ {
+  "kind": "app",
+  "name": "douyin",
+  "display": "抖音",
+  "description": "短视频、直播和商城 App",
+  "packages": [
+   "com.ss.android.ugc.aweme"
+  ],
+  "aliases": [
+   "抖音",
+   "抖音商城",
+   "抖音电商",
+   "douyin",
+   "douyinshop"
+  ],
+  "sites": [
+   "douyin.com"
+  ],
+  "open": "抖音",
+  "pace": "careful"
+ },
+ {
+  "kind": "app",
+  "name": "feishu",
+  "display": "飞书",
+  "description": "办公协作 App,即时通讯、日历、文档和会议",
+  "packages": [
+   "com.ss.android.lark"
+  ],
+  "aliases": [
+   "飞书",
+   "lark"
+  ],
+  "open": "飞书"
+ },
+ {
+  "kind": "app",
+  "name": "gmail",
+  "display": "Gmail",
+  "description": "谷歌的邮件 App,收发邮件、按类别和标签整理,另有会议",
+  "packages": [
+   "com.google.android.gm"
+  ],
+  "aliases": [
+   "Gmail",
+   "谷歌邮箱",
+   "Google 邮箱",
+   "gmail"
+  ],
+  "sites": [
+   "mail.google.com"
+  ],
+  "open": "Gmail"
+ },
+ {
+  "kind": "app",
+  "name": "jike",
+  "display": "即刻",
+  "description": "兴趣社区 App",
+  "packages": [
+   "com.ruguoapp.jike"
+  ],
+  "aliases": [
+   "即刻",
+   "Jike",
+   "jike"
+  ],
+  "open": "即刻"
+ },
+ {
+  "kind": "app",
+  "name": "kuaishou",
+  "display": "快手",
+  "description": "短视频、直播、私信和快手小店",
+  "packages": [
+   "com.smile.gifmaker"
+  ],
+  "aliases": [
+   "快手",
+   "Kuaishou",
+   "kuaishou",
+   "kwai"
+  ],
+  "open": "快手",
+  "pace": "careful"
+ },
+ {
+  "kind": "app",
+  "name": "linkedin",
+  "display": "领英",
+  "description": "职业社交与求职 App",
+  "packages": [
+   "com.linkedin.android"
+  ],
+  "aliases": [
+   "领英",
+   "LinkedIn",
+   "linkedin",
+   "Linkedin"
+  ],
+  "open": "LinkedIn"
+ },
+ {
+  "kind": "app",
+  "name": "qqmail",
+  "display": "QQ邮箱",
+  "description": "收发邮件,可同时登录几个邮箱账号,另有记事本、日历、文件云盘",
+  "packages": [
+   "com.tencent.androidqqmail"
+  ],
+  "aliases": [
+   "QQ邮箱",
+   "QQ Mail",
+   "QQMail",
+   "qq邮箱",
+   "qqmail"
+  ],
+  "open": "QQ邮箱"
+ },
+ {
+  "kind": "app",
+  "name": "telegram",
+  "display": "Telegram",
+  "description": "聊天、群和频道",
+  "packages": [
+   "org.telegram.messenger"
+  ],
+  "aliases": [
+   "Telegram",
+   "电报",
+   "TG"
+  ],
+  "sites": [
+   "telegram.org"
+  ],
+  "open": "Telegram"
+ },
+ {
+  "kind": "app",
+  "name": "toutiao",
+  "display": "今日头条",
+  "description": "新闻资讯信息流、短视频和商城",
+  "packages": [
+   "com.ss.android.article.news"
+  ],
+  "aliases": [
+   "今日头条",
+   "头条",
+   "Toutiao",
+   "toutiao"
+  ],
+  "open": "今日头条"
+ },
+ {
+  "kind": "app",
+  "name": "uber",
+  "display": "Uber",
+  "description": "车型、价格与行程",
+  "packages": [
+   "com.ubercab"
+  ],
+  "aliases": [
+   "Uber",
+   "优步",
+   "uber"
+  ],
+  "open": "Uber"
+ },
+ {
+  "kind": "app",
+  "name": "uber-eats",
+  "display": "Uber Eats",
+  "description": "外卖:餐厅、菜单与订单",
+  "packages": [
+   "com.ubercab.eats"
+  ],
+  "aliases": [
+   "Uber Eats",
+   "UberEats",
+   "uber eats",
+   "ubereats"
+  ],
+  "open": "Uber Eats"
+ },
+ {
+  "kind": "app",
+  "name": "wechat",
+  "display": "微信",
+  "description": "聊天、公众号与社交",
+  "packages": [
+   "com.tencent.mm"
+  ],
+  "aliases": [
+   "WeChat",
+   "weixin",
+   "微信",
+   "wechat"
+  ],
+  "open": "微信",
+  "pace": "careful"
+ },
+ {
+  "kind": "app",
+  "name": "weibo",
+  "display": "微博",
+  "description": "微博:热点与原帖",
+  "packages": [
+   "com.sina.weibo"
+  ],
+  "aliases": [
+   "微博",
+   "Weibo",
+   "weibo"
+  ],
+  "sites": [
+   "weibo.com"
+  ],
+  "open": "微博",
+  "pace": "careful"
+ },
+ {
+  "kind": "app",
+  "name": "whatsapp",
+  "display": "WhatsApp",
+  "description": "聊天与群",
+  "packages": [
+   "com.whatsapp"
+  ],
+  "aliases": [
+   "WhatsApp",
+   "Whats App",
+   "whatsapp",
+   "WA"
+  ],
+  "sites": [
+   "whatsapp.com"
+  ],
+  "open": "WhatsApp"
+ },
+ {
+  "kind": "app",
+  "name": "x",
+  "display": "X",
+  "description": "社交平台:帖子、趋势与私信",
+  "packages": [
+   "com.twitter.android"
+  ],
+  "aliases": [
+   "X",
+   "Twitter",
+   "推特",
+   "twitter",
+   "小蓝鸟"
+  ],
+  "open": "X"
+ },
+ {
+  "kind": "app",
+  "name": "xianyu",
+  "display": "闲鱼",
+  "description": "二手商品、个人出租转租与私信",
+  "packages": [
+   "com.taobao.idlefish"
+  ],
+  "aliases": [
+   "闲鱼",
+   "Goofish",
+   "xianyu"
+  ],
+  "open": "闲鱼",
+  "pace": "careful"
+ },
+ {
+  "kind": "app",
+  "name": "xiaohongshu",
+  "display": "小红书",
+  "description": "笔记、搜索与社区",
+  "packages": [
+   "com.xingin.xhs"
+  ],
+  "aliases": [
+   "Xiaohongshu",
+   "REDnote",
+   "Red Note",
+   "小红书",
+   "XHS",
+   "xiaohongshu",
+   "xhs"
+  ],
+  "sites": [
+   "xiaohongshu.com"
+  ],
+  "open": "小红书",
+  "pace": "careful"
+ },
+ {
+  "kind": "app",
+  "name": "zhihu",
+  "display": "知乎",
+  "description": "问答与专栏",
+  "packages": [
+   "com.zhihu.android"
+  ],
+  "aliases": [
+   "知乎",
+   "Zhihu",
+   "zhihu"
+  ],
+  "sites": [
+   "zhihu.com"
+  ],
+  "open": "知乎"
+ },
+ {
+  "kind": "site",
+  "name": "amazon.com",
+  "display": "Amazon",
+  "description": "跨境电商平台,搜商品,看价格、变体、库存,可加入购物车。",
+  "domains": [
+   "amazon.com",
+   "amazon.sg",
+   "amazon.co.uk",
+   "amazon.de",
+   "amazon.co.jp"
+  ],
+  "aliases": [
+   "Amazon",
+   "亚马逊"
+  ],
+  "open": "amazon.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "bilibili.com",
+  "display": "哔哩哔哩",
+  "description": "视频网站,搜实测、拆机、评测视频并看评论区反馈。",
+  "domains": [
+   "bilibili.com"
+  ],
+  "aliases": [
+   "B站",
+   "哔哩哔哩",
+   "bilibili",
+   "b站"
+  ],
+  "apps": [
+   "bilibili"
+  ],
+  "open": "bilibili.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "calendar.google.com",
+  "display": "Google Calendar",
+  "description": "Google 的在线日历,读取和维护日历事件。",
+  "domains": [
+   "calendar.google.com"
+  ],
+  "aliases": [
+   "Google Calendar",
+   "谷歌日历"
+  ],
+  "open": "calendar.google.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "douban.com",
+  "display": "豆瓣",
+  "description": "书影音条目的评分分布与短评，以及小组讨论帖",
+  "domains": [
+   "douban.com"
+  ],
+  "aliases": [
+   "豆瓣",
+   "Douban"
+  ],
+  "open": "douban.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "douyin.com",
+  "display": "抖音",
+  "description": "抖音网页直播间的商品、价格接口与福袋；手机端商城入口",
+  "domains": [
+   "douyin.com",
+   "jinritemai.com"
+  ],
+  "aliases": [
+   "抖音",
+   "抖音商城",
+   "抖音电商",
+   "douyin",
+   "douyinshop"
+  ],
+  "apps": [
+   "douyin"
+  ],
+  "open": "douyin.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "instagram.com",
+  "display": "Instagram",
+  "description": "公开主页、帖子、Reels、搜索与话题标签的查看",
+  "domains": [
+   "instagram.com"
+  ],
+  "aliases": [
+   "Instagram",
+   "IG",
+   "照片墙"
+  ],
+  "open": "instagram.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "mail.google.com",
+  "display": "Gmail",
+  "description": "Gmail 网页版的邮件搜索、阅读、写信和标签",
+  "domains": [
+   "mail.google.com"
+  ],
+  "aliases": [
+   "Gmail",
+   "Google Mail",
+   "谷歌邮箱"
+  ],
+  "apps": [
+   "gmail"
+  ],
+  "open": "mail.google.com",
+  "mode": "desktop",
+  "files": [
+   "references/gmail-search-syntax.md"
+  ]
+ },
+ {
+  "kind": "site",
+  "name": "maps.google.com",
+  "display": "Google Maps",
+  "description": "查地点详情,以及驾车、公交、步行等路线",
+  "domains": [
+   "maps.google.com"
+  ],
+  "aliases": [
+   "Google Maps",
+   "谷歌地图"
+  ],
+  "open": "maps.google.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "telegram.org",
+  "display": "Telegram",
+  "description": "读取会话和历史消息,发送消息",
+  "domains": [
+   "telegram.org",
+   "web.telegram.org"
+  ],
+  "aliases": [
+   "Telegram",
+   "电报",
+   "TG"
+  ],
+  "apps": [
+   "telegram"
+  ],
+  "open": "telegram.org",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "tieba.baidu.com",
+  "display": "百度贴吧",
+  "description": "查老型号和小众话题的使用经验、通病讨论帖",
+  "domains": [
+   "tieba.baidu.com"
+  ],
+  "aliases": [
+   "贴吧",
+   "百度贴吧"
+  ],
+  "open": "tieba.baidu.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "weibo.com",
+  "display": "微博",
+  "description": "社交媒体,可按关键词和日期搜近期事件、用户发帖及传播数据",
+  "domains": [
+   "weibo.com"
+  ],
+  "aliases": [
+   "微博",
+   "Weibo",
+   "weibo"
+  ],
+  "apps": [
+   "weibo"
+  ],
+  "open": "weibo.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "weixin.sogou.com",
+  "display": "搜狗微信",
+  "description": "搜公众号文章和公众号账号,结果带摘要卡片与跳转链接",
+  "domains": [
+   "weixin.sogou.com"
+  ],
+  "aliases": [
+   "搜狗微信",
+   "Sogou Weixin"
+  ],
+  "open": "weixin.sogou.com",
+  "mode": "desktop",
+  "files": [
+   "references/article-links.md"
+  ]
+ },
+ {
+  "kind": "site",
+  "name": "whatsapp.com",
+  "display": "WhatsApp",
+  "description": "即时通讯,网页版可读会话和历史、发消息,需手机扫码关联",
+  "domains": [
+   "whatsapp.com",
+   "web.whatsapp.com"
+  ],
+  "aliases": [
+   "WhatsApp",
+   "Whats App",
+   "whatsapp",
+   "WA"
+  ],
+  "apps": [
+   "whatsapp"
+  ],
+  "open": "whatsapp.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "xiaohongshu.com",
+  "display": "小红书",
+  "description": "图文和视频笔记社区,可搜笔记并读取正文、互动数和评论",
+  "domains": [
+   "xiaohongshu.com",
+   "xhslink.com"
+  ],
+  "aliases": [
+   "小红书",
+   "Xiaohongshu",
+   "XHS",
+   "xiaohongshu",
+   "xhs"
+  ],
+  "apps": [
+   "xiaohongshu"
+  ],
+  "open": "xiaohongshu.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "xiaoyuzhoufm.com",
+  "display": "小宇宙",
+  "description": "中文播客平台,单集页可取音频地址、标题和时长",
+  "domains": [
+   "xiaoyuzhoufm.com"
+  ],
+  "aliases": [
+   "小宇宙",
+   "Xiaoyuzhou"
+  ],
+  "open": "xiaoyuzhoufm.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "youtube.com",
+  "display": "YouTube",
+  "description": "视频平台,可搜视频和频道,看说明、评论与字幕文字",
+  "domains": [
+   "youtube.com",
+   "youtu.be"
+  ],
+  "aliases": [
+   "YouTube",
+   "油管"
+  ],
+  "open": "youtube.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "zhihu.com",
+  "display": "知乎",
+  "description": "中文问答社区,看问题的回答、专栏文章,含专业解释和经验争论",
+  "domains": [
+   "zhihu.com"
+  ],
+  "aliases": [
+   "知乎",
+   "Zhihu",
+   "zhihu"
+  ],
+  "apps": [
+   "zhihu"
+  ],
+  "open": "zhihu.com",
+  "mode": "desktop"
+ },
+ {
+  "kind": "site",
+  "name": "zhipin.com",
+  "display": "BOSS直聘",
+  "description": "招聘求职网站,按城市、关键词和筛选条件搜职位,看职位详情和薪资",
+  "domains": [
+   "zhipin.com"
+  ],
+  "aliases": [
+   "BOSS直聘",
+   "Boss直聘",
+   "boss直聘",
+   "BOSS直聘网页版",
+   "直聘",
+   "zhipin"
+  ],
+  "apps": [
+   "boss-zhipin"
+  ],
+  "open": "www.zhipin.com",
+  "mode": "desktop",
+  "pace": "careful",
+  "files": [
+   "references/cities.md",
+   "references/filters.md",
+   "references/joblist-fields.md"
+  ]
+ },
+ {
+  "kind": "skill",
+  "name": "configure-mika",
+  "display": "改 Mika 自己的设置",
+  "description": "用户让 Mika 改自己的设置时用它看和改;模型、Key 与删数据不在其中",
+  "aliases": [
+   "设置你自己",
+   "改你的设置",
+   "调快一点",
+   "别静音",
+   "换个外观"
+  ],
+  "terms": [
+   "设置",
+   "配置",
+   "快一点",
+   "慢一点",
+   "静音",
+   "外观",
+   "深色",
+   "浅色",
+   "胶囊"
+  ]
+ },
+ {
+  "kind": "skill",
+  "name": "content-transcribe",
+  "display": "把内容整理成文字",
+  "description": "把视频、播客、文章整理成文字:摘要、分章节、摘引文或改写成文章",
+  "aliases": [
+   "总结视频",
+   "整理播客",
+   "文章摘要",
+   "提取字幕"
+  ],
+  "terms": [
+   "摘要",
+   "总结",
+   "转录",
+   "字幕",
+   "播客",
+   "章节",
+   "要点",
+   "引文",
+   "文字稿"
+  ],
+  "apps": [
+   "bilibili",
+   "xiaohongshu"
+  ],
+  "sites": [
+   "youtube.com",
+   "xiaoyuzhoufm.com"
+  ],
+  "files": [
+   "references/transcript-output-formats.md"
+  ]
+ },
+ {
+  "kind": "skill",
+  "name": "documents",
+  "display": "处理 PDF 文档",
+  "description": "读 PDF 的文字、按页取、看文档信息,拆分合并后把文件交给用户",
+  "aliases": [
+   "读 PDF",
+   "PDF 转文字",
+   "合并 PDF"
+  ],
+  "terms": [
+   "PDF",
+   "文档",
+   "提取文字",
+   "按页",
+   "合并",
+   "拆分",
+   "扫描件"
+  ],
+  "files": [
+   "scripts/extract_pdf.py",
+   "scripts/manifest.json"
+  ]
+ },
+ {
+  "kind": "skill",
+  "name": "info-research",
+  "display": "查清一件事",
+  "description": "在网上把一件事查清楚:找方向、读原始出处、多方核对,写明出处和时间",
+  "aliases": [
+   "调研",
+   "查一下",
+   "帮我了解"
+  ],
+  "terms": [
+   "调研",
+   "查一下",
+   "了解",
+   "背景",
+   "对比",
+   "靠不靠谱",
+   "出处",
+   "最新"
+  ],
+  "apps": [
+   "xiaohongshu",
+   "zhihu",
+   "bilibili",
+   "weibo"
+  ],
+  "sites": [
+   "zhihu.com",
+   "tieba.baidu.com",
+   "weibo.com",
+   "douban.com"
+  ]
+ },
+ {
+  "kind": "skill",
+  "name": "messaging",
+  "display": "消息与邮件",
+  "description": "读聊天记录和邮件、拟回复,发给对的人并确认已发出",
+  "aliases": [
+   "发消息",
+   "回消息",
+   "发邮件",
+   "看未读"
+  ],
+  "terms": [
+   "发消息",
+   "回复",
+   "邮件",
+   "聊天",
+   "群",
+   "未读",
+   "转告",
+   "草稿"
+  ],
+  "apps": [
+   "wechat",
+   "feishu"
+  ],
+  "sites": [
+   "instagram.com"
+  ]
+ },
+ {
+  "kind": "skill",
+  "name": "skill-authoring",
+  "display": "写技能",
+  "description": "用户要新建、导入或修改一份技能(做一类事的固定做法)时用:怎么写、怎么查重、怎么存下",
+  "aliases": [
+   "创建技能",
+   "新建技能",
+   "写个技能",
+   "保存技能",
+   "导入技能",
+   "改技能",
+   "skill"
+  ],
+  "terms": [
+   "技能",
+   "做法",
+   "流程",
+   "步骤",
+   "模板",
+   "以后都这样做",
+   "存成技能",
+   "导入",
+   "改写"
+  ]
+ }
+]

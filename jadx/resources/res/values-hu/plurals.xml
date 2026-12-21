@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bg_service_sessions">
+        <item quantity="one">%d munkamenet</item>
+        <item quantity="other">%d munkamenet</item>
+    </plurals>
+    <plurals name="chat_delete_from_here_dialog_body">
+        <item quantity="one">Ez az üzenet és minden utána következő törlődik. Összesen %d üzenet. Ez nem vonható vissza.</item>
+        <item quantity="other">Ez az üzenet és minden utána következő törlődik. Összesen %d üzenet. Ez nem vonható vissza.</item>
+    </plurals>
+    <plurals name="model_picker_models_count">
+        <item quantity="one">%d modell</item>
+        <item quantity="other">%d modell</item>
+    </plurals>
+    <plurals name="model_picker_show_models">
+        <item quantity="one">%d modell megjelenítése</item>
+        <item quantity="other">%d modell megjelenítése</item>
+    </plurals>
+    <plurals name="storage_batch_clear_result">
+        <item quantity="one">%1$d munkamenet fájljai törölve, %2$s felszabadítva</item>
+        <item quantity="other">%1$d munkamenet fájljai törölve, %2$s felszabadítva</item>
+    </plurals>
+    <plurals name="storage_batch_clear_title">
+        <item quantity="one">Törlöd %d munkamenet fájljait?</item>
+        <item quantity="other">Törlöd %d munkamenet fájljait?</item>
+    </plurals>
+    <plurals name="storage_batch_delete_result">
+        <item quantity="one">%1$d beszélgetés törölve, %2$s felszabadítva</item>
+        <item quantity="other">%1$d beszélgetés törölve, %2$s felszabadítva</item>
+    </plurals>
+    <plurals name="subagent_detail_tool_calls">
+        <item quantity="one">%1$d eszközhívás</item>
+        <item quantity="other">%1$d eszközhívás</item>
+    </plurals>
+    <plurals name="subagent_detail_turns">
+        <item quantity="one">%1$d kör</item>
+        <item quantity="other">%1$d kör</item>
+    </plurals>
+</resources>

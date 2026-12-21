@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bg_service_sessions">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d na session</item>
+    </plurals>
+    <plurals name="chat_delete_from_here_dialog_body">
+        <item quantity="one">Mabubura ang mensaheng ito at lahat ng kasunod nito. %d mensahe lahat. Hindi na ito maibabalik.</item>
+        <item quantity="other">Mabubura ang mensaheng ito at lahat ng kasunod nito. %d na mensahe lahat. Hindi na ito maibabalik.</item>
+    </plurals>
+    <plurals name="model_picker_models_count">
+        <item quantity="one">%d model</item>
+        <item quantity="other">%d na model</item>
+    </plurals>
+    <plurals name="model_picker_show_models">
+        <item quantity="one">Ipakita ang %d model</item>
+        <item quantity="other">Ipakita ang %d na model</item>
+    </plurals>
+</resources>

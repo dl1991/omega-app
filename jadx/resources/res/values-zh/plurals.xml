@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bg_service_sessions">
+        <item quantity="one">%d 个会话</item>
+        <item quantity="other">%d 个会话</item>
+    </plurals>
+    <plurals name="chat_delete_from_here_dialog_body">
+        <item quantity="other">将删除本条消息及其之后的全部内容，共 %d 条消息。此操作无法撤销。</item>
+    </plurals>
+    <plurals name="chat_stop_choice_scheduled">
+        <item quantity="other">%d 个定时任务仍会触发（含循环和链式）</item>
+    </plurals>
+    <plurals name="chat_stop_choice_subagents">
+        <item quantity="other">%d 个子代理正在运行</item>
+    </plurals>
+    <plurals name="chat_stop_choice_subagents_queued">
+        <item quantity="other">%d 个子代理等待启动</item>
+    </plurals>
+    <plurals name="model_picker_models_count">
+        <item quantity="other">%d 个模型</item>
+    </plurals>
+    <plurals name="model_picker_show_models">
+        <item quantity="other">显示 %d 个模型</item>
+    </plurals>
+    <plurals name="settings_scheduled_countdown_minutes">
+        <item quantity="other">提前 %d 分钟</item>
+    </plurals>
+    <plurals name="storage_batch_clear_result">
+        <item quantity="other">已清除 %1$d 个会话的文件，释放 %2$s</item>
+    </plurals>
+    <plurals name="storage_batch_clear_title">
+        <item quantity="other">清除 %d 个会话的文件？</item>
+    </plurals>
+    <plurals name="storage_batch_delete_result">
+        <item quantity="other">已删除 %1$d 个对话，释放 %2$s</item>
+    </plurals>
+    <plurals name="subagent_detail_tool_calls">
+        <item quantity="other">%1$d 次工具调用</item>
+    </plurals>
+    <plurals name="subagent_detail_turns">
+        <item quantity="other">%1$d 轮</item>
+    </plurals>
+    <plurals name="usage_n_models">
+        <item quantity="other">%1$d 个模型</item>
+    </plurals>
+    <plurals name="usage_n_providers">
+        <item quantity="other">%1$d 个服务商</item>
+    </plurals>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bg_service_sessions">
+        <item quantity="one">%d sessie</item>
+        <item quantity="other">%d sessies</item>
+    </plurals>
+    <plurals name="chat_delete_from_here_dialog_body">
+        <item quantity="one">Dit bericht en alles erna wordt verwijderd. In totaal %d bericht. Dit kan niet ongedaan worden gemaakt.</item>
+        <item quantity="other">Dit bericht en alles erna wordt verwijderd. In totaal %d berichten. Dit kan niet ongedaan worden gemaakt.</item>
+    </plurals>
+    <plurals name="model_picker_models_count">
+        <item quantity="one">%d model</item>
+        <item quantity="other">%d modellen</item>
+    </plurals>
+    <plurals name="model_picker_show_models">
+        <item quantity="one">%d model tonen</item>
+        <item quantity="other">%d modellen tonen</item>
+    </plurals>
+    <plurals name="storage_batch_clear_result">
+        <item quantity="one">Bestanden van %1$d sessie gewist, %2$s vrijgemaakt</item>
+        <item quantity="other">Bestanden van %1$d sessies gewist, %2$s vrijgemaakt</item>
+    </plurals>
+    <plurals name="storage_batch_clear_title">
+        <item quantity="one">Bestanden van %d sessie wissen?</item>
+        <item quantity="other">Bestanden van %d sessies wissen?</item>
+    </plurals>
+    <plurals name="storage_batch_delete_result">
+        <item quantity="one">%1$d gesprek verwijderd, %2$s vrijgemaakt</item>
+        <item quantity="other">%1$d gesprekken verwijderd, %2$s vrijgemaakt</item>
+    </plurals>
+    <plurals name="subagent_detail_tool_calls">
+        <item quantity="one">%1$d toolaanroep</item>
+        <item quantity="other">%1$d toolaanroepen</item>
+    </plurals>
+    <plurals name="subagent_detail_turns">
+        <item quantity="one">%1$d beurt</item>
+        <item quantity="other">%1$d beurten</item>
+    </plurals>
+</resources>

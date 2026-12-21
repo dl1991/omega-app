@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bg_service_sessions">
+        <item quantity="one">%d sesión</item>
+        <item quantity="other">%d sesiones</item>
+    </plurals>
+    <plurals name="chat_delete_from_here_dialog_body">
+        <item quantity="one">Se eliminará este mensaje y todo lo posterior. %d mensaje en total. Esta acción no se puede deshacer.</item>
+        <item quantity="other">Se eliminarán este mensaje y todo lo posterior. %d mensajes en total. Esta acción no se puede deshacer.</item>
+    </plurals>
+    <plurals name="model_picker_models_count">
+        <item quantity="one">%d modelo</item>
+        <item quantity="other">%d modelos</item>
+    </plurals>
+    <plurals name="model_picker_show_models">
+        <item quantity="one">Mostrar %d modelo</item>
+        <item quantity="other">Mostrar %d modelos</item>
+    </plurals>
+</resources>

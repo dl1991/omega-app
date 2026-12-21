@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bg_service_sessions">
+        <item quantity="one">%d sesja</item>
+        <item quantity="few">%d sesje</item>
+        <item quantity="many">%d sesji</item>
+        <item quantity="other">%d sesji</item>
+    </plurals>
+    <plurals name="chat_delete_from_here_dialog_body">
+        <item quantity="one">Ta wiadomość i wszystko po niej zostanie usunięte. Łącznie %d wiadomość. Tej operacji nie można cofnąć.</item>
+        <item quantity="few">Ta wiadomość i wszystko po niej zostanie usunięte. Łącznie %d wiadomości. Tej operacji nie można cofnąć.</item>
+        <item quantity="many">Ta wiadomość i wszystko po niej zostanie usunięte. Łącznie %d wiadomości. Tej operacji nie można cofnąć.</item>
+        <item quantity="other">Ta wiadomość i wszystko po niej zostanie usunięte. Łącznie %d wiadomości. Tej operacji nie można cofnąć.</item>
+    </plurals>
+    <plurals name="model_picker_models_count">
+        <item quantity="one">%d model</item>
+        <item quantity="few">%d modele</item>
+        <item quantity="many">%d modeli</item>
+        <item quantity="other">%d modeli</item>
+    </plurals>
+    <plurals name="model_picker_show_models">
+        <item quantity="one">Pokaż %d model</item>
+        <item quantity="few">Pokaż %d modele</item>
+        <item quantity="many">Pokaż %d modeli</item>
+        <item quantity="other">Pokaż %d modeli</item>
+    </plurals>
+</resources>

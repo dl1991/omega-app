@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bg_service_sessions">
+        <item quantity="other">%d 個工作階段</item>
+    </plurals>
+    <plurals name="chat_delete_from_here_dialog_body">
+        <item quantity="other">將刪除本則訊息及其之後的全部內容，共 %d 則訊息。此操作無法復原。</item>
+    </plurals>
+    <plurals name="chat_stop_choice_scheduled">
+        <item quantity="other">%d 個定時任務仍會觸發（含循環與鏈式）</item>
+    </plurals>
+    <plurals name="chat_stop_choice_subagents">
+        <item quantity="other">%d 個子代理正在執行</item>
+    </plurals>
+    <plurals name="chat_stop_choice_subagents_queued">
+        <item quantity="other">%d 個子代理等待啟動</item>
+    </plurals>
+    <plurals name="model_picker_models_count">
+        <item quantity="other">%d 個模型</item>
+    </plurals>
+    <plurals name="model_picker_show_models">
+        <item quantity="other">顯示 %d 個模型</item>
+    </plurals>
+    <plurals name="settings_scheduled_countdown_minutes">
+        <item quantity="other">提前 %d 分鐘</item>
+    </plurals>
+    <plurals name="storage_batch_clear_result">
+        <item quantity="other">已清除 %1$d 個對話的檔案，釋放 %2$s</item>
+    </plurals>
+    <plurals name="storage_batch_clear_title">
+        <item quantity="other">清除 %d 個對話的檔案？</item>
+    </plurals>
+    <plurals name="storage_batch_delete_result">
+        <item quantity="other">已刪除 %1$d 個對話，釋放 %2$s</item>
+    </plurals>
+    <plurals name="subagent_detail_tool_calls">
+        <item quantity="other">%1$d 次工具呼叫</item>
+    </plurals>
+    <plurals name="subagent_detail_turns">
+        <item quantity="other">%1$d 輪</item>
+    </plurals>
+    <plurals name="usage_n_models">
+        <item quantity="other">%1$d 個模型</item>
+    </plurals>
+    <plurals name="usage_n_providers">
+        <item quantity="other">%1$d 個服務商</item>
+    </plurals>
+</resources>

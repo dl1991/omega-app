@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bg_service_sessions">
+        <item quantity="one">%d sesiune</item>
+        <item quantity="few">%d sesiuni</item>
+        <item quantity="other">%d de sesiuni</item>
+    </plurals>
+    <plurals name="chat_delete_from_here_dialog_body">
+        <item quantity="one">Acest mesaj și tot ce urmează după el vor fi șterse. În total %d mesaj. Operația nu poate fi anulată.</item>
+        <item quantity="few">Acest mesaj și tot ce urmează după el vor fi șterse. În total %d mesaje. Operația nu poate fi anulată.</item>
+        <item quantity="other">Acest mesaj și tot ce urmează după el vor fi șterse. În total %d de mesaje. Operația nu poate fi anulată.</item>
+    </plurals>
+    <plurals name="model_picker_models_count">
+        <item quantity="one">%d model</item>
+        <item quantity="few">%d modele</item>
+        <item quantity="other">%d de modele</item>
+    </plurals>
+    <plurals name="model_picker_show_models">
+        <item quantity="one">Afișează %d model</item>
+        <item quantity="few">Afișează %d modele</item>
+        <item quantity="other">Afișează %d de modele</item>
+    </plurals>
+</resources>

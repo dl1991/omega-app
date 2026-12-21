@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bg_service_sessions">
+        <item quantity="one">%d сессия</item>
+        <item quantity="few">%d сессии</item>
+        <item quantity="many">%d сессий</item>
+        <item quantity="other">%d сессии</item>
+    </plurals>
+    <plurals name="chat_delete_from_here_dialog_body">
+        <item quantity="one">Это сообщение и всё после него будет удалено. Всего %d сообщение. Отменить будет нельзя.</item>
+        <item quantity="few">Это сообщение и всё после него будет удалено. Всего %d сообщения. Отменить будет нельзя.</item>
+        <item quantity="many">Это сообщение и всё после него будет удалено. Всего %d сообщений. Отменить будет нельзя.</item>
+        <item quantity="other">Это сообщение и всё после него будет удалено. Всего %d сообщения. Отменить будет нельзя.</item>
+    </plurals>
+    <plurals name="model_picker_models_count">
+        <item quantity="one">%d модель</item>
+        <item quantity="few">%d модели</item>
+        <item quantity="many">%d моделей</item>
+        <item quantity="other">%d модели</item>
+    </plurals>
+    <plurals name="model_picker_show_models">
+        <item quantity="one">Показать %d модель</item>
+        <item quantity="few">Показать %d модели</item>
+        <item quantity="many">Показать %d моделей</item>
+        <item quantity="other">Показать %d модели</item>
+    </plurals>
+</resources>

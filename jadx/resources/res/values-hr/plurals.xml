@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bg_service_sessions">
+        <item quantity="one">%d sesija</item>
+        <item quantity="few">%d sesije</item>
+        <item quantity="other">%d sesija</item>
+    </plurals>
+    <plurals name="chat_delete_from_here_dialog_body">
+        <item quantity="one">Ova poruka i sve nakon nje bit će izbrisano. Ukupno %d poruka. Ovo se ne može poništiti.</item>
+        <item quantity="few">Ova poruka i sve nakon nje bit će izbrisano. Ukupno %d poruke. Ovo se ne može poništiti.</item>
+        <item quantity="other">Ova poruka i sve nakon nje bit će izbrisano. Ukupno %d poruka. Ovo se ne može poništiti.</item>
+    </plurals>
+    <plurals name="model_picker_models_count">
+        <item quantity="one">%d model</item>
+        <item quantity="few">%d modela</item>
+        <item quantity="other">%d modela</item>
+    </plurals>
+    <plurals name="model_picker_show_models">
+        <item quantity="one">Prikaži %d model</item>
+        <item quantity="few">Prikaži %d modela</item>
+        <item quantity="other">Prikaži %d modela</item>
+    </plurals>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path
+        name="webupload"
+        path="webupload/"/>
+    <files-path
+        name="sandbox-work"
+        path="sandbox/work/"/>
+</paths>

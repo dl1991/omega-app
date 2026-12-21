@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bg_service_sessions">
+        <item quantity="one">%d sessione</item>
+        <item quantity="many">%d sessioni</item>
+        <item quantity="other">%d sessioni</item>
+    </plurals>
+    <plurals name="chat_delete_from_here_dialog_body">
+        <item quantity="one">Questo messaggio e tutto ciò che segue verranno eliminati. %d messaggio in totale. L&apos;operazione non può essere annullata.</item>
+        <item quantity="many">Questo messaggio e tutto ciò che segue verranno eliminati. %d messaggi in totale. L&apos;operazione non può essere annullata.</item>
+        <item quantity="other">Questo messaggio e tutto ciò che segue verranno eliminati. %d messaggi in totale. L&apos;operazione non può essere annullata.</item>
+    </plurals>
+    <plurals name="model_picker_models_count">
+        <item quantity="one">%d modello</item>
+        <item quantity="many">%d modelli</item>
+        <item quantity="other">%d modelli</item>
+    </plurals>
+    <plurals name="model_picker_show_models">
+        <item quantity="one">Mostra %d modello</item>
+        <item quantity="many">Mostra %d modelli</item>
+        <item quantity="other">Mostra %d modelli</item>
+    </plurals>
+    <plurals name="storage_batch_clear_result">
+        <item quantity="one">File di %1$d sessione cancellati, liberati %2$s</item>
+        <item quantity="many">File di %1$d sessioni cancellati, liberati %2$s</item>
+        <item quantity="other">File di %1$d sessioni cancellati, liberati %2$s</item>
+    </plurals>
+    <plurals name="storage_batch_clear_title">
+        <item quantity="one">Cancellare i file di %d sessione?</item>
+        <item quantity="many">Cancellare i file di %d sessioni?</item>
+        <item quantity="other">Cancellare i file di %d sessioni?</item>
+    </plurals>
+    <plurals name="storage_batch_delete_result">
+        <item quantity="one">%1$d conversazione eliminata, liberati %2$s</item>
+        <item quantity="many">%1$d conversazioni eliminate, liberati %2$s</item>
+        <item quantity="other">%1$d conversazioni eliminate, liberati %2$s</item>
+    </plurals>
+    <plurals name="subagent_detail_tool_calls">
+        <item quantity="one">%1$d chiamata a strumento</item>
+        <item quantity="many">%1$d chiamate a strumenti</item>
+        <item quantity="other">%1$d chiamate a strumenti</item>
+    </plurals>
+    <plurals name="subagent_detail_turns">
+        <item quantity="one">%1$d turno</item>
+        <item quantity="many">%1$d turni</item>
+        <item quantity="other">%1$d turni</item>
+    </plurals>
+</resources>

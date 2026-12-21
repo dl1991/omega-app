@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#242426</color>
+    <color name="omega_accent">#c9a8f5</color>
+    <color name="omega_window_bg">#121212</color>
+    <color name="shortcut_icon_fg">#f5f5f6</color>
+</resources>

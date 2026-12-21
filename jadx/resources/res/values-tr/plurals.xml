@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bg_service_sessions">
+        <item quantity="one">%d oturum</item>
+        <item quantity="other">%d oturum</item>
+    </plurals>
+    <plurals name="chat_delete_from_here_dialog_body">
+        <item quantity="one">Bu mesaj ve sonrasındaki her şey silinecek. Toplam %d mesaj. Bu işlem geri alınamaz.</item>
+        <item quantity="other">Bu mesaj ve sonrasındaki her şey silinecek. Toplam %d mesaj. Bu işlem geri alınamaz.</item>
+    </plurals>
+    <plurals name="model_picker_models_count">
+        <item quantity="one">%d model</item>
+        <item quantity="other">%d model</item>
+    </plurals>
+    <plurals name="model_picker_show_models">
+        <item quantity="one">%d modeli göster</item>
+        <item quantity="other">%d modeli göster</item>
+    </plurals>
+</resources>
