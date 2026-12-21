@@ -473,3 +473,34 @@ fun save(c: RemoteConfig) { home.mkdirs(); file.writeText(listOf(c.host, c.port,
 .joinToString("|") { it.replace("|", " ")})}
 }
 val GroupRoles = listOf("日常管家", "编程", "手机操控", "挖洞", "陪聊", "交易")
+
+// ---------- 自定义提示词：主人自己的文件导入，本地存不外传 ----------
+data class CustomPrompt(val name: String, val content: String, val enabled: Boolean)
+class PromptStore(private val home: File) {
+    private val dir = File(home, "prompts")
+    private val enabledFile = File(home, "prompts-enabled.txt")
+    private fun safe(name: String) = name.trim().replace(Regex("[^\\w\\-\\u4e00-\\u9fa5]"), "_").ifBlank { "提示词" }
+    fun list(): List<CustomPrompt> {
+        if (!dir.exists()) return emptyList()
+        val enabled = if (enabledFile.exists()) enabledFile.readLines().map { it.trim() }.toSet() else emptySet()
+        return dir.listFiles { f -> f.extension == "txt" }?.sortedBy { it.name }?.map {
+            CustomPrompt(it.nameWithoutExtension, it.readText(), it.nameWithoutExtension in enabled)
+        } ?: emptyList()
+    }
+    fun import(name: String, content: String): CustomPrompt {
+        dir.mkdirs(); val n = safe(name)
+        File(dir, "$n.txt").writeText(content.trim())
+        setEnabled(n, true)
+        return CustomPrompt(n, content.trim(), true)
+    }
+    fun setEnabled(name: String, on: Boolean) {
+        home.mkdirs()
+        val cur = if (enabledFile.exists()) enabledFile.readLines().map { it.trim() }.filter { it.isNotBlank() }.toMutableSet() else mutableSetOf()
+        if (on) cur.add(name) else cur.remove(name)
+        enabledFile.writeText(cur.joinToString("\n"))
+    }
+    fun remove(name: String) { File(dir, "$name.txt").delete(); setEnabled(name, false) }
+    /** 启用中的自定义提示词拼进系统提示，单条截断防撑爆上下文；内容只在本机拼装。 */
+    fun enabledPrompt(): String = list().filter { it.enabled }
+        .joinToString(" ") { "自定义提示词「${it.name}」：" + it.content.take(6000) }
+}

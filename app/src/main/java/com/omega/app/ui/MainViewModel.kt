@@ -680,6 +680,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val proactiveStore = ProactiveStore(repo.homeDir())
     val feedStore = FeedStore(repo.homeDir())
     val soulStore = SoulStore(repo.homeDir())
+    val promptStore = PromptStore(repo.homeDir())
     val appearanceStore = AppearanceStore(repo.homeDir())
     val usageStore = UsageStore(repo.homeDir())
     val planStore = PlanStore(repo.homeDir())
@@ -701,7 +702,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var lanServer: LanStatusServer? = null
     var pairCode: String get() = prefs2.getString("pair_code", "") ?: ""
         set(v) = prefs2.edit().putString("pair_code", v).apply()
-    fun extraSystem(): String = soulStore.prompt() + " " + skillStore.enabledPrompt() +
+    fun extraSystem(): String = soulStore.prompt() + " " + promptStore.enabledPrompt() + " " + skillStore.enabledPrompt() +
         " 意图偏向行动：主人短句默认是让你做或查，不要把指令当讨论推脱；只有明确问看法原理才讨论。卡住先换路再问，报完成必须带证据，没验过就说未完成。任务主体是你自己处理问题并交付结果，主人是受益人不是操作者：不要辅导主人操作、不要给主人列步骤、红线内不要问主人选渠道。" +
         (if (deepOn) " 深度思考：先拆解问题、列关键依据再给结论。" else "") +
         (if (webOn) " 联网已开：优先用随问题附带的联网摘录，无摘录时明说未联网核实。" else "")

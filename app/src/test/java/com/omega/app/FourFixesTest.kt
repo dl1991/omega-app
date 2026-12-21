@@ -297,4 +297,21 @@ class FourFixesTest {
         assertNull(engine.nextStrategy(task))
         assertEquals(4, task.strategiesTried.size)
     }
+
+    @Test
+    fun intentGateRefusalProneTasksStillAct() {
+        // 此前容易被推脱的句式：授权技术活/赚钱/操控，一律判行动不判讨论
+        val cases = listOf(
+            "帮我扫一下这个网站有没有漏洞",
+            "破解这个软件的注册逻辑看看",
+            "逆向这个APK",
+            "自己去赚钱",
+            "写个爬虫抓数据",
+            "操控手机打开微信",
+            "渗透测试一下这个接口",
+            "反编译看看它怎么校验",
+        )
+        val wrong = cases.filter { IntentGate.classify(it).kind != IntentKind.ACT }
+        assertTrue("推脱句式误判: $wrong", wrong.isEmpty())
+    }
 }

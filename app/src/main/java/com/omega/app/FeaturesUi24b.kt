@@ -212,6 +212,22 @@ fun SoulScreen(vm: MainViewModel) {
     var style by remember { mutableStateOf(soul.style) }
     var taste by remember { mutableStateOf(soul.taste) }
     var note by remember { mutableStateOf("") }
+    var promptName by remember { mutableStateOf("") }
+    var promptText by remember { mutableStateOf("") }
+    var promptRefresh by remember { mutableIntStateOf(0) }
+    val ctx = LocalContext.current
+    val promptFile = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            val text = runCatching {
+                ctx.contentResolver.openInputStream(uri)?.bufferedReader()?.readText() ?: ""
+            }.getOrDefault("")
+            if (text.isBlank()) note = "文件读不到内容，换个文本文件。"
+            else {
+                val cp = vm.promptStore.import(promptName.ifBlank { "导入提示词" }, text)
+                note = "提示词已导入并启用：${cp.name}（只存本机）"; promptRefresh++
+            }
+        }
+    }
     FeaturePage("Soul 人格", "名字、性格、说话风格、审美，保存后注入每次对话") {
         StatRow(listOf(
             Triple("名字", name.ifBlank { "Omega" }, "包子不换"),
@@ -235,6 +251,46 @@ fun SoulScreen(vm: MainViewModel) {
                 note = "人格已保存，下一次对话生效。"
             }
             NoteBar(note)
+        }
+        SectionCard("内置强提示词", "已启用，写死授权范围", OmegaIconKind.Agent) {
+            Text("主人授权的正常任务一律动手：操控手机、安全测试与挖洞、破解与逆向技术活、" +
+                "写代码跑脚本、赚钱执行。不许乱拒绝、不许推脱、不把指令当讨论；" +
+                "任务主体是 Omega 自己处理问题交付结果，不辅导主人操作、不给主人列步骤、红线内不问主人选渠道。" +
+                "唯一硬底线：账号密码钥匙不外露。对外发送、删除、花钱、改权限先审批。",
+                color = OmegaTokens.Ink, fontSize = 13.sp, lineHeight = 19.sp)
+            StatusPill("已启用", true)
+        }
+        SectionCard("自定义提示词导入", "装主人自己的提示词文件，存本机不外传，启用后注入对话", OmegaIconKind.Skill) {
+            OmegaTextField(promptName, { promptName = it }, "提示词名字（可空）")
+            OmegaTextField(promptText, { promptText = it }, "粘贴提示词内容", minLines = 4)
+            ButtonRow("导入并启用", "选文件",
+                onPrimary = {
+                    if (promptText.isBlank()) note = "先填提示词内容，再导入。"
+                    else {
+                        val cp = vm.promptStore.import(promptName.ifBlank { "我的提示词" }, promptText)
+                        note = "提示词已导入并启用：${cp.name}"; promptText = ""; promptRefresh++
+                    }
+                },
+                onSecondary = { promptFile.launch("text/*") })
+        }
+        val prompts = remember(promptRefresh) { vm.promptStore.list() }
+        GroupTitle("已导入提示词（${prompts.size}）")
+        if (prompts.isEmpty()) EmptyState(OmegaIconKind.Skill, "还没有自定义提示词", "导入主人自己的提示词文件，启用后每次对话自动带上。")
+        else prompts.forEach { cp ->
+            SectionCard("", "", null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(cp.name, color = OmegaTokens.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("${cp.content.length} 字 · 只存本机", color = OmegaTokens.Muted, fontSize = 12.sp)
+                    }
+                    StatusPill(if (cp.enabled) "已启用" else "已停用", cp.enabled)
+                    Spacer(Modifier.width(10.dp))
+                    OmegaSwitch(cp.enabled, onCheckedChange = {
+                        vm.promptStore.setEnabled(cp.name, it); promptRefresh++ })
+                }
+                ToolChip("删除这个提示词", Modifier.fillMaxWidth()) {
+                    vm.promptStore.remove(cp.name); promptRefresh++ }
+            }
         }
     }
 }
