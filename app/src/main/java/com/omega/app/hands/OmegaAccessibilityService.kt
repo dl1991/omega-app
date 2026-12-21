@@ -112,7 +112,7 @@ class OmegaAccessibilityService : AccessibilityService() {
             if (node.isPassword) ""
             else node.contentDescription?.toString()?.trim().orEmpty()
 
-        fun walk(node: AccessibilityNodeInfo, parentLabel: String, depth: Int) {
+        fun walk(node: AccessibilityNodeInfo, parentLabel: String, depth: Int, inEditable: Boolean = false) {
             if (nodes.size >= MAX_NODES || depth > MAX_DEPTH) return
             val label = labelOf(node)
             val desc = descOf(node)
@@ -135,14 +135,14 @@ class OmegaAccessibilityService : AccessibilityService() {
                     right = bounds.right,
                     bottom = bounds.bottom,
                     parentLabel = parentLabel,
-                    editable = node.isEditable
+                    editable = node.isEditable || inEditable
                 )
                 nodeMap[id] = node
             }
             val childParent = label.ifBlank { desc }.ifBlank { parentLabel }
             for (i in 0 until node.childCount) {
                 if (nodes.size >= MAX_NODES) break
-                node.getChild(i)?.let { walk(it, childParent, depth + 1) }
+                node.getChild(i)?.let { walk(it, childParent, depth + 1, inEditable || node.isEditable) }
             }
         }
         walk(root, "", 0)
