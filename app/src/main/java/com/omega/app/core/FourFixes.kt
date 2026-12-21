@@ -365,7 +365,7 @@ object TaskVerifier {
     // 证据里出现这些话，说明目标没达成，哪怕目标词本身出现了也不算验证通过。
     private val failureMarks = listOf(
         "未完成", "没找到", "未找到", "不存在", "没做到", "没点到", "点不到", "打不开",
-        "未开启", "不乱点", "不乱开", "闸门拦截", "读不到", "无法读屏", "无活动窗口",
+        "未开启", "不乱点", "没点", "怕点错", "点击未完成", "不乱开", "闸门拦截", "读不到", "无法读屏", "无活动窗口",
     )
 
     fun verify(criteria: List<String>, evidenceText: String): VerifyResult {
