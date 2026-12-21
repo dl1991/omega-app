@@ -135,6 +135,25 @@ fun PluginHostScreen(vm: MainViewModel, onGoChat: () -> Unit) {
             }
         }
         NoteBar(note, errNote(note))
+        val watchdog by vm.watchdog.collectAsState()
+        var globalText by remember { mutableStateOf(vm.globalRules.load()) }
+        SectionCard("Magpie 看门狗", "探 127.0.0.1:3425 端口，挂了二次确认后拉起重启，间隔随机 47~83 秒防误杀", OmegaIconKind.Agent) {
+            Text(watchdog, color = OmegaTokens.Ink, fontSize = 14.sp, lineHeight = 20.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ToolChip("启动看门狗", Modifier.weight(1f)) { vm.startWatchdog() }
+                ToolChip("立即探活", Modifier.weight(1f)) { vm.probeWatchdogNow() }
+                ToolChip("停止", Modifier.weight(1f)) { vm.stopWatchdog() }
+            }
+            PrimaryButton("插件逐个开启并验证", Modifier.fillMaxWidth()) {
+                note = vm.verifyPlugins(); refresh++ }
+            Text("缺宿主服务的 dsh-free-search 跳过并明说，不冒充验证通过。",
+                color = OmegaTokens.Muted, fontSize = 12.sp, lineHeight = 17.sp)
+        }
+        SectionCard("GLOBAL.md 全局规则", "固化规则，任务前自动加载进提示词", OmegaIconKind.Lesson) {
+            OmegaTextField(globalText, { globalText = it }, "GLOBAL.md 内容", minLines = 4)
+            PrimaryButton("保存全局规则", Modifier.fillMaxWidth()) {
+                vm.globalRules.save(globalText); note = "GLOBAL.md 已保存，下个任务前自动加载。" }
+        }
 
         GroupTitle("已装插件（${plugins.size}）· 工具注册表")
         if (plugins.isEmpty()) {

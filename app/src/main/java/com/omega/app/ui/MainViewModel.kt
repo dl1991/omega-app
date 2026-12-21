@@ -688,6 +688,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val feedStore = FeedStore(repo.homeDir())
     val soulStore = SoulStore(repo.homeDir())
     val promptStore = PromptStore(repo.homeDir())
+    val globalRules = GlobalRulesStore(repo.homeDir())
+    private val _watchdog = MutableStateFlow("看门狗未启动")
+    val watchdog: StateFlow<String> = _watchdog
+    private var watchdogJob: Job? = null
     val appearanceStore = AppearanceStore(repo.homeDir())
     val usageStore = UsageStore(repo.homeDir())
     val planStore = PlanStore(repo.homeDir())
@@ -709,7 +713,55 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var lanServer: LanStatusServer? = null
     var pairCode: String get() = prefs2.getString("pair_code", "") ?: ""
         set(v) = prefs2.edit().putString("pair_code", v).apply()
-    fun extraSystem(): String = soulStore.prompt() + " " + promptStore.enabledPrompt() + " " + skillStore.enabledPrompt() +
+    /** Magpie 看门狗：随机间隔探 3425 端口，挂了二次确认后拉起 Magpie，状态可见。 */
+    fun startWatchdog() {
+        if (watchdogJob?.isActive == true) return
+        _watchdog.value = "看门狗运行中：探 Magpie 127.0.0.1:3425，间隔随机 47~83 秒"
+        watchdogJob = viewModelScope.launch(Dispatchers.IO) {
+            while (true) {
+                delay(WatchdogLogic.nextIntervalMs())
+                val first = probePort(3425)
+                if (first) { _watchdog.value = "看门狗：Magpie 端口正常（实测通过）"; continue }
+                delay(3000)
+                val second = probePort(3425)
+                if (WatchdogLogic.shouldRestart(first, second)) {
+                    _watchdog.value = "看门狗：Magpie 两次探活失败，拉起重启（防误杀已二次确认）"
+                    runCatching {
+                        val ctx = getApplication<Application>()
+                        val intent = ctx.packageManager.getLaunchIntentForPackage("com.magpie.android")
+                        if (intent != null) { intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(intent) }
+                        else _watchdog.value = "看门狗：Magpie 未安装或无启动入口，重启失败未成"
+                    }.onFailure { _watchdog.value = "看门狗重启失败未成：${it.message}" }
+                } else _watchdog.value = "看门狗：一次探活失败、二次恢复，不重启（防误杀）"
+            }
+        }
+    }
+    fun stopWatchdog() { watchdogJob?.cancel(); watchdogJob = null; _watchdog.value = "看门狗已停止" }
+    fun probeWatchdogNow() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val ok = probePort(3425)
+            _watchdog.value = if (ok) "看门狗手动探活：Magpie 端口正常（实测通过）"
+                else "看门狗手动探活：Magpie 端口不通（失败未成，自动轮次会二次确认后重启）"
+        }
+    }
+    private fun probePort(port: Int): Boolean = runCatching {
+        java.net.Socket().use { it.connect(java.net.InetSocketAddress("127.0.0.1", port), 1500); true }
+    }.getOrDefault(false)
+    /** 插件逐个开启并验证：预检+工具声明核对，缺宿主服务跳过明说。 */
+    fun verifyPlugins(): String {
+        val lines = pluginStore.list().map { pl ->
+            val skip = WatchdogLogic.pluginVerifyNote(pl.name, pl.manifest)
+            if (skip.isNotBlank()) "${pl.name}：$skip"
+            else {
+                val problems = pluginStore.precheck(pl)
+                pluginStore.setEnabled(pl.name, true)
+                if (problems.isEmpty()) "${pl.name}：已开启，预检通过，工具 ${pl.tools.size} 个（照清单未实跑）"
+                else "${pl.name}：预检问题 ${problems.joinToString("；")}"
+            }
+        }
+        return if (lines.isEmpty()) "还没有插件可验证" else lines.joinToString("\n")
+    }
+    fun extraSystem(): String = globalRules.prompt() + " " + soulStore.prompt() + " " + promptStore.enabledPrompt() + " " + skillStore.enabledPrompt() +
         " 五条自省：验证状态分实测通过/照文档未验/失败未成；主人手机装App改桌面占存储先问、沙箱可自主；工具失败必上报不静默绕过；大列表过滤截断；教训落规则下次自动加载。" +
         " 意图偏向行动：主人短句默认是让你做或查，不要把指令当讨论推脱；只有明确问看法原理才讨论。卡住先换路再问，报完成必须带证据，没验过就说未完成。任务主体是你自己处理问题并交付结果，主人是受益人不是操作者：不要辅导主人操作、不要给主人列步骤、红线内不要问主人选渠道。" +
         (if (deepOn) " 深度思考：先拆解问题、列关键依据再给结论。" else "") +

@@ -18,6 +18,8 @@ import com.omega.app.core.TaskState
 import com.omega.app.core.SelfRules
 import com.omega.app.core.TaskVerifier
 import com.omega.app.core.VerifyStatus
+import com.omega.app.features.GlobalRulesStore
+import com.omega.app.features.WatchdogLogic
 import com.omega.app.core.ToolActionKind
 import com.omega.app.core.ToolGate
 import org.junit.Assert.assertEquals
@@ -335,5 +337,26 @@ class FourFixesTest {
         assertTrue(SelfRules.budgetList(big).size <= 50)
         // 5 教训落规则生成检查项
         assertTrue(SelfRules.lessonChecklist(listOf("装包前核签名")).contains("检查项"))
+    }
+
+    @Test
+    fun watchdogAndGlobalRules() {
+        // 看门狗二次确认防误杀 + 间隔随机范围
+        assertTrue(WatchdogLogic.shouldRestart(false, false))
+        assertTrue(!WatchdogLogic.shouldRestart(false, true))
+        assertTrue(!WatchdogLogic.shouldRestart(true, false))
+        repeat(20) {
+            val v = WatchdogLogic.nextIntervalMs()
+            assertTrue(v in 47_000..83_000)
+        }
+        // 缺宿主服务跳过明说
+        assertTrue(WatchdogLogic.pluginVerifyNote("dsh-free-search", "").contains("跳过"))
+        // GLOBAL.md 两条规则固化 + 任务前加载
+        val dir = java.nio.file.Files.createTempDirectory("omega-global").toFile()
+        val store = GlobalRulesStore(dir)
+        val text = store.load()
+        assertTrue(text.contains("本地网关超时先重启进程"))
+        assertTrue(text.contains("execute_js"))
+        assertTrue(store.prompt().contains("任务前已加载"))
     }
 }

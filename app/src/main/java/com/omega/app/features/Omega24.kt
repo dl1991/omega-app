@@ -504,3 +504,38 @@ class PromptStore(private val home: File) {
     fun enabledPrompt(): String = list().filter { it.enabled }
         .joinToString(" ") { "自定义提示词「${it.name}」：" + it.content.take(6000) }
 }
+
+// ---------- GLOBAL.md 全局规则：固化规则，任务前自动加载 ----------
+class GlobalRulesStore(private val home: File) {
+    private val file = File(home, "GLOBAL.md")
+    fun load(): String {
+        if (!file.exists()) {
+            home.mkdirs()
+            file.writeText(DEFAULT)
+        }
+        return file.readText()
+    }
+    fun save(text: String) { home.mkdirs(); file.writeText(text) }
+    /** 任务前加载进系统提示，截断防撑爆上下文。 */
+    fun prompt(): String = "GLOBAL.md 全局规则（任务前已加载）：" + load().take(3000)
+    companion object {
+        const val DEFAULT = "# GLOBAL.md 全局规则\n" +
+            "1. 本地网关超时先重启进程，别改配置。\n" +
+            "2. 浏览器优先 execute_js。\n"
+    }
+}
+
+// ---------- Magpie 看门狗逻辑：探端口、二次确认防误杀、间隔随机化 ----------
+object WatchdogLogic {
+    /** 随机间隔 47~83 秒，不整点不固定节奏。 */
+    fun nextIntervalMs(random: kotlin.random.Random = kotlin.random.Random): Long =
+        random.nextLong(47_000, 83_000)
+    /** 两次探活都失败才重启，防一次抖动误杀。 */
+    fun shouldRestart(firstProbeOk: Boolean, secondProbeOk: Boolean): Boolean =
+        !firstProbeOk && !secondProbeOk
+    /** 缺宿主服务的插件跳过验证并明说。 */
+    fun pluginVerifyNote(name: String, manifest: String): String =
+        if (name.contains("dsh-free-search") || manifest.contains("dsh-free-search"))
+            "跳过：缺宿主服务（dsh-free-search），未验证，不冒充通过"
+        else ""
+}
