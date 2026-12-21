@@ -355,6 +355,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun updateDisplay(snap: ScreenSnapshot?, step: String, verify: String) {
         if (snap != null) DisplaySessionStore.update { it.copy(appName = snap.appName,
             pageTitle = snap.pageTitle, snapshotId = snap.id, stepText = step, verifyText = verify,
+            verifyStatus = VerifyStatus.VERIFIED,
             sensitive = snap.sensitive) }
         else DisplaySessionStore.update { it.copy(stepText = step, verifyText = verify) }
         _taskState.value = _taskState.value.copy(verifyText = verify)
@@ -397,6 +398,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (!r.ok && r.code == "not_found") {
             val st = FollowUpPolicy.strategyFor(1) ?: "换路"
             strategies.add(st); addProgressStep("没找到，换路：$st")
+            DisplaySessionStore.update { it.copy(toolFailure = "点击工具没找到「$target」，已改道：$st（不静默绕过）") }
             r = withContext(Dispatchers.IO) { svc.scrollFind(target) }
             if (r.ok && r.code == "found") {
                 r = withContext(Dispatchers.IO) { svc.clickByTextSafe(target) }
@@ -405,6 +407,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (!r.ok && r.code == "not_found") {
             val st = FollowUpPolicy.strategyFor(3) ?: "OCR兜底"
             strategies.add(st); addProgressStep("仍没找到，换路：$st")
+            DisplaySessionStore.update { it.copy(toolFailure = "滚动查找仍没找到「$target」，已改道：$st（不静默绕过）",
+                verifyStatus = VerifyStatus.FAILED) }
             val ocr = try { svc.ocrCurrentScreen() } catch (e: Exception) { "" }
             captureFrame()
             val snap = r.snapshot
@@ -643,7 +647,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 OmegaEngine.update { it.copy(status = if (failed) OmegaEngine.Status.FAILED else OmegaEngine.Status.IDLE, running = false, todayActions = it.todayActions + 1) }
                 DisplaySessionStore.dispatch(if (failed) DisplayEvent.FAILED else DisplayEvent.DONE)
                 if (verify != null) DisplaySessionStore.update { it.copy(verifyText = verify.summary,
+                    verifyStatus = if (verify.passed) VerifyStatus.VERIFIED else VerifyStatus.FAILED,
                     progressDone = it.progressTotal) }
+                else if (failed) DisplaySessionStore.update { it.copy(verifyStatus = VerifyStatus.FAILED,
+                    toolFailure = it.toolFailure.ifBlank { "工具/网关失败：$tool 未跑通，已如实标失败未成" }) }
                 _taskState.value = _taskState.value.copy(
                     running = false, currentStep = if (failed) "未完成，看回复" else "完成",
                     verifyText = verify?.summary ?: _taskState.value.verifyText,
@@ -703,6 +710,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var pairCode: String get() = prefs2.getString("pair_code", "") ?: ""
         set(v) = prefs2.edit().putString("pair_code", v).apply()
     fun extraSystem(): String = soulStore.prompt() + " " + promptStore.enabledPrompt() + " " + skillStore.enabledPrompt() +
+        " 五条自省：验证状态分实测通过/照文档未验/失败未成；主人手机装App改桌面占存储先问、沙箱可自主；工具失败必上报不静默绕过；大列表过滤截断；教训落规则下次自动加载。" +
         " 意图偏向行动：主人短句默认是让你做或查，不要把指令当讨论推脱；只有明确问看法原理才讨论。卡住先换路再问，报完成必须带证据，没验过就说未完成。任务主体是你自己处理问题并交付结果，主人是受益人不是操作者：不要辅导主人操作、不要给主人列步骤、红线内不要问主人选渠道。" +
         (if (deepOn) " 深度思考：先拆解问题、列关键依据再给结论。" else "") +
         (if (webOn) " 联网已开：优先用随问题附带的联网摘录，无摘录时明说未联网核实。" else "")

@@ -15,7 +15,9 @@ import com.omega.app.core.ScreenNodeInfo
 import com.omega.app.core.ScreenSnapshot
 import com.omega.app.core.TaskEngine
 import com.omega.app.core.TaskState
+import com.omega.app.core.SelfRules
 import com.omega.app.core.TaskVerifier
+import com.omega.app.core.VerifyStatus
 import com.omega.app.core.ToolActionKind
 import com.omega.app.core.ToolGate
 import org.junit.Assert.assertEquals
@@ -313,5 +315,25 @@ class FourFixesTest {
         )
         val wrong = cases.filter { IntentGate.classify(it).kind != IntentKind.ACT }
         assertTrue("推脱句式误判: $wrong", wrong.isEmpty())
+    }
+
+    @Test
+    fun selfRulesFiveScenarios() {
+        // 1 验证状态标注
+        assertEquals(VerifyStatus.VERIFIED, SelfRules.verifyStatus(hasEvidence = true, failed = false))
+        assertEquals(VerifyStatus.UNVERIFIED, SelfRules.verifyStatus(hasEvidence = false, failed = false))
+        assertEquals(VerifyStatus.FAILED, SelfRules.verifyStatus(hasEvidence = true, failed = true))
+        // 2 设备动作审批：主人手机装App先问，沙箱自主
+        assertTrue(SelfRules.deviceActionNeedsApproval("在主人手机装App"))
+        assertTrue(SelfRules.deviceActionNeedsApproval("改桌面布局"))
+        assertTrue(!SelfRules.deviceActionNeedsApproval("沙箱里装App测试"))
+        // 3 工具失败必上报：状态字段可承载且默认空
+        val st = DisplaySessionState(toolFailure = "点击工具坏了，已改道滚动查找")
+        assertTrue(st.toolFailure.contains("改道"))
+        // 4 上下文预算截断
+        val big = (1..500).map { "item-$it" }
+        assertTrue(SelfRules.budgetList(big).size <= 50)
+        // 5 教训落规则生成检查项
+        assertTrue(SelfRules.lessonChecklist(listOf("装包前核签名")).contains("检查项"))
     }
 }

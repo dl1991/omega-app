@@ -349,9 +349,16 @@ fun ProcessCard(
                                 Text(displayProgressText(display) + " " + display.stepText,
                                     color = FusionMotion.DarkText, fontSize = 14.sp, lineHeight = 19.sp)
                                 Spacer(Modifier.height(7.dp))
-                                Text("验证结果", color = FusionMotion.DarkMuted, fontSize = 12.sp)
+                                Text("验证结果 · " + display.verifyStatus.label,
+                                    color = FusionMotion.DarkMuted, fontSize = 12.sp)
                                 Text(display.verifyText.ifBlank { "尚未验证" },
                                     color = FusionMotion.DarkText, fontSize = 14.sp, lineHeight = 19.sp)
+                                if (display.toolFailure.isNotBlank()) {
+                                    Spacer(Modifier.height(7.dp))
+                                    Text("工具失败", color = Color(0xFFFF9D8A), fontSize = 12.sp)
+                                    Text(display.toolFailure, color = Color(0xFFFFC4B8),
+                                        fontSize = 14.sp, lineHeight = 19.sp)
+                                }
                             }
                             Spacer(Modifier.height(7.dp))
                             Text("状态：" + displayRunStateText(display.runState),

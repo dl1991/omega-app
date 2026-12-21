@@ -229,7 +229,42 @@ data class DisplaySessionState(
     val sensitive: Boolean = false,
     val intentLabel: String = "",
     val taskTitle: String = "",
+    /** 验证状态标注：实测通过 / 照文档未验 / 失败未成，禁止把没验完说成走通。 */
+    val verifyStatus: VerifyStatus = VerifyStatus.UNVERIFIED,
+    /** 工具失败必上报：非空时过程卡明示，不许静默绕过。 */
+    val toolFailure: String = "",
 )
+
+enum class VerifyStatus(val label: String) {
+    VERIFIED("实测通过"), UNVERIFIED("照文档未验"), FAILED("失败未成")
+}
+
+/** 内视自省五条规则（2026-12-21 主人转 omega 自省编码）：场景判定，单测覆盖。 */
+object SelfRules {
+    /** 设备动作审批：在主人手机装 App/改桌面/占存储先问；沙箱内可自主。 */
+    fun deviceActionNeedsApproval(text: String): Boolean {
+        if (text.contains("沙箱") || text.contains("测试机")) return false
+        return listOf("装App", "装 App", "安装应用", "改桌面", "占存储", "占空间", "卸载").any { text.contains(it) }
+    }
+    /** 上下文预算：大列表过滤截断再进上下文。 */
+    fun budgetList(items: List<String>, maxItems: Int = 50, maxChars: Int = 4000): List<String> {
+        val out = mutableListOf<String>(); var chars = 0
+        for (it in items) {
+            if (out.size >= maxItems || chars + it.length > maxChars) break
+            out.add(it); chars += it.length
+        }
+        return out
+    }
+    /** 教训落规则：错一次生成可加载的检查项文本，下次同类任务前自动带上。 */
+    fun lessonChecklist(lessons: List<String>): String =
+        if (lessons.isEmpty()) "" else "同类任务检查项（教训落规则）：" + lessons.joinToString("；")
+    /** 验证状态判定：有实测证据才 VERIFIED，只有文档/计划是 UNVERIFIED，明确失败 FAILED。 */
+    fun verifyStatus(hasEvidence: Boolean, failed: Boolean): VerifyStatus = when {
+        failed -> VerifyStatus.FAILED
+        hasEvidence -> VerifyStatus.VERIFIED
+        else -> VerifyStatus.UNVERIFIED
+    }
+}
 
 enum class DisplayEvent {
     EXPAND, COLLAPSE_TO_CARD, SHRINK_TO_CAPSULE, CAPSULE_TAP, PAUSE, RESUME,
