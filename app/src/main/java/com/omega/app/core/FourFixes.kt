@@ -184,7 +184,9 @@ object PhoneControlLogic {
     fun decideClick(nodes: List<ScreenNodeInfo>, query: String): ClickDecision {
         val q = query.trim()
         if (q.isEmpty()) return ClickDecision.NotFound
-        val ranked = nodes.mapNotNull { n -> tier(n, q)?.let { n to it } }
+        // 可编辑节点（自家输入框）和仅包含目标名的长文本（自家消息气泡）不作点击候选，防点自己冒充成功
+        val ranked = nodes.filter { !it.editable }
+            .mapNotNull { n -> tier(n, q)?.takeIf { it <= 1 }?.let { n to it } }
         if (ranked.isEmpty()) return ClickDecision.NotFound
         val bestTier = ranked.minOf { it.second }
         val best = ranked.filter { it.second == bestTier }.map { it.first }
