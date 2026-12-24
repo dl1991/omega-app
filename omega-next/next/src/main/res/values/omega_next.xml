@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 【新增】颜色/尺寸资源：仅给非 Compose 处（通知、View 系悬浮层兜底）用；Compose 一律走 OmegaDesign.kt。 -->
+<resources>
+    <color name="omega_bg">#FF121212</color>
+    <color name="omega_surface">#FF1B1B1C</color>
+    <color name="omega_surface2">#FF242426</color>
+    <color name="omega_edge">#FF303033</color>
+    <color name="omega_ink">#FFF5F5F6</color>
+    <color name="omega_ink2">#FF9D9DA3</color>
+    <color name="omega_accent">#FFC9A8F5</color>
+    <dimen name="omega_space_m">16dp</dimen>
+    <dimen name="omega_corner_large">24dp</dimen>
+    <dimen name="omega_capsule_height">44dp</dimen>
+    <string name="omega_voice_channel">语音唤醒</string>
+    <string name="omega_wake_words">小欧小欧 / 皖皖</string>
+</resources>

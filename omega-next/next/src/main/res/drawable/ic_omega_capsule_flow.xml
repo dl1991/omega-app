@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 【新增】虚拟窗胶囊“流云体”线标：两道流线，细线圆端，选中态由 Compose 发光处理。不是包子/团子。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M3,10c3,-3 6,3 9,0s6,-3 9,0" />
+    <path android:strokeColor="#99FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M3,15c3,-3 6,3 9,0s6,-3 9,0" />
+</vector>

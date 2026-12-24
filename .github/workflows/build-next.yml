@@ -1,0 +1,26 @@
+name: Build omega-next
+on:
+  push:
+    branches: [omega-next-patch53]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Fetch sherpa
+        run: bash omega-next/scripts/fetch-sherpa.sh
+      - name: Compile next module
+        working-directory: omega-next
+        run: gradle :next:testDebugUnitTest :next:assembleRelease --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omega-next-aar
+          path: omega-next/next/build/outputs/aar/*.aar

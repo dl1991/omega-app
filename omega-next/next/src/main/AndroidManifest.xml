@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 【新增】omega-next 模块 Manifest，构建时自动合并进 com.omegabot.app。
+     相对 1.0.8 实包 Manifest 的增量（其余权限实包已有，不重复）：
+       + FOREGROUND_SERVICE_MICROPHONE（Android 14+ 麦克风前台服务必需；实包缺 → 息屏唤醒必断的根因之一）
+       + OmegaVoiceService（microphone|mediaPlayback）
+       + AppAuth 回跳（manifestPlaceholders appAuthRedirectScheme=com.omegabot.app，宿主 app/build.gradle 配）
+     刻意不加：BIND_VOICE_INTERACTION / RecognitionService / TextToSpeechService / ROLE_ASSISTANT 相关声明
+     —— 不抢 OPPO 小布的系统语音入口。 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Custom Tabs 可见性（Android 11+ 包可见性，AppAuth 找浏览器需要） -->
+    <queries>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
+
+    <application>
+        <service
+            android:name="com.omegabot.next.voice.OmegaVoiceService"
+            android:exported="false"
+            android:foregroundServiceType="microphone|mediaPlayback" />
+
+        <!-- WorkManager 的前台 Worker（模型下载 dataSync、任务恢复 specialUse）需要声明类型 -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync|specialUse"
+            tools:node="merge">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="用户发起的长时自动化任务（被系统回收后从断点继续）" />
+        </service>
+    </application>
+</manifest>
