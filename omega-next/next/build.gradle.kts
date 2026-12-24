@@ -59,5 +59,6 @@ dependencies {
     implementation(libs.haze)              // 毛玻璃背景模糊（Apache-2.0）
 
     testImplementation(libs.junit)
+    testImplementation("org.json:json:20240303") // unit test 真 org.json，否则 JSONArray 返回默认值
     testImplementation(libs.coroutines.test)
 }
