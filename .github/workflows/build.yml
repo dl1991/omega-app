@@ -1,0 +1,58 @@
+name: build-omega-108-ext
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [omega-108-ext]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 工具：apktool 2.10.0 + build-tools 34
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/apktool.jar" https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          echo "APKTOOL_JAR=$RUNNER_TEMP/apktool.jar" >> "$GITHUB_ENV"
+          echo "ANDROID_JAR=$ANDROID_HOME/platforms/android-34/android.jar" >> "$GITHUB_ENV"
+          echo "BUILD_TOOLS=$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_ENV"
+
+      - name: 原版底包
+        # 优先用仓库里的 base/OmegaBot-1.0.8.apk（Git LFS）；没有就从 secret BASE_APK_URL 下载。SHA256 由 build.sh 校验。
+        env:
+          BASE_APK_URL: ${{ secrets.BASE_APK_URL }}
+        run: |
+          if [ ! -s base/OmegaBot-1.0.8.apk ] || head -c 100 base/OmegaBot-1.0.8.apk | grep -q "git-lfs"; then
+            mkdir -p base && curl -sSL -o base/OmegaBot-1.0.8.apk "$BASE_APK_URL"
+          fi
+
+      - name: 皖皖签名钥匙
+        env:
+          KEYSTORE_B64: ${{ secrets.WANWAN_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/wanwan.jks"
+            echo "KEYSTORE=$RUNNER_TEMP/wanwan.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: 构建
+        env:
+          KS_PASS: ${{ secrets.WANWAN_KS_PASS }}
+          KEY_ALIAS: ${{ secrets.WANWAN_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.WANWAN_KEY_PASS }}
+        run: bash scripts/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OmegaBot-1.0.8-ext
+          path: build/OmegaBot-1.0.8-ext*.apk
