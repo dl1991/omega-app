@@ -1,0 +1,19 @@
+name: Release f6 APK asset
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download f6 APK and upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eux
+          curl -L --fail -o omega-108-f6-testkey.apk "https://filebin.net/omega-f6-4a9d3b4556ad/OmegaBot-1.0.8-f6-TESTKEY.APK"
+          ls -lh omega-108-f6-testkey.apk
+          sha256sum omega-108-f6-testkey.apk
+          unzip -t omega-108-f6-testkey.apk > /dev/null && echo zip-structure-ok
+          gh release upload omega-1.0.8-f6-20261228 omega-108-f6-testkey.apk --repo dl1991/omega-app --clobber
