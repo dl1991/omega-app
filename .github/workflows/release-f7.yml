@@ -1,0 +1,25 @@
+name: Release f7 APK asset
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download f7 APK and upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eux
+          curl -L --fail -o omega-108-f7-testkey.apk "https://filebin.net/omega-f7r-fcbb27d85d7a/OmegaBot-1.0.8-f7-TESTKEY.APK"
+          ls -lh omega-108-f7-testkey.apk
+          stat -c%s omega-108-f7-testkey.apk
+          test "$(stat -c%s omega-108-f7-testkey.apk)" = "141510425"
+          sha256sum omega-108-f7-testkey.apk
+          unzip -t omega-108-f7-testkey.apk > /dev/null && echo zip-structure-ok
+          if ! gh release view omega-1.0.8-f7-20261229 --repo dl1991/omega-app > /dev/null 2>&1; then
+            gh release create omega-1.0.8-f7-20261229 --repo dl1991/omega-app --title "omega 1.0.8 f7 TESTKEY" --notes "omega f7 TESTKEY APK asset: omega-108-f7-testkey.apk"
+          fi
+          gh release upload omega-1.0.8-f7-20261229 omega-108-f7-testkey.apk --repo dl1991/omega-app --clobber
+          gh release view omega-1.0.8-f7-20261229 --repo dl1991/omega-app
